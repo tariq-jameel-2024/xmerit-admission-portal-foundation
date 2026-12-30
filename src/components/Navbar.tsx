@@ -6,10 +6,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
+import { AdvisorDrawer } from "@/components/AdvisorDrawer";
 import { GlobalSearchModal } from "@/components/GlobalSearchModal";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { XMeritBrandLogo } from "@/components/XMeritBrandLogo";
 import { useShortlist } from "@/context/ShortlistContext";
+import { openAdvisorDrawer } from "@/lib/advisor/events";
 import { cn } from "@/lib/format";
 
 type NavChild = { href: string; label: string; note?: string };
@@ -414,6 +416,17 @@ export function Navbar() {
               <Search className="h-[15px] w-[15px]" strokeWidth={1.75} />
             </button>
 
+            {/* Ask Advisor utility */}
+            <button
+              type="button"
+              onClick={() => openAdvisorDrawer({ source: "navbar" })}
+              title="Ask xMerit Advisor (Ctrl+J)"
+              className="hidden h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[7px] border border-[#DCDFE4] bg-[#F8F9FA] px-3 text-[12px] font-medium text-[#0B0D10] transition-colors hover:border-[#DC2626] dark:border-[#2E3238] dark:bg-[#1E2024] dark:text-[#F9FAFB] dark:hover:border-[#EF4444] md:inline-flex"
+            >
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-[1px] bg-[#DC2626] dark:bg-[#EF4444]" />
+              Ask Advisor
+            </button>
+
             {/* Desktop precision theme toggle */}
             <div className="hidden lg:block">
               <ThemeToggle />
@@ -600,6 +613,30 @@ export function Navbar() {
                   </div>
 
                   <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        openAdvisorDrawer({ source: "navbar" });
+                      }}
+                      className="flex min-h-[50px] w-full cursor-pointer items-center justify-between gap-3 rounded-[8px] border border-[#E2E4E8] bg-[#F8F9FA] px-3 py-2.5 text-left transition-colors hover:border-[#DC2626] dark:border-[#2E3238] dark:bg-[#1E2024] dark:hover:border-[#EF4444]"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border border-[#E2E4E8] bg-white dark:border-[#282C32] dark:bg-[#17191C]">
+                          <span aria-hidden="true" className="h-2 w-2 rounded-[2px] bg-[#DC2626] dark:bg-[#EF4444]" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-semibold text-[#0B0D10] dark:text-[#F9FAFB]">
+                            Ask Advisor
+                          </p>
+                          <p className="truncate text-[11px] text-[#5A6270] dark:text-[#9CA3AF]">
+                            Merits, fees, waivers &amp; BISE guide (EN / Urdu)
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronRight className="h-4 w-4 text-[#5A6270] dark:text-[#9CA3AF]" strokeWidth={1.7} />
+                    </button>
+
                     <Link
                       href="/shortlist"
                       onClick={() => setOpen(false)}
@@ -668,6 +705,7 @@ export function Navbar() {
       </header>
 
       <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <AdvisorDrawer />
     </>
   );
 }

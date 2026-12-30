@@ -10,6 +10,7 @@ import { MeritResultCard } from "@/components/MeritResultCard";
 import { PageHeroShell } from "@/components/ui/PageHeroShell";
 import { ProToggle } from "@/components/ui/ProToggle";
 import { useShortlist } from "@/context/ShortlistContext";
+import { openAdvisorDrawer } from "@/lib/advisor/events";
 import { cn, formatPercent, formatPkr } from "@/lib/format";
 import { allKpkFscColleges, KPK_BISE_BOARDS, type FscGroupName } from "@/data/kpk-fsc-colleges";
 import {
@@ -916,6 +917,42 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
             <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.8} /> Reset
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            const mObt = Number(form.matricMarks);
+            const mTot = Number(form.matricTotal) || 1200;
+            const fObt = Number(form.fscMarks);
+            const fTot = Number(form.fscTotal) || 1200;
+            const tObt = Number(form.testObtained);
+            const tTot = Number(form.testTotal) || 100;
+            const testSnippet =
+              form.testType !== "NONE" && form.testType !== "DIRECT_HED_FSC" && Number.isFinite(tObt) && form.testObtained.trim() !== ""
+                ? ` & ${form.testType} ${tObt}/${tTot}`
+                : "";
+            openAdvisorDrawer({
+              source: "calculator",
+              matricMarks: Number.isFinite(mObt) ? mObt : undefined,
+              matricTotal: mTot,
+              fscMarks: Number.isFinite(fObt) ? fObt : undefined,
+              fscTotal: fTot,
+              studyGroup: form.studyGroup,
+              gender: form.gender,
+              testType: form.testType,
+              testObtained: Number.isFinite(tObt) ? tObt : undefined,
+              testTotal: tTot,
+              quota: form.quota,
+              isHafiz: form.isHafiz,
+              gapYears: form.gapYears,
+              prompt: `Matric ${form.matricMarks}/${mTot}, FSc ${form.studyGroup} ${form.fscMarks}/${fTot}${testSnippet} — analyze my best KPK options & scholarships`,
+            });
+          }}
+          className="mt-2.5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-[8px] border border-[#DCDFE4] bg-[#F8F9FA] px-4 py-2.5 text-[12.5px] font-semibold text-[#0B0D10] transition-colors hover:border-[#DC2626] dark:border-[#2E3238] dark:bg-[#1E2024] dark:text-[#F9FAFB] dark:hover:border-[#EF4444]"
+        >
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-[1px] bg-[#DC2626] dark:bg-[#EF4444]" />
+          Analyze options in Advisor →
+        </button>
 
         <p className="mt-4 flex items-center gap-1.5 text-[11px] leading-relaxed text-body">
           <Database className="h-3.5 w-3.5 shrink-0 text-[#DC2626]" strokeWidth={1.6} />

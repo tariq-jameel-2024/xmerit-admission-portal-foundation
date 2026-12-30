@@ -5,6 +5,7 @@ import { ArrowRight, BookOpen, Building2, Calculator, CalendarDays, GitCompareAr
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { openAdvisorDrawer } from "@/lib/advisor/events";
 import { cn, formatCompactPkr, initialsFor } from "@/lib/format";
 
 type InstituteKind = "institute";
@@ -431,6 +432,36 @@ export function GlobalSearchModal({
                   <X className="h-4 w-4" strokeWidth={1.8} />
                 </button>
               ) : null}
+              <div
+                role="tablist"
+                aria-label="Search or Ask Advisor"
+                className="inline-flex shrink-0 items-center rounded-[7px] border border-[#E2E4E8] bg-[#F0F1F3] p-0.5 dark:border-[#282C32] dark:bg-[#111214]"
+              >
+                <span
+                  role="tab"
+                  aria-selected="true"
+                  className="rounded-[5px] bg-white px-2 py-1 text-[11px] font-semibold text-[#0B0D10] shadow-xs dark:bg-[#1F2226] dark:text-[#F9FAFB]"
+                >
+                  Search
+                </span>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  onClick={() => {
+                    const qText = query.trim();
+                    onClose();
+                    openAdvisorDrawer({
+                      source: "search",
+                      prompt: qText || undefined,
+                    });
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-[5px] px-2 py-1 text-[11px] font-medium text-[#5A6270] transition-colors hover:text-[#DC2626] dark:text-[#9CA3AF] dark:hover:text-[#EF4444]"
+                >
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-[1px] bg-[#DC2626] dark:bg-[#EF4444]" />
+                  Ask Advisor
+                </button>
+              </div>
               <kbd className="hidden rounded-md border border-[#E2E4E8] bg-white px-1.5 py-0.5 font-mono text-[10px] text-body dark:border-[#282C32] dark:bg-[#1F2226] sm:inline-block">Esc</kbd>
             </div>
 

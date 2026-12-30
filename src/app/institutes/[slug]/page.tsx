@@ -15,6 +15,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Reveal } from "@/components/ui/motion";
+import { InstituteAdvisorTrigger } from "@/components/InstituteAdvisorTrigger";
 import { InstituteProgramsDirectory } from "@/components/InstituteProgramsDirectory";
 import { NotifyDeadlineButton } from "@/components/NotifyDeadlineButton";
 import { cn, displayDomain, formatPkr, formatPercent, initialsFor } from "@/lib/format";
@@ -198,6 +199,14 @@ export default async function InstituteDetailPage({ params }: PageProps) {
               <Calculator className="h-4 w-4" strokeWidth={2.4} />
               Calculate aggregate
             </Link>
+            <InstituteAdvisorTrigger
+              prefill={{
+                source: "institute",
+                instituteSlug: institute.slug,
+                instituteName: institute.shortName,
+                prompt: `${institute.shortName} ke programmes, net semester fees, aur scholarship tiers bataen`,
+              }}
+            />
           </div>
         </div>
       </header>
