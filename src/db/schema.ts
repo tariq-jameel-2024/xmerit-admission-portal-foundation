@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import {
   boolean,
+  customType,
   doublePrecision,
   index,
   integer,
@@ -11,6 +12,18 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return "bytea";
+  },
+  toDriver(value: Buffer): Buffer {
+    return value;
+  },
+  fromDriver(value: Buffer): Buffer {
+    return Buffer.isBuffer(value) ? value : Buffer.from(value as unknown as Uint8Array);
+  },
+});
+
 /**
  * xMerit relational model — runtime access layer (Drizzle ORM / PostgreSQL).
  * The canonical, portable model is mirrored 1:1 in `prisma/schema.prisma`.
@@ -18,6 +31,14 @@ import {
 
 export const instituteTypeEnum = pgEnum("InstituteType", ["UNIVERSITY", "COLLEGE"]);
 export const sectorEnum = pgEnum("Sector", ["PUBLIC", "PRIVATE", "SEMI_GOVT"]);
+export const pastPaperScopeEnum = pgEnum("PastPaperScope", ["CENTRAL_TEST", "UNIVERSITY_TEST"]);
+export const pastPaperTypeEnum = pgEnum("PastPaperType", [
+  "PAST_PAPER",
+  "SOLVED_PAPER",
+  "ANSWER_KEY",
+  "SAMPLE_PAPER",
+  "SYLLABUS",
+]);
 
 export const institutes = pgTable("Institute", {
   id: text("id").primaryKey(),
@@ -167,10 +188,64 @@ export const deadlineAlerts = pgTable("DeadlineAlert", {
   ),
 ]);
 
+export const pastPapers = pgTable("PastPaper", {
+  id: text("id").primaryKey(),
+  scope: pastPaperScopeEnum("scope").notNull(),
+  testCode: text("testCode"),
+  instituteId: text("instituteId").references(() => institutes.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  year: integer("year").notNull(),
+  session: text("session"),
+  track: text("track").notNull(),
+  paperType: pastPaperTypeEnum("paperType").notNull().default("PAST_PAPER"),
+  externalFileUrl: text("externalFileUrl"),
+  fileName: text("fileName"),
+  fileSizeBytes: integer("fileSizeBytes"),
+  hasStoredPdf: boolean("hasStoredPdf").notNull().default(false),
+  isSolved: boolean("isSolved").notNull().default(false),
+  isOfficialVerified: boolean("isOfficialVerified").notNull().default(false),
+  isPublished: boolean("isPublished").notNull().default(true),
+  createdAt: timestamp("createdAt", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("PastPaper_scope_testCode_year_idx").on(table.scope, table.testCode, table.year),
+  index("PastPaper_scope_instituteId_year_idx").on(table.scope, table.instituteId, table.year),
+  index("PastPaper_track_idx").on(table.track),
+  index("PastPaper_isPublished_idx").on(table.isPublished),
+]);
+
+export const pastPaperFiles = pgTable("PastPaperFile", {
+  paperId: text("paperId")
+    .primaryKey()
+    .references(() => pastPapers.id, { onDelete: "cascade" }),
+  mimeType: text("mimeType").notNull().default("application/pdf"),
+  data: bytea("data").notNull(),
+  createdAt: timestamp("createdAt", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const institutesRelations = relations(institutes, ({ many }) => ({
   programs: many(programs),
   scholarships: many(scholarships),
   admissionCycles: many(admissionCycles),
+  pastPapers: many(pastPapers),
+}));
+
+export const pastPapersRelations = relations(pastPapers, ({ one }) => ({
+  institute: one(institutes, {
+    fields: [pastPapers.instituteId],
+    references: [institutes.id],
+  }),
+  file: one(pastPaperFiles, {
+    fields: [pastPapers.id],
+    references: [pastPaperFiles.paperId],
+  }),
+}));
+
+export const pastPaperFilesRelations = relations(pastPaperFiles, ({ one }) => ({
+  paper: one(pastPapers, {
+    fields: [pastPaperFiles.paperId],
+    references: [pastPapers.id],
+  }),
 }));
 
 export const programsRelations = relations(programs, ({ one, many }) => ({

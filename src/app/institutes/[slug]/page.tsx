@@ -6,6 +6,7 @@ import {
   Banknote,
   CalendarDays,
   Calculator,
+  FileText,
   GraduationCap,
   MapPin,
   Percent,
@@ -19,7 +20,8 @@ import { InstituteAdvisorTrigger } from "@/components/InstituteAdvisorTrigger";
 import { InstituteProgramsDirectory } from "@/components/InstituteProgramsDirectory";
 import { NotifyDeadlineButton } from "@/components/NotifyDeadlineButton";
 import { cn, displayDomain, formatPkr, formatPercent, initialsFor } from "@/lib/format";
-import { getAdmissionCycleForInstitute, getInstituteBySlug, getInstituteDataset } from "@/lib/repository";
+import { getAdmissionCycleForInstitute, getInstituteBySlug, getInstituteDataset, getPastPapersByInstituteSlug } from "@/lib/repository";
+import { pastPaperTypeLabel } from "@/data/past-papers-tests";
 import { disciplineForFieldLabel } from "@/data/field-guides";
 import { formatPktDate, resolveStatus, statusLabel } from "@/lib/deadlines-engine";
 import type { InstituteBundle, ProgramWithMerit } from "@/lib/types";
@@ -61,10 +63,12 @@ export default async function InstituteDetailPage({ params }: PageProps) {
   if (!bundle) notFound();
 
   const { institute, programs, scholarships } = bundle;
-  const [dataset, cycle] = await Promise.all([
+  const [dataset, cycle, pastPaperData] = await Promise.all([
     getInstituteDataset(),
     getAdmissionCycleForInstitute(institute.id),
+    getPastPapersByInstituteSlug(institute.slug),
   ]);
+  const institutePapers = pastPaperData?.papers ?? [];
   const cycleStatus = cycle ? resolveStatus(cycle, new Date()) : null;
   const backHref = institute.type === "COLLEGE" ? "/hed-bs-colleges" : "/universities";
   const backLabel = institute.type === "COLLEGE" ? "All HED BS colleges" : "All universities";
@@ -324,6 +328,57 @@ export default async function InstituteDetailPage({ params }: PageProps) {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="bento-card p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">
+              Preparation &amp; Archive
+            </p>
+            <h2 className="mt-1 text-base font-bold tracking-[-0.02em] text-ink">
+              Entry Test Past Papers — {institute.shortName}
+            </h2>
+          </div>
+          <Link
+            href={`/past-papers/universities/${institute.slug}`}
+            className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-[#DC2626]/40 hover:text-[#DC2626] dark:border-[#282C32]"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            Open Past Papers ({institutePapers.length})
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        {institutePapers.length > 0 ? (
+          <ul className="mt-4 grid gap-2.5 sm:grid-cols-3">
+            {institutePapers.slice(0, 3).map((paper) => (
+              <li key={paper.id}>
+                <a
+                  href={`/api/past-papers/${paper.id}/file`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-3 rounded-[10px] border border-[#E2E4E8] bg-[#F6F6F4] px-4 py-3 transition-colors hover:border-[#DC2626]/35 dark:border-[#282C32] dark:bg-white/[0.03]"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-semibold text-ink">{paper.title}</span>
+                    <span className="mt-0.5 block font-mono text-[10px] text-body">
+                      {paper.year} · {paper.track} · {pastPaperTypeLabel(paper.paperType)}
+                    </span>
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#DC2626]" strokeWidth={2} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2.5 text-xs text-body">
+            No university-specific past papers uploaded yet for {institute.shortName}. Also check{" "}
+            <Link href="/past-papers" className="font-semibold text-[#DC2626] hover:underline dark:text-[#EF4444]">
+              Centralized Tests (ETEA / KMU-CAT / NTS-NAT)
+            </Link>
+            .
+          </p>
+        )}
       </section>
 
       {related.length > 0 ? (

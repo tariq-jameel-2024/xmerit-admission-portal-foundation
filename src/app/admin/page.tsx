@@ -14,6 +14,7 @@ import {
 import { deadlineAlerts } from "@/db/schema";
 import { getDatabase, isDatabaseConfigured } from "@/lib/db";
 import { loadLiveLedger } from "@/lib/live-ledger";
+import { getAllPastPapersForAdmin } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,10 @@ function toIso(v: Date | string | null | undefined): string | null {
 
 export default async function AdminPage() {
   const dbConfigured = isDatabaseConfigured();
-  const ledger = await loadLiveLedger();
+  const [ledger, pastPaperRows] = await Promise.all([
+    loadLiveLedger(),
+    getAllPastPapersForAdmin(),
+  ]);
   const dbStatus: "connected" | "fallback" = ledger.meta.source === "database" ? "connected" : "fallback";
 
   const instituteOptions: AdminInstituteOption[] = ledger.institutes
@@ -185,6 +189,7 @@ export default async function AdminPage() {
     activeCycles: cycleRows.length,
     fscGroups: fscRows.length,
     alerts: alertRows.length,
+    pastPapers: pastPaperRows.length,
   };
 
   return (
@@ -201,6 +206,7 @@ export default async function AdminPage() {
         tests={testRows}
         fscGroups={fscRows}
         alerts={alertRows}
+        pastPapers={pastPaperRows}
       />
     </div>
   );

@@ -1,13 +1,30 @@
-import { admissionDeadlines, buildSnapshotDataset } from "@/data/kpk-dataset";
+import { and, desc, eq } from "drizzle-orm";
+import { unstable_noStore as noStore } from "next/cache";
 
+import { admissionDeadlines, buildSnapshotDataset } from "@/data/kpk-dataset";
+import {
+  CENTRALIZED_TESTS,
+  getCentralTestDef,
+  normalizeCentralTestCode,
+} from "@/data/past-papers-tests";
+import { pastPapers } from "@/db/schema";
+
+import { getDatabase } from "./db";
 import { slugifyProgram } from "./format";
 import { loadLiveLedger } from "./live-ledger";
 import type {
   AdmissionCycleRecord,
   AdmissionDeadline,
+  CentralizedTestDef,
   EntranceTestScheduleRecord,
   InstituteBundle,
   InstituteDataset,
+  PastPaperCentralSummary,
+  PastPaperRecord,
+  PastPaperScope,
+  PastPapersSummary,
+  PastPaperType,
+  PastPaperUniversitySummary,
   ProgramWithMerit,
 } from "./types";
 
@@ -123,4 +140,275 @@ export function computePlatformStats(institutesData: readonly InstituteBundle[])
     lowestSemesterFee: fees.length > 0 ? Math.min(...fees) : null,
     highestClosingMerit: closings.length > 0 ? Math.max(...closings) : null,
   };
+}
+
+// ── Past Papers Read Helpers ────────────────────────────────────────────────
+
+function toPastPaperScope(value: string): PastPaperScope {
+  return value === "CENTRAL_TEST" ? "CENTRAL_TEST" : "UNIVERSITY_TEST";
+}
+
+function toPastPaperType(value: string): PastPaperType {
+  if (
+    value === "SOLVED_PAPER" ||
+    value === "ANSWER_KEY" ||
+    value === "SAMPLE_PAPER" ||
+    value === "SYLLABUS"
+  ) {
+    return value;
+  }
+  return "PAST_PAPER";
+}
+
+function toIsoString(value: Date | string | null | undefined): string {
+  if (!value) return new Date().toISOString();
+  const d = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+}
+
+async function queryPastPapersRows(onlyPublished: boolean): Promise<PastPaperRecord[]> {
+  try {
+    noStore();
+  } catch {
+    // Safe outside Next.js request context
+  }
+
+  const db = getDatabase();
+  if (!db) return [];
+
+  try {
+    const ledger = await loadLiveLedger();
+    const instById = new Map(ledger.institutes.map((b) => [b.institute.id, b.institute]));
+
+    const baseSelect = db
+      .select({
+        id: pastPapers.id,
+        scope: pastPapers.scope,
+        testCode: pastPapers.testCode,
+        instituteId: pastPapers.instituteId,
+        title: pastPapers.title,
+        year: pastPapers.year,
+        session: pastPapers.session,
+        track: pastPapers.track,
+        paperType: pastPapers.paperType,
+        externalFileUrl: pastPapers.externalFileUrl,
+        fileName: pastPapers.fileName,
+        fileSizeBytes: pastPapers.fileSizeBytes,
+        hasStoredPdf: pastPapers.hasStoredPdf,
+        isSolved: pastPapers.isSolved,
+        isOfficialVerified: pastPapers.isOfficialVerified,
+        isPublished: pastPapers.isPublished,
+        createdAt: pastPapers.createdAt,
+        updatedAt: pastPapers.updatedAt,
+      })
+      .from(pastPapers);
+
+    const rows = onlyPublished
+      ? await baseSelect
+          .where(eq(pastPapers.isPublished, true))
+          .orderBy(desc(pastPapers.year), desc(pastPapers.createdAt))
+      : await baseSelect.orderBy(desc(pastPapers.updatedAt), desc(pastPapers.year));
+
+    return rows.map((row) => {
+      const inst = row.instituteId ? instById.get(row.instituteId) : undefined;
+      return {
+        id: row.id,
+        scope: toPastPaperScope(row.scope),
+        testCode: row.testCode ? normalizeCentralTestCode(row.testCode) : null,
+        instituteId: row.instituteId,
+        instituteName: inst?.name ?? null,
+        instituteShortName: inst?.shortName ?? null,
+        instituteSlug: inst?.slug ?? null,
+        title: row.title,
+        year: row.year,
+        session: row.session,
+        track: row.track,
+        paperType: toPastPaperType(row.paperType),
+        externalFileUrl: row.externalFileUrl,
+        fileName: row.fileName,
+        fileSizeBytes: row.fileSizeBytes,
+        hasStoredPdf: row.hasStoredPdf,
+        isSolved: row.isSolved,
+        isOfficialVerified: row.isOfficialVerified,
+        isPublished: row.isPublished,
+        createdAt: toIsoString(row.createdAt),
+        updatedAt: toIsoString(row.updatedAt),
+      };
+    });
+  } catch {
+    // Gracefully degrade when DB is offline or PastPaper table is not yet pushed.
+    return [];
+  }
+}
+
+export async function getAllPastPapersForAdmin(): Promise<PastPaperRecord[]> {
+  return queryPastPapersRows(false);
+}
+
+export async function getPastPapersSummary(): Promise<PastPapersSummary> {
+  const [ledger, published] = await Promise.all([
+    loadLiveLedger(),
+    queryPastPapersRows(true),
+  ]);
+
+  const byTestCode = new Map<string, PastPaperRecord[]>();
+  const byInstituteId = new Map<string, PastPaperRecord[]>();
+
+  for (const p of published) {
+    if (p.scope === "CENTRAL_TEST" && p.testCode) {
+      const code = normalizeCentralTestCode(p.testCode);
+      const list = byTestCode.get(code) ?? [];
+      list.push(p);
+      byTestCode.set(code, list);
+    } else if (p.scope === "UNIVERSITY_TEST" && p.instituteId) {
+      const list = byInstituteId.get(p.instituteId) ?? [];
+      list.push(p);
+      byInstituteId.set(p.instituteId, list);
+    }
+  }
+
+  const centralTests: PastPaperCentralSummary[] = CENTRALIZED_TESTS.map((test) => {
+    const items = byTestCode.get(test.testCode) ?? [];
+    const years = items.map((i) => i.year);
+    const tracks = Array.from(new Set(items.map((i) => i.track)));
+    return {
+      test,
+      paperCount: items.length,
+      solvedCount: items.filter((i) => i.isSolved || i.paperType === "SOLVED_PAPER").length,
+      latestYear: years.length > 0 ? Math.max(...years) : null,
+      tracks: tracks.length > 0 ? tracks : [...test.defaultTracks],
+    };
+  });
+
+  const universities: PastPaperUniversitySummary[] = ledger.institutes
+    .filter((b) => b.institute.type === "UNIVERSITY")
+    .map((b) => {
+      const items = byInstituteId.get(b.institute.id) ?? [];
+      const years = items.map((i) => i.year);
+      const tracks = Array.from(new Set(items.map((i) => i.track)));
+      return {
+        institute: b.institute,
+        paperCount: items.length,
+        solvedCount: items.filter((i) => i.isSolved || i.paperType === "SOLVED_PAPER").length,
+        latestYear: years.length > 0 ? Math.max(...years) : null,
+        tracks,
+      };
+    })
+    .sort((a, b) => {
+      if (b.paperCount !== a.paperCount) return b.paperCount - a.paperCount;
+      return a.institute.name.localeCompare(b.institute.name);
+    });
+
+  return {
+    source: ledger.meta.source,
+    totalPublished: published.length,
+    centralTests,
+    universities,
+  };
+}
+
+export async function getPastPapersByTestCode(testCode: string): Promise<{
+  test: CentralizedTestDef;
+  papers: PastPaperRecord[];
+  schedule: EntranceTestScheduleRecord | null;
+} | null> {
+  const def = getCentralTestDef(testCode);
+  if (!def) return null;
+
+  const [allPublished, schedules] = await Promise.all([
+    queryPastPapersRows(true),
+    getEntranceTestSchedules(),
+  ]);
+
+  const papers = allPublished.filter(
+    (p) =>
+      p.scope === "CENTRAL_TEST" &&
+      p.testCode !== null &&
+      normalizeCentralTestCode(p.testCode) === def.testCode,
+  );
+
+  const schedule = def.scheduleTestCode
+    ? schedules.find((s) => s.testCode === def.scheduleTestCode) ?? null
+    : null;
+
+  return { test: def, papers, schedule };
+}
+
+export async function getPastPapersByInstituteSlug(slug: string): Promise<{
+  bundle: InstituteBundle;
+  papers: PastPaperRecord[];
+} | null> {
+  const bundle = await getInstituteBySlug(slug);
+  if (!bundle) return null;
+
+  const db = getDatabase();
+  if (!db) {
+    return { bundle, papers: [] };
+  }
+
+  try {
+    try {
+      noStore();
+    } catch {
+      // ignore outside request
+    }
+    const rows = await db
+      .select({
+        id: pastPapers.id,
+        scope: pastPapers.scope,
+        testCode: pastPapers.testCode,
+        instituteId: pastPapers.instituteId,
+        title: pastPapers.title,
+        year: pastPapers.year,
+        session: pastPapers.session,
+        track: pastPapers.track,
+        paperType: pastPapers.paperType,
+        externalFileUrl: pastPapers.externalFileUrl,
+        fileName: pastPapers.fileName,
+        fileSizeBytes: pastPapers.fileSizeBytes,
+        hasStoredPdf: pastPapers.hasStoredPdf,
+        isSolved: pastPapers.isSolved,
+        isOfficialVerified: pastPapers.isOfficialVerified,
+        isPublished: pastPapers.isPublished,
+        createdAt: pastPapers.createdAt,
+        updatedAt: pastPapers.updatedAt,
+      })
+      .from(pastPapers)
+      .where(
+        and(
+          eq(pastPapers.scope, "UNIVERSITY_TEST"),
+          eq(pastPapers.instituteId, bundle.institute.id),
+          eq(pastPapers.isPublished, true),
+        ),
+      )
+      .orderBy(desc(pastPapers.year), desc(pastPapers.createdAt));
+
+    const papers: PastPaperRecord[] = rows.map((row) => ({
+      id: row.id,
+      scope: "UNIVERSITY_TEST",
+      testCode: null,
+      instituteId: row.instituteId,
+      instituteName: bundle.institute.name,
+      instituteShortName: bundle.institute.shortName,
+      instituteSlug: bundle.institute.slug,
+      title: row.title,
+      year: row.year,
+      session: row.session,
+      track: row.track,
+      paperType: toPastPaperType(row.paperType),
+      externalFileUrl: row.externalFileUrl,
+      fileName: row.fileName,
+      fileSizeBytes: row.fileSizeBytes,
+      hasStoredPdf: row.hasStoredPdf,
+      isSolved: row.isSolved,
+      isOfficialVerified: row.isOfficialVerified,
+      isPublished: row.isPublished,
+      createdAt: toIsoString(row.createdAt),
+      updatedAt: toIsoString(row.updatedAt),
+    }));
+
+    return { bundle, papers };
+  } catch {
+    return { bundle, papers: [] };
+  }
 }

@@ -181,3 +181,86 @@ export interface SeedPayload {
   meritRecords: readonly MeritRecordData[];
   scholarships: readonly ScholarshipRecord[];
 }
+
+export const PAST_PAPER_SCOPES = ["CENTRAL_TEST", "UNIVERSITY_TEST"] as const;
+export type PastPaperScope = (typeof PAST_PAPER_SCOPES)[number];
+
+export const PAST_PAPER_TYPES = [
+  "PAST_PAPER",
+  "SOLVED_PAPER",
+  "ANSWER_KEY",
+  "SAMPLE_PAPER",
+  "SYLLABUS",
+] as const;
+export type PastPaperType = (typeof PAST_PAPER_TYPES)[number];
+
+export const PAST_PAPER_TRACKS = [
+  "Engineering",
+  "Medical",
+  "Computer Science",
+  "Allied Health",
+  "Business",
+  "General",
+] as const;
+export type PastPaperTrack = (typeof PAST_PAPER_TRACKS)[number];
+
+export interface PastPaperRecord {
+  id: string;
+  scope: PastPaperScope;
+  testCode: string | null;
+  instituteId: string | null;
+  instituteName?: string | null;
+  instituteShortName?: string | null;
+  instituteSlug?: string | null;
+  title: string;
+  year: number;
+  session: string | null;
+  track: string;
+  paperType: PastPaperType;
+  externalFileUrl: string | null;
+  fileName: string | null;
+  fileSizeBytes: number | null;
+  hasStoredPdf: boolean;
+  isSolved: boolean;
+  isOfficialVerified: boolean;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CentralizedTestDef {
+  testCode: string;
+  slug: string;
+  title: string;
+  shortTitle: string;
+  conductingBody: string;
+  description: string;
+  acceptedBy: string;
+  officialUrl: string;
+  scheduleTestCode: string | null;
+  defaultTracks: readonly string[];
+  aliases: readonly string[];
+}
+
+export interface PastPaperCentralSummary {
+  test: CentralizedTestDef;
+  paperCount: number;
+  solvedCount: number;
+  latestYear: number | null;
+  tracks: string[];
+}
+
+export interface PastPaperUniversitySummary {
+  institute: InstituteRecord;
+  paperCount: number;
+  solvedCount: number;
+  latestYear: number | null;
+  tracks: string[];
+}
+
+export interface PastPapersSummary {
+  source: DataSource;
+  totalPublished: number;
+  centralTests: PastPaperCentralSummary[];
+  universities: PastPaperUniversitySummary[];
+}

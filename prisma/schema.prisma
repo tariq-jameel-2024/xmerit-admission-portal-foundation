@@ -26,6 +26,19 @@ enum Sector {
   SEMI_GOVT
 }
 
+enum PastPaperScope {
+  CENTRAL_TEST
+  UNIVERSITY_TEST
+}
+
+enum PastPaperType {
+  PAST_PAPER
+  SOLVED_PAPER
+  ANSWER_KEY
+  SAMPLE_PAPER
+  SYLLABUS
+}
+
 model Institute {
   id             String        @id @default(cuid())
   name           String
@@ -41,9 +54,10 @@ model Institute {
   tagline        String
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
-  programs       Program[]
-  scholarships   Scholarship[]
+  programs        Program[]
+  scholarships    Scholarship[]
   admissionCycles AdmissionCycle[]
+  pastPapers      PastPaper[]
 
   @@index([type])
   @@index([sector])
@@ -162,4 +176,40 @@ model DeadlineAlert {
   @@unique([instituteSlug, intakeSession, contactType, contactValue], name: "DeadlineAlert_unique_subscription")
   @@index([instituteSlug])
   @@index([contactValue])
+}
+
+model PastPaper {
+  id                 String         @id @default(cuid())
+  scope              PastPaperScope
+  testCode           String?
+  instituteId        String?
+  institute          Institute?     @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  title              String
+  year               Int
+  session            String?
+  track              String
+  paperType          PastPaperType  @default(PAST_PAPER)
+  externalFileUrl    String?
+  fileName           String?
+  fileSizeBytes      Int?
+  hasStoredPdf       Boolean        @default(false)
+  isSolved           Boolean        @default(false)
+  isOfficialVerified Boolean        @default(false)
+  isPublished        Boolean        @default(true)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  file               PastPaperFile?
+
+  @@index([scope, testCode, year])
+  @@index([scope, instituteId, year])
+  @@index([track])
+  @@index([isPublished])
+}
+
+model PastPaperFile {
+  paperId   String    @id
+  paper     PastPaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  mimeType  String    @default("application/pdf")
+  data      Bytes
+  createdAt DateTime  @default(now())
 }

@@ -89,6 +89,17 @@ const NAV_ITEMS: NavItem[] = [
       { href: "/deadlines?intake=spring", label: "Spring Intake Universities" },
     ],
   },
+  {
+    href: "/past-papers",
+    label: "Past Papers",
+    children: [
+      { href: "/past-papers", label: "Past Papers Hub (Central & Universities)" },
+      { href: "/past-papers/tests/ETEA", label: "ETEA Engineering / Medical Archive" },
+      { href: "/past-papers/tests/KMU-CAT", label: "KMU-CAT Nursing & Allied Archive" },
+      { href: "/past-papers/tests/MDCAT", label: "MDCAT Medical & Dental Archive" },
+      { href: "/past-papers/tests/NTS-NAT", label: "NTS-NAT General Archive" },
+    ],
+  },
 ];
 
 function isActive(pathname: string, href: string): boolean {
@@ -161,7 +172,7 @@ function DesktopNavItem({
           aria-haspopup={hasChildren ? "menu" : undefined}
           aria-expanded={hasChildren ? isOpen : undefined}
           className={cn(
-            "relative inline-flex items-center gap-1 whitespace-nowrap rounded-[6px] px-2 py-1.5 text-[12.5px] font-medium transition-colors duration-150 xl:px-2.5 xl:text-[13px]",
+            "relative inline-flex items-center gap-1 whitespace-nowrap rounded-[6px] px-1.5 py-1.5 text-[12px] font-medium transition-colors duration-150 xl:px-2.5 xl:text-[13px]",
             active
               ? "text-[#0B0D10] dark:text-[#F9FAFB]"
               : "text-[#5A6270] hover:text-[#0B0D10] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]",
@@ -226,7 +237,10 @@ function DesktopNavItem({
             transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
               "absolute top-[calc(100%+1px)] z-[70] w-[328px]",
-              item.label === "Deadlines" || item.label === "Compare" || item.label === "Fields"
+              item.label === "Deadlines" ||
+              item.label === "Past Papers" ||
+              item.label === "Compare" ||
+              item.label === "Fields"
                 ? "right-0"
                 : "left-0",
             )}

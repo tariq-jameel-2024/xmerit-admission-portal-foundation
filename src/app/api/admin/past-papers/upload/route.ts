@@ -1,0 +1,241 @@
+import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { NextResponse, type NextRequest } from "next/server";
+
+import { normalizeCentralTestCode } from "@/data/past-papers-tests";
+import { pastPaperFiles, pastPapers } from "@/db/schema";
+import { getDatabase, isDatabaseConfigured } from "@/lib/db";
+import {
+  MAX_PAST_PAPER_PDF_BYTES,
+  PastPaperUploadMetadataSchema,
+  isPdfMagicHeader,
+  sanitizeDownloadFilename,
+} from "@/lib/past-paper-validation";
+import { revalidateAllPublicPaths } from "@/lib/revalidate-paths";
+
+export const runtime = "nodejs";
+
+function parseBool(value: FormDataEntryValue | null, defaultValue: boolean): boolean {
+  if (typeof value !== "string") return defaultValue;
+  const v = value.trim().toLowerCase();
+  if (v === "true" || v === "1" || v === "on") return true;
+  if (v === "false" || v === "0" || v === "off") return false;
+  return defaultValue;
+}
+
+function getString(formData: FormData, key: string): string {
+  const val = formData.get(key);
+  return typeof val === "string" ? val : "";
+}
+
+export async function POST(request: NextRequest) {
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      { ok: false, error: "PostgreSQL database is not configured (missing DATABASE_URL)." },
+      { status: 503 },
+    );
+  }
+  const db = getDatabase();
+  if (!db) {
+    return NextResponse.json(
+      { ok: false, error: "PostgreSQL client is unavailable." },
+      { status: 503 },
+    );
+  }
+
+  let formData: FormData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Expected multipart/form-data upload payload." },
+      { status: 400 },
+    );
+  }
+
+  const uploaded = formData.get("file");
+  if (!(uploaded instanceof File)) {
+    return NextResponse.json(
+      { ok: false, error: "PDF file is required in 'file' form field." },
+      { status: 400 },
+    );
+  }
+
+  if (uploaded.size <= 0) {
+    return NextResponse.json(
+      { ok: false, error: "Uploaded PDF file is empty." },
+      { status: 400 },
+    );
+  }
+
+  if (uploaded.size > MAX_PAST_PAPER_PDF_BYTES) {
+    return NextResponse.json(
+      { ok: false, error: "PDF file exceeds the 15 MB PostgreSQL storage cap." },
+      { status: 413 },
+    );
+  }
+
+  if (uploaded.type !== "application/pdf") {
+    return NextResponse.json(
+      { ok: false, error: "Only application/pdf files are allowed." },
+      { status: 400 },
+    );
+  }
+
+  const arrayBuffer = await uploaded.arrayBuffer();
+  const bytes = new Uint8Array(arrayBuffer);
+  if (!isPdfMagicHeader(bytes)) {
+    return NextResponse.json(
+      { ok: false, error: "Invalid PDF signature (%PDF- header missing)." },
+      { status: 400 },
+    );
+  }
+
+  const rawId = getString(formData, "id").trim();
+  const rawScope = getString(formData, "scope").trim();
+  const rawTestCode = getString(formData, "testCode").trim();
+  const rawInstituteId = getString(formData, "instituteId").trim();
+  const rawYear = Number.parseInt(getString(formData, "year").trim(), 10);
+  const rawSession = getString(formData, "session").trim();
+  const rawExternalUrl = getString(formData, "externalFileUrl").trim();
+
+  const parsedMeta = PastPaperUploadMetadataSchema.safeParse({
+    id: rawId || null,
+    scope: rawScope,
+    testCode: rawScope === "CENTRAL_TEST" ? rawTestCode || null : null,
+    instituteId: rawScope === "UNIVERSITY_TEST" ? rawInstituteId || null : null,
+    title: getString(formData, "title").trim(),
+    year: rawYear,
+    session: rawSession || null,
+    track: getString(formData, "track").trim(),
+    paperType: getString(formData, "paperType").trim() || "PAST_PAPER",
+    externalFileUrl: rawExternalUrl || null,
+    fileName: uploaded.name || null,
+    fileSizeBytes: bytes.byteLength,
+    isSolved: parseBool(formData.get("isSolved"), false),
+    isOfficialVerified: parseBool(formData.get("isOfficialVerified"), false),
+    isPublished: parseBool(formData.get("isPublished"), true),
+  });
+
+  if (!parsedMeta.success) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: parsedMeta.error.issues[0]?.message ?? "Invalid past paper metadata.",
+      },
+      { status: 400 },
+    );
+  }
+
+  const v = parsedMeta.data;
+  const paperId = v.id || `pp-${randomUUID().slice(0, 10)}`;
+  const normalizedTestCode =
+    v.scope === "CENTRAL_TEST" && v.testCode ? normalizeCentralTestCode(v.testCode) : null;
+  const normalizedInstituteId = v.scope === "UNIVERSITY_TEST" ? v.instituteId ?? null : null;
+  const safeFileName = sanitizeDownloadFilename(uploaded.name, paperId);
+  const pdfBuffer = Buffer.from(arrayBuffer);
+
+  try {
+    await db.transaction(async (tx) => {
+      if (v.id) {
+        const existing = await tx
+          .select({ id: pastPapers.id })
+          .from(pastPapers)
+          .where(eq(pastPapers.id, v.id))
+          .limit(1);
+
+        if (existing.length === 0) {
+          throw new Error("PAST_PAPER_NOT_FOUND");
+        }
+
+        await tx
+          .update(pastPapers)
+          .set({
+            scope: v.scope,
+            testCode: normalizedTestCode,
+            instituteId: normalizedInstituteId,
+            title: v.title,
+            year: v.year,
+            session: v.session?.trim() || null,
+            track: v.track,
+            paperType: v.paperType,
+            externalFileUrl: v.externalFileUrl?.trim() || null,
+            fileName: safeFileName,
+            fileSizeBytes: bytes.byteLength,
+            hasStoredPdf: true,
+            isSolved: v.isSolved,
+            isOfficialVerified: v.isOfficialVerified,
+            isPublished: v.isPublished,
+            updatedAt: new Date(),
+          })
+          .where(eq(pastPapers.id, v.id));
+
+        await tx
+          .insert(pastPaperFiles)
+          .values({
+            paperId: v.id,
+            mimeType: "application/pdf",
+            data: pdfBuffer,
+          })
+          .onConflictDoUpdate({
+            target: pastPaperFiles.paperId,
+            set: {
+              mimeType: "application/pdf",
+              data: pdfBuffer,
+              createdAt: new Date(),
+            },
+          });
+      } else {
+        await tx.insert(pastPapers).values({
+          id: paperId,
+          scope: v.scope,
+          testCode: normalizedTestCode,
+          instituteId: normalizedInstituteId,
+          title: v.title,
+          year: v.year,
+          session: v.session?.trim() || null,
+          track: v.track,
+          paperType: v.paperType,
+          externalFileUrl: v.externalFileUrl?.trim() || null,
+          fileName: safeFileName,
+          fileSizeBytes: bytes.byteLength,
+          hasStoredPdf: true,
+          isSolved: v.isSolved,
+          isOfficialVerified: v.isOfficialVerified,
+          isPublished: v.isPublished,
+        });
+
+        await tx.insert(pastPaperFiles).values({
+          paperId,
+          mimeType: "application/pdf",
+          data: pdfBuffer,
+        });
+      }
+    });
+
+    revalidateAllPublicPaths();
+
+    return NextResponse.json({
+      ok: true,
+      id: paperId,
+      fileName: safeFileName,
+      fileSizeBytes: bytes.byteLength,
+      hasStoredPdf: true,
+      message: v.id
+        ? "Past paper PDF & metadata updated in PostgreSQL ✓"
+        : "Past paper PDF stored in PostgreSQL ✓",
+    });
+  } catch (err) {
+    if (err instanceof Error && err.message === "PAST_PAPER_NOT_FOUND") {
+      return NextResponse.json(
+        { ok: false, error: "Past paper record not found." },
+        { status: 404 },
+      );
+    }
+    console.error("POST /api/admin/past-papers/upload error", err);
+    return NextResponse.json(
+      { ok: false, error: "Failed to store PDF in PostgreSQL (ensure db:push has created PastPaper & PastPaperFile)." },
+      { status: 500 },
+    );
+  }
+}

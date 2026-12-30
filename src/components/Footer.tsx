@@ -8,6 +8,7 @@ import { XMeritBrandLogo } from "@/components/XMeritBrandLogo";
 const ADMISSIONS_LINKS = [
   { href: "/merit-calculator", label: "Merit Calculator" },
   { href: "/merit-calculator?mode=fsc", label: "FSc (Matric) Calculator" },
+  { href: "/past-papers", label: "Entry Test Past Papers" },
   { href: "/compare", label: "Side-by-Side Compare" },
   { href: "/deadlines", label: "Admission Deadlines" },
   { href: "/shortlist", label: "Shortlist & Parents PDF" },

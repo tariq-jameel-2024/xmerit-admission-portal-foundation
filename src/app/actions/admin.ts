@@ -2,7 +2,6 @@
 
 import { randomUUID } from "crypto";
 import { desc, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import {
@@ -10,31 +9,24 @@ import {
   entranceTestSchedules,
   fscCollegeOverrides,
   meritRecords,
+  pastPaperFiles,
+  pastPapers,
   programs,
   scholarships,
 } from "@/db/schema";
+import { normalizeCentralTestCode } from "@/data/past-papers-tests";
 import { getDatabase, isDatabaseConfigured } from "@/lib/db";
+import {
+  PastPaperCreateExternalSchema,
+  PastPaperUpdateSchema,
+} from "@/lib/past-paper-validation";
+import { revalidateAllPublicPaths } from "@/lib/revalidate-paths";
 
 function dbOrError() {
   if (!isDatabaseConfigured()) return { ok: false as const, error: "DATABASE_URL is not configured." };
   const db = getDatabase();
   if (!db) return { ok: false as const, error: "Database connection unavailable." };
   return { ok: true as const, db };
-}
-
-function revalidateAllPublicPaths() {
-  revalidatePath("/");
-  revalidatePath("/universities");
-  revalidatePath("/hed-bs-colleges");
-  revalidatePath("/fsc-colleges");
-  revalidatePath("/fsc-colleges/[collegeSlug]", "page");
-  revalidatePath("/fsc-colleges/[collegeSlug]/[groupSlug]", "page");
-  revalidatePath("/merit-calculator");
-  revalidatePath("/institutes/[slug]", "page");
-  revalidatePath("/institutes/[slug]/programs/[programSlug]", "page");
-  revalidatePath("/compare");
-  revalidatePath("/deadlines");
-  revalidatePath("/admin");
 }
 
 // ── 1. Programmes CRUD ──────────────────────────────────────────────────────
@@ -465,5 +457,186 @@ export async function upsertFscOverrideAction(
   } catch (err) {
     console.error("upsertFscOverrideAction error", err);
     return { ok: false, error: "Failed to save FSc override (ensure db:push has created FscCollegeOverride)." };
+  }
+}
+
+// ── 5. Past Papers CRUD ─────────────────────────────────────────────────────
+
+export type PastPaperCreateInput = z.input<typeof PastPaperCreateExternalSchema>;
+export type PastPaperUpdateInput = z.input<typeof PastPaperUpdateSchema>;
+
+export async function createPastPaperAction(
+  input: PastPaperCreateInput,
+): Promise<{ ok: boolean; error?: string; message?: string; id?: string }> {
+  const parsed = PastPaperCreateExternalSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid past paper payload." };
+  }
+  const conn = dbOrError();
+  if (!conn.ok) return conn;
+  const { db } = conn;
+  const v = parsed.data;
+  const newId = `pp-${randomUUID().slice(0, 10)}`;
+
+  const normalizedTestCode =
+    v.scope === "CENTRAL_TEST" && v.testCode ? normalizeCentralTestCode(v.testCode) : null;
+  const normalizedInstituteId = v.scope === "UNIVERSITY_TEST" ? v.instituteId ?? null : null;
+
+  try {
+    await db.insert(pastPapers).values({
+      id: newId,
+      scope: v.scope,
+      testCode: normalizedTestCode,
+      instituteId: normalizedInstituteId,
+      title: v.title,
+      year: v.year,
+      session: v.session?.trim() || null,
+      track: v.track,
+      paperType: v.paperType,
+      externalFileUrl: v.externalFileUrl?.trim() || null,
+      fileName: v.fileName?.trim() || null,
+      fileSizeBytes: v.fileSizeBytes ?? null,
+      hasStoredPdf: false,
+      isSolved: v.isSolved,
+      isOfficialVerified: v.isOfficialVerified,
+      isPublished: v.isPublished,
+    });
+
+    revalidateAllPublicPaths();
+    return { ok: true, id: newId, message: "Past paper saved to PostgreSQL ✓" };
+  } catch (err) {
+    console.error("createPastPaperAction error", err);
+    return { ok: false, error: "Failed to save past paper (ensure db:push has created PastPaper)." };
+  }
+}
+
+export async function updatePastPaperAction(
+  input: PastPaperUpdateInput,
+): Promise<{ ok: boolean; error?: string; message?: string }> {
+  const parsed = PastPaperUpdateSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid past paper payload." };
+  }
+  const conn = dbOrError();
+  if (!conn.ok) return conn;
+  const { db } = conn;
+  const v = parsed.data;
+
+  const normalizedTestCode =
+    v.scope === "CENTRAL_TEST" && v.testCode ? normalizeCentralTestCode(v.testCode) : null;
+  const normalizedInstituteId = v.scope === "UNIVERSITY_TEST" ? v.instituteId ?? null : null;
+
+  try {
+    const result = await db.transaction(async (tx) => {
+      const [existing] = await tx
+        .select({
+          id: pastPapers.id,
+          hasStoredPdf: pastPapers.hasStoredPdf,
+          externalFileUrl: pastPapers.externalFileUrl,
+          fileName: pastPapers.fileName,
+          fileSizeBytes: pastPapers.fileSizeBytes,
+        })
+        .from(pastPapers)
+        .where(eq(pastPapers.id, v.id))
+        .limit(1);
+
+      if (!existing) {
+        return { ok: false as const, error: "Past paper not found in PostgreSQL." };
+      }
+
+      const nextHasStoredPdf = v.clearStoredPdf ? false : existing.hasStoredPdf;
+      const nextExternalUrl =
+        v.externalFileUrl !== undefined
+          ? v.externalFileUrl?.trim() || null
+          : existing.externalFileUrl;
+
+      if (!nextHasStoredPdf && !nextExternalUrl) {
+        return {
+          ok: false as const,
+          error: "Provide either an uploaded PDF file or a valid https:// external PDF URL.",
+        };
+      }
+
+      if (v.clearStoredPdf && existing.hasStoredPdf) {
+        await tx.delete(pastPaperFiles).where(eq(pastPaperFiles.paperId, v.id));
+      }
+
+      await tx
+        .update(pastPapers)
+        .set({
+          scope: v.scope,
+          testCode: normalizedTestCode,
+          instituteId: normalizedInstituteId,
+          title: v.title,
+          year: v.year,
+          session: v.session?.trim() || null,
+          track: v.track,
+          paperType: v.paperType,
+          externalFileUrl: nextExternalUrl,
+          fileName: v.clearStoredPdf ? null : existing.fileName,
+          fileSizeBytes: v.clearStoredPdf ? null : v.fileSizeBytes ?? existing.fileSizeBytes,
+          hasStoredPdf: nextHasStoredPdf,
+          isSolved: v.isSolved,
+          isOfficialVerified: v.isOfficialVerified,
+          isPublished: v.isPublished,
+          updatedAt: new Date(),
+        })
+        .where(eq(pastPapers.id, v.id));
+
+      return { ok: true as const };
+    });
+
+    if (!result.ok) {
+      return result;
+    }
+
+    revalidateAllPublicPaths();
+    return { ok: true, message: "Past paper updated in PostgreSQL ✓" };
+  } catch (err) {
+    console.error("updatePastPaperAction error", err);
+    return { ok: false, error: "Failed to update past paper." };
+  }
+}
+
+export async function deletePastPaperAction(
+  id: string,
+): Promise<{ ok: boolean; error?: string; message?: string }> {
+  if (!id || !id.trim()) return { ok: false, error: "Past paper ID is required." };
+  const conn = dbOrError();
+  if (!conn.ok) return conn;
+  const { db } = conn;
+
+  try {
+    await db.delete(pastPapers).where(eq(pastPapers.id, id.trim()));
+    revalidateAllPublicPaths();
+    return { ok: true, message: "Past paper deleted from PostgreSQL ✓" };
+  } catch (err) {
+    console.error("deletePastPaperAction error", err);
+    return { ok: false, error: "Failed to delete past paper." };
+  }
+}
+
+export async function togglePastPaperPublishAction(
+  id: string,
+  isPublished: boolean,
+): Promise<{ ok: boolean; error?: string; message?: string }> {
+  if (!id || !id.trim()) return { ok: false, error: "Past paper ID is required." };
+  const conn = dbOrError();
+  if (!conn.ok) return conn;
+  const { db } = conn;
+
+  try {
+    await db
+      .update(pastPapers)
+      .set({ isPublished, updatedAt: new Date() })
+      .where(eq(pastPapers.id, id.trim()));
+    revalidateAllPublicPaths();
+    return {
+      ok: true,
+      message: isPublished ? "Past paper published ✓" : "Past paper moved to Draft ✓",
+    };
+  } catch (err) {
+    console.error("togglePastPaperPublishAction error", err);
+    return { ok: false, error: "Failed to update publish status." };
   }
 }

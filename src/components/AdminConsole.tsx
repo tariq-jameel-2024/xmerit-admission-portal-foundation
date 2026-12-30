@@ -8,6 +8,7 @@ import {
   CalendarClock,
   Database,
   Download,
+  FileText,
   GraduationCap,
   Pencil,
   Plus,
@@ -28,8 +29,10 @@ import {
   upsertFscOverrideAction,
   upsertScholarshipAction,
 } from "@/app/actions/admin";
+import { AdminPastPapersTab } from "@/components/AdminPastPapersTab";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { cn, formatPkr } from "@/lib/format";
+import type { PastPaperRecord } from "@/lib/types";
 
 export interface AdminInstituteOption {
   id: string;
@@ -136,7 +139,7 @@ export interface AdminAlertRow {
   createdAt: string | null;
 }
 
-type TabId = "programmes" | "scholarships" | "cycles" | "fsc" | "alerts";
+type TabId = "programmes" | "scholarships" | "cycles" | "fsc" | "pastPapers" | "alerts";
 
 function toDateTimeLocal(iso: string | null): string {
   if (!iso) return "";
@@ -204,6 +207,7 @@ export function AdminConsole(props: {
     activeCycles: number;
     fscGroups: number;
     alerts: number;
+    pastPapers: number;
   };
   institutes: AdminInstituteOption[];
   programmes: AdminProgrammeRow[];
@@ -212,6 +216,7 @@ export function AdminConsole(props: {
   tests: AdminTestRow[];
   fscGroups: AdminFscRow[];
   alerts: AdminAlertRow[];
+  pastPapers: PastPaperRecord[];
 }) {
   const [tab, setTab] = useState<TabId>("programmes");
 
@@ -305,6 +310,12 @@ export function AdminConsole(props: {
                 count: props.stats.fscGroups,
               },
               {
+                id: "pastPapers" as const,
+                label: "Past Papers",
+                icon: FileText,
+                count: props.stats.pastPapers,
+              },
+              {
                 id: "alerts" as const,
                 label: "Student Alerts",
                 icon: Bell,
@@ -352,6 +363,9 @@ export function AdminConsole(props: {
         {tab === "scholarships" ? <ScholarshipsTab rows={props.scholarships} institutes={props.institutes} /> : null}
         {tab === "cycles" ? <CyclesTab cycles={props.cycles} tests={props.tests} /> : null}
         {tab === "fsc" ? <FscTab rows={props.fscGroups} /> : null}
+        {tab === "pastPapers" ? (
+          <AdminPastPapersTab rows={props.pastPapers} institutes={props.institutes} />
+        ) : null}
         {tab === "alerts" ? <AlertsTab rows={props.alerts} /> : null}
       </main>
     </div>
