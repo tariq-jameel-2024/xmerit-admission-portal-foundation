@@ -1126,7 +1126,7 @@ export const meritRecordsSeed: readonly MeritRecordData[] = [
 ];
 
 export const scholarshipsSeed: readonly ScholarshipRecord[] = [
-  // ── CECOS University — merit waiver ladder + female quota ────────────────
+  // ── CECOS University — verified automatic FSc merit waiver ladder + female quota ──
   {
     id: "sch_cecos_merit_90",
     instituteId: CECOS.id,
@@ -1134,8 +1134,9 @@ export const scholarshipsSeed: readonly ScholarshipRecord[] = [
     minFscPercentage: 90,
     waiverPercentage: 100,
     conditions:
-      "Awarded to candidates securing 90% or above in Intermediate (FSc/ICS/A-Levels). Tuition fee only, renewable each semester on a CGPA of 3.50 or higher.",
+      "Automatic tuition waiver for candidates securing 90% or above in Intermediate (FSc/ICS/A-Levels). Tuition fee only, renewable each semester on a CGPA of 3.50 or higher.",
     applicableGender: "ANY",
+    isAutomaticMeritWaiver: true,
   },
   {
     id: "sch_cecos_merit_80",
@@ -1144,8 +1145,9 @@ export const scholarshipsSeed: readonly ScholarshipRecord[] = [
     minFscPercentage: 80,
     waiverPercentage: 50,
     conditions:
-      "For Intermediate marks between 80.00% and 89.99%. Applied automatically at the time of admission; no separate application form.",
+      "Automatic tuition waiver for Intermediate marks between 80.00% and 89.99%. Applied at the time of admission.",
     applicableGender: "ANY",
+    isAutomaticMeritWaiver: true,
   },
   {
     id: "sch_cecos_merit_70",
@@ -1154,8 +1156,9 @@ export const scholarshipsSeed: readonly ScholarshipRecord[] = [
     minFscPercentage: 70,
     waiverPercentage: 25,
     conditions:
-      "For Intermediate marks between 70.00% and 79.99%. Can be combined with sibling concession as per university policy.",
+      "Automatic tuition waiver for Intermediate marks between 70.00% and 79.99%.",
     applicableGender: "ANY",
+    isAutomaticMeritWaiver: true,
   },
   {
     id: "sch_cecos_female_quota",
@@ -1164,186 +1167,160 @@ export const scholarshipsSeed: readonly ScholarshipRecord[] = [
     minFscPercentage: null,
     waiverPercentage: 20,
     conditions:
-      "Female candidates only. 20% tuition fee concession across all BS programmes to support women in STEM; requires a valid KPK domicile.",
+      "Female candidates only. Automatic 20% tuition fee concession across BS programmes (valid KPK domicile).",
     applicableGender: "FEMALE",
+    isAutomaticMeritWaiver: true,
   },
 
-  // ── UET Peshawar ─────────────────────────────────────────────────────────
-  {
-    id: "sch_uet_merit_85",
-    instituteId: UET.id,
-    title: "UET Institute Merit Scholarship — 50% Tuition Waiver",
-    minFscPercentage: 85,
-    waiverPercentage: 50,
-    conditions:
-      "Public-sector tuition concession for the top bracket of FSc Pre-Engineering candidates admitted on ETEA merit.",
-    applicableGender: "ANY",
-  },
+  // ── UET Peshawar (Public — Need/Quota/Position Verified, NOT automatic challan deduction) ──
   {
     id: "sch_uet_ehsaas",
     instituteId: UET.id,
-    title: "Ehsaas Undergraduate Scholarship — Full Tuition + Stipend",
+    title: "HEC / Benazir (Ehsaas) Undergraduate Scholarship — Need-Verified",
     minFscPercentage: 60,
     waiverPercentage: 100,
     conditions:
-      "HEC-funded need-based scholarship. Household income must be verified below PKR 45,000 per month; covers full tuition plus a monthly stipend.",
+      "Need / Quota Verified (Not Automatic Fee Deduction). HEC-funded scholarship requiring verified low household income and institutional scrutiny committee approval.",
     applicableGender: "ANY",
-  },
-  {
-    id: "sch_uet_girls",
-    instituteId: UET.id,
-    title: "KP Girls' Engineering Support — 25% Tuition Waiver",
-    minFscPercentage: 75,
-    waiverPercentage: 25,
-    conditions:
-      "Female candidates admitted to any B.Sc Engineering programme at UET Peshawar with 75% or above in FSc Pre-Engineering.",
-    applicableGender: "FEMALE",
+    isAutomaticMeritWaiver: false,
   },
   {
     id: "sch_uet_peef",
     instituteId: UET.id,
-    title: "PEEF / KP Education Foundation Merit Award — Full Tuition + Stipend",
+    title: "KPK Chief Minister / PEEF / Ex-FATA Reserve Stipend — Quota & Need Verified",
     minFscPercentage: 80,
     waiverPercentage: 100,
     conditions:
-      "For KPK-domiciled students securing 80% or above in Intermediate. Covers tuition, hostel charges and a monthly stipend subject to annual renewal.",
+      "Need / Quota Verified (Not Automatic Fee Deduction). Limited competitive quota for KPK/Merged Districts (Ex-FATA) students subject to income & board merit verification.",
     applicableGender: "ANY",
+    isAutomaticMeritWaiver: false,
+  },
+  {
+    id: "sch_uet_top_pos",
+    instituteId: UET.id,
+    title: "UET Top 1–3 Position Holder Merit Award — Position Verified",
+    minFscPercentage: 85,
+    waiverPercentage: 50,
+    conditions:
+      "Merit-Position Verified (Not Automatic Fee Deduction). Strictly for top 1–3 ETEA/department/board position holders — not a blanket discount.",
+    applicableGender: "ANY",
+    isAutomaticMeritWaiver: false,
   },
   {
     id: "sch_uet_need_based",
     instituteId: UET.id,
-    title: "UET Need-Based Financial Aid — 50% Tuition Waiver",
+    title: "UET Need-Based / Zakat & Bait-ul-Maal Financial Aid — Scrutiny Required",
     minFscPercentage: 60,
     waiverPercentage: 50,
     conditions:
-      "Assessed on verified household income and guardian employment status. Requires an income certificate and interview with the UET Financial Aid Committee.",
+      "Need / Quota Verified (Not Automatic Fee Deduction). Assessed on verified household income certificate and UET Financial Aid Committee interview.",
     applicableGender: "ANY",
-  },
-  {
-    id: "sch_uet_sports",
-    instituteId: UET.id,
-    title: "UET Sports & Co-Curricular Excellence Award — 25% Tuition Waiver",
-    minFscPercentage: null,
-    waiverPercentage: 25,
-    conditions:
-      "For candidates with a verified provincial or national level sports/co-curricular achievement. Subject to trial and approval by the UET Sports Board.",
-    applicableGender: "ANY",
-  },
-  {
-    id: "sch_uet_hafiz",
-    instituteId: UET.id,
-    title: "Hafiz-e-Quran Merit Concession — 10% Tuition Waiver",
-    minFscPercentage: null,
-    waiverPercentage: 10,
-    conditions:
-      "Available to admitted students who have memorised the Holy Quran (Hifz certificate required). Applied on tuition fee only.",
-    applicableGender: "ANY",
+    isAutomaticMeritWaiver: false,
   },
 
-  // ── IMSciences Peshawar ──────────────────────────────────────────────────
+  // ── IMSciences Peshawar (Semi-Govt — Scrutiny & Quota Verified Aid) ──────
   {
     id: "sch_ims_internal_merit",
     instituteId: IMS.id,
-    title: "IMSciences Internal Merit Scholarship — 50% Tuition Waiver",
+    title: "IMSciences Top-Rank Merit & Entry-Test Scholarship — Position Verified",
     minFscPercentage: 85,
     waiverPercentage: 50,
     conditions:
-      "Institute-funded merit award for candidates with 85% or above in Intermediate and a top-quartile entry test score.",
+      "Merit-Position Verified (Not Automatic Fee Deduction). Competitive award for top-rank admitted students per intake quota, subject to scholarship committee approval.",
     applicableGender: "ANY",
+    isAutomaticMeritWaiver: false,
   },
   {
     id: "sch_ims_peef",
     instituteId: IMS.id,
-    title: "PEEF / KP Education Foundation Merit Award — Full Tuition + Stipend",
+    title: "KPK Chief Minister / PEEF Merit & Need Endowment — Verified Quota",
     minFscPercentage: 80,
     waiverPercentage: 100,
     conditions:
-      "For KPK-domiciled students securing 80% or above in Intermediate. Covers tuition, hostel charges and a monthly stipend subject to annual renewal.",
+      "Need / Quota Verified (Not Automatic Fee Deduction). For KPK-domiciled students subject to PEEF income and merit seat allocation.",
     applicableGender: "ANY",
+    isAutomaticMeritWaiver: false,
   },
   {
     id: "sch_ims_ehsaas",
     instituteId: IMS.id,
-    title: "Ehsaas Undergraduate Scholarship — Full Tuition + Stipend",
+    title: "HEC / Benazir (Ehsaas) Undergraduate Scholarship — Need-Verified",
     minFscPercentage: 60,
     waiverPercentage: 100,
     conditions:
-      "Need-based HEC scholarship for students from low-income households with at least 60% in Intermediate.",
+      "Need / Quota Verified (Not Automatic Fee Deduction). Requires verified low household income and institutional committee scrutiny.",
     applicableGender: "ANY",
+    isAutomaticMeritWaiver: false,
   },
 
-  // ── Islamia College University ───────────────────────────────────────────
+  // ── Islamia College University (Public — Verified Need/Position Aid Only) ─
   {
-    id: "sch_icu_merit_85",
+    id: "sch_icu_top_pos",
     instituteId: ICU.id,
-    title: "Islamia College Merit Scholarships — 100% Tuition Waiver",
+    title: "ICP Top 1–3 Department Position Merit Award — Position Verified",
     minFscPercentage: 85,
     waiverPercentage: 100,
     conditions:
-      "University-funded merit scholarship for the highest scoring entrants of each BS programme; tuition component only.",
+      "Merit-Position Verified (Not Automatic Fee Deduction). Strictly reserved for top 1–3 position holders per BS department/board.",
     applicableGender: "ANY",
+    isAutomaticMeritWaiver: false,
   },
   {
     id: "sch_icu_need_based",
     instituteId: ICU.id,
-    title: "Islamia College Need-Based Financial Aid — 50% Tuition Waiver",
-    minFscPercentage: 60,
-    waiverPercentage: 50,
-    conditions:
-      "Assessed on verified household income and guardian employment status. Requires an income certificate and interview.",
-    applicableGender: "ANY",
-  },
-
-  // ── HED KPK BS Colleges ──────────────────────────────────────────────────
-  {
-    id: "sch_gcp_ehsaas",
-    instituteId: GOVT_COLLEGE.id,
-    title: "HED KPK Ehsaas Undergraduate Scholarship — Full Tuition + Stipend",
+    title: "HEC Ehsaas / Zakat & Bait-ul-Maal Financial Aid — Need-Verified",
     minFscPercentage: 60,
     waiverPercentage: 100,
     conditions:
-      "Need-based scholarship administered by HED KPK for public college students. Requires verified household income below PKR 45,000 per month.",
+      "Need / Quota Verified (Not Automatic Fee Deduction). Requires verified household income below threshold and institutional scrutiny committee approval.",
     applicableGender: "ANY",
+    isAutomaticMeritWaiver: false,
+  },
+
+  // ── HED KPK Public BS Colleges (Peshawar) — Verified Public Aid Only ────
+  {
+    id: "sch_gcp_ehsaas",
+    instituteId: GOVT_COLLEGE.id,
+    title: "HEC / Benazir (Ehsaas) & HED Need-Based Aid — Scrutiny Verified",
+    minFscPercentage: 60,
+    waiverPercentage: 100,
+    conditions:
+      "Need / Quota Verified (Not Automatic Fee Deduction). Administered via HED KPK & institutional scrutiny committee for verified low-income students.",
+    applicableGender: "ANY",
+    isAutomaticMeritWaiver: false,
   },
   {
-    id: "sch_gcp_merit_80",
+    id: "sch_gcp_peef_zakat",
     instituteId: GOVT_COLLEGE.id,
-    title: "HED College Merit Concession — 50% Tuition Waiver",
-    minFscPercentage: 80,
-    waiverPercentage: 50,
+    title: "KPK PEEF / Zakat / Minority & Ex-FATA Stipend — Quota Verified",
+    minFscPercentage: 60,
+    waiverPercentage: 100,
     conditions:
-      "Tuition concession for direct-merit students securing 80% or above in FSc/ICS at Government College Peshawar.",
+      "Need / Quota Verified (Not Automatic Fee Deduction). Subject to provincial PEEF, Zakat/Bait-ul-Maal, Minority, or Merged Districts (Ex-FATA) stipend eligibility.",
     applicableGender: "ANY",
-  },
-  {
-    id: "sch_gcp_cmef_girls",
-    instituteId: GOVT_COLLEGE.id,
-    title: "KP CM Education Foundation Girls' Stipend — 25% Concession",
-    minFscPercentage: 65,
-    waiverPercentage: 25,
-    conditions:
-      "Girls-only support for HED KPK BS students with 65% or above in Intermediate; subject to domicile of a merged KPK district or Peshawar.",
-    applicableGender: "FEMALE",
+    isAutomaticMeritWaiver: false,
   },
   {
     id: "sch_gpgc_ehsaas",
     instituteId: GPGC_HAYATABAD.id,
-    title: "HED KPK Ehsaas Undergraduate Scholarship — Full Tuition + Stipend",
+    title: "HEC / Benazir (Ehsaas) & HED Need-Based Aid — Scrutiny Verified",
     minFscPercentage: 60,
     waiverPercentage: 100,
     conditions:
-      "Need-based scholarship administered by HED KPK for GPGC Hayatabad BS students with at least 60% in Intermediate.",
+      "Need / Quota Verified (Not Automatic Fee Deduction). Administered via HED KPK & institutional scrutiny committee for verified low-income students.",
     applicableGender: "ANY",
+    isAutomaticMeritWaiver: false,
   },
   {
-    id: "sch_gpgc_cmef_girls",
+    id: "sch_gpgc_peef_zakat",
     instituteId: GPGC_HAYATABAD.id,
-    title: "KP CM Education Foundation Girls' Stipend — 25% Concession",
-    minFscPercentage: 65,
-    waiverPercentage: 25,
+    title: "KPK PEEF / Zakat / Minority & Ex-FATA Stipend — Quota Verified",
+    minFscPercentage: 60,
+    waiverPercentage: 100,
     conditions:
-      "Girls-only support for HED KPK BS students at GPGC Hayatabad with 65% or above in Intermediate.",
-    applicableGender: "FEMALE",
+      "Need / Quota Verified (Not Automatic Fee Deduction). Subject to provincial PEEF, Zakat/Bait-ul-Maal, Minority, or Merged Districts (Ex-FATA) stipend eligibility.",
+    applicableGender: "ANY",
+    isAutomaticMeritWaiver: false,
   },
 
   // ── Expanded KPK universities pack ────────────────────────────────────────

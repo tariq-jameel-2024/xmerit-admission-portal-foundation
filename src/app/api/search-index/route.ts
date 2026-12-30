@@ -1,15 +1,14 @@
 import { NextResponse } from "next/server";
 
-import { getAllFscColleges } from "@/data/kpk-fsc-colleges";
 import { slugifyProgram } from "@/lib/format";
-import { getInstituteDataset } from "@/lib/repository";
+import { loadLiveLedger } from "@/lib/live-ledger";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const dataset = await getInstituteDataset();
+  const ledger = await loadLiveLedger();
 
-  const institutes = dataset.institutes.map((b) => {
+  const institutes = ledger.institutes.map((b) => {
     const fees = b.programs
       .map((p) => p.semesterFee)
       .filter((v): v is number => typeof v === "number");
@@ -28,7 +27,7 @@ export async function GET() {
     };
   });
 
-  const programs = dataset.institutes.flatMap((b) =>
+  const programs = ledger.institutes.flatMap((b) =>
     b.programs.map((p) => ({
       kind: "program" as const,
       id: p.id,
@@ -46,7 +45,7 @@ export async function GET() {
     })),
   );
 
-  const fscGroups = getAllFscColleges().flatMap((college) =>
+  const fscGroups = ledger.fscColleges.flatMap((college) =>
     college.groups.map((group) => ({
       kind: "fsc" as const,
       id: group.id,

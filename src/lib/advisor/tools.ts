@@ -2,7 +2,6 @@ import {
   DISCIPLINES,
 } from "@/data/field-guides";
 import {
-  allKpkFscColleges,
   getFscMarksScheme,
   SSC_MATRIC_1200_REFERENCE,
   type FscCollege,
@@ -12,13 +11,13 @@ import {
 } from "@/data/kpk-fsc-colleges";
 import {
   formatPktDate,
-  formatPktDateTime,
   pktDateKey,
   resolveCycle,
   resolveEntranceTest,
   statusLabel,
 } from "@/lib/deadlines-engine";
 import { slugifyProgram } from "@/lib/format";
+import { loadLiveLedger, type LiveLedgerSnapshot } from "@/lib/live-ledger";
 import {
   analyzeMerit,
   matchScholarships,
@@ -28,11 +27,6 @@ import {
   type QuotaOption,
   type TestScoreEntry,
 } from "@/lib/merit-engine";
-import {
-  getAdmissionCycles,
-  getEntranceTestSchedules,
-  getInstituteDataset,
-} from "@/lib/repository";
 import type {
   Gender,
   InstituteBundle,
@@ -207,8 +201,12 @@ function matchesDiscipline(
     );
   }
   if (/eng|civil|electrical|mechanical|mechatronics|chemical|industrial|arch/.test(q)) {
-    const tokens = q.split(/\s+/).filter((t) => t.length > 2 && !/eng|engineering|bsc|bs/.test(t));
-    if (tokens.length > 0 && tokens.some((t) => n.includes(t))) return true;
+    const tokens = q
+      .split(/\s+/)
+      .filter((t) => t.length > 2 && !/^(eng|engg|engineering|bsc|bs|core)$/.test(t));
+    if (tokens.length > 0) {
+      return tokens.some((t) => n.includes(t));
+    }
     return c === "engineering" || /engineering|architecture/.test(n);
   }
   if (/med|nurs|dpt|pharm|allied|health|mlt|physio|radiology|anesthesia|dental|bio/.test(q)) {
@@ -231,24 +229,16 @@ function statusFromEvaluation(ev: ProgramEvaluation): { status: AdvisorStatusTon
 }
 
 function pickAutomaticMeritScholarship(scholarships: ProgramEvaluation["scholarships"]) {
-  return (
-    scholarships.find(
-      (s) =>
-        !s.isNeedBased &&
-        !/\b(ehsaas|peef|need[-\s]*based|bisp|topper|first\s*position|highest\s*scoring|financial)\b/i.test(
-          `${s.title} ${s.conditions ?? ""}`,
-        ),
-    ) ?? null
-  );
+  return scholarships.find((s) => s.isAutomaticMeritWaiver) ?? null;
 }
 
 function pickConditionalAidNote(scholarships: ProgramEvaluation["scholarships"]): string | null {
-  const aid = scholarships.find(
-    (s) =>
-      s.isNeedBased ||
-      /\b(ehsaas|peef|need[-\s]*based|bisp|financial)\b/i.test(`${s.title} ${s.conditions ?? ""}`),
-  );
-  return aid ? `${aid.title} (${aid.waiverPercentage}% conditional)` : null;
+  const aid = scholarships.filter((s) => !s.isAutomaticMeritWaiver);
+  if (aid.length === 0) return null;
+  return aid
+    .slice(0, 2)
+    .map((s) => `${s.title} (${s.waiverPercentage}% conditional — scrutiny/quota required)`)
+    .join(" · ");
 }
 
 function toProgrammeCard(
@@ -337,9 +327,12 @@ export interface CalculateBsInput {
   limit?: number | null;
 }
 
-export async function calculateStudentBsOptions(input: CalculateBsInput) {
-  const dataset = await getInstituteDataset();
-  const bundleMap = new Map(dataset.institutes.map((b) => [b.institute.id, b]));
+export async function calculateStudentBsOptions(
+  input: CalculateBsInput,
+  ledgerOverride?: LiveLedgerSnapshot,
+) {
+  const ledger = ledgerOverride ?? (await loadLiveLedger());
+  const bundleMap = new Map(ledger.institutes.map((b) => [b.institute.id, b]));
 
   const fscTotal = input.fscTotal && input.fscTotal > 0 ? input.fscTotal : 1200;
   const fscObtained = Math.min(Math.max(0, input.fscObtained), fscTotal);
@@ -376,7 +369,7 @@ export async function calculateStudentBsOptions(input: CalculateBsInput) {
       gapYears,
       quota,
     },
-    dataset.institutes,
+    ledger.institutes,
   );
 
   const aliasSlug = input.instituteQuery ? resolveSlugAlias(input.instituteQuery) : null;
@@ -438,7 +431,8 @@ export async function calculateStudentBsOptions(input: CalculateBsInput) {
   const cards = topEvaluations.map((ev) => toProgrammeCard(ev, bundleMap));
 
   return {
-    source: dataset.source,
+    ledgerMeta: ledger.meta,
+    source: ledger.meta.source,
     studentProfile: {
       matricObtained,
       matricTotal,
@@ -478,29 +472,50 @@ export async function calculateStudentBsOptions(input: CalculateBsInput) {
         ev.semesterFee != null
           ? Math.round((ev.semesterFee * (100 - autoWaiver)) / 100)
           : null;
+      const totalSems = Math.max(2, Math.round((ev.durationYears ?? 4) * 2));
+      const firstSemPayable =
+        netFee != null ? netFee + (ev.admissionFee ?? 0) : null;
+      const fullDegreeCost =
+        netFee != null ? netFee * totalSems + (ev.admissionFee ?? 0) : null;
+      const bundle = bundleMap.get(ev.instituteId);
       return {
         instituteShortName: ev.instituteShortName,
         instituteSlug: ev.instituteSlug,
         district: ev.district,
         sector: ev.sector,
         instituteType: ev.instituteType,
+        hostelAvailable: bundle?.institute.hasHostel ?? false,
         programName: ev.programName,
+        durationYears: ev.durationYears,
+        totalSemesters: totalSems,
+        acceptedTests: ev.acceptedTests,
+        weightageLabel:
+          ev.mode === "COLLEGE"
+            ? "100% Adjusted FSc (No Test)"
+            : `${Math.round(ev.breakdown.weights.matric)}/${Math.round(ev.breakdown.weights.inter)}/${Math.round(ev.breakdown.weights.test)}`,
         aggregate: ev.aggregate,
         closingAggregate: ev.effectiveClosingAggregate ?? ev.closingAggregate,
+        deficitOrSurplusPts: ev.diff,
         diff: ev.diff,
         status: statusFromEvaluation(ev).status,
         blockers: ev.blockers,
         flags: ev.flags,
         formula: ev.formulaBreakdown.equationText,
+        regularSemesterFeePkr: ev.semesterFee,
         semesterFeePkr: ev.semesterFee,
         admissionFeePkr: ev.admissionFee,
+        firstSemesterPayablePkr: firstSemPayable,
+        fullDegreeCostPkr: fullDegreeCost,
+        automaticMeritWaiverPercent: autoWaiver,
         bestWaiverPercentage: autoWaiver,
+        guaranteedNetSemesterFeePkr: netFee,
         netSemesterFeePkr: netFee,
         scholarshipMatched: autoMerit
           ? {
               title: autoMerit.title,
               waiverPercentage: autoMerit.waiverPercentage,
               conditions: autoMerit.conditions,
+              isAutomaticMeritWaiver: true,
             }
           : null,
         conditionalAidNote: conditionalAid,
@@ -508,6 +523,18 @@ export async function calculateStudentBsOptions(input: CalculateBsInput) {
         officialUrl: ev.applyUrl,
       };
     }),
+    realisticAlternatives: analysis.evaluations
+      .filter((e) => e.eligible && (e.band === "SAFE_MATCH" || e.band === "COMPETITIVE"))
+      .slice(0, 4)
+      .map((e) => ({
+        instituteShortName: e.instituteShortName,
+        programName: e.programName,
+        aggregate: e.aggregate,
+        closingAggregate: e.effectiveClosingAggregate ?? e.closingAggregate,
+        diff: e.diff,
+        regularSemesterFeePkr: e.semesterFee,
+        detailHref: `/institutes/${e.instituteSlug}/programs/${slugifyProgram(e.programName)}`,
+      })),
     cards,
   };
 }
@@ -552,7 +579,11 @@ function fscGenderAllows(policy: GenderPolicy, target: GenderPolicy | null): boo
   return policy === target;
 }
 
-export async function evaluateFscCollegeOptions(input: EvaluateFscInput) {
+export async function evaluateFscCollegeOptions(
+  input: EvaluateFscInput,
+  ledgerOverride?: LiveLedgerSnapshot,
+) {
+  const ledger = ledgerOverride ?? (await loadLiveLedger());
   const stage: "FIRST_YEAR" | "SECOND_YEAR" =
     input.stage === "SECOND_YEAR" || (input.marksTotal && input.marksTotal <= 600)
       ? "SECOND_YEAR"
@@ -581,7 +612,7 @@ export async function evaluateFscCollegeOptions(input: EvaluateFscInput) {
     netYearFee: number;
   }> = [];
 
-  for (const college of allKpkFscColleges) {
+  for (const college of ledger.fscColleges) {
     if (!fscGenderAllows(college.gender, genderTarget)) continue;
     if (districtNeedle && !college.district.toLowerCase().includes(districtNeedle)) continue;
     if (collegeNeedle) {
@@ -698,6 +729,7 @@ export async function evaluateFscCollegeOptions(input: EvaluateFscInput) {
       : null;
 
   return {
+    ledgerMeta: ledger.meta,
     stage,
     marksObtained,
     marksTotal,
@@ -742,8 +774,12 @@ export interface LookupOptions {
   disciplineQuery?: string | null;
 }
 
-export async function lookupInstituteOrProgramme(query: string, options: LookupOptions = {}) {
-  const dataset = await getInstituteDataset();
+export async function lookupInstituteOrProgramme(
+  query: string,
+  options: LookupOptions = {},
+  ledgerOverride?: LiveLedgerSnapshot,
+) {
+  const ledger = ledgerOverride ?? (await loadLiveLedger());
   const q = query.toLowerCase().trim();
   const aliasSlug = resolveSlugAlias(query);
   const fscPct =
@@ -754,7 +790,7 @@ export async function lookupInstituteOrProgramme(query: string, options: LookupO
 
   // Match BS institutes
   const matchedBundles: InstituteBundle[] = [];
-  for (const bundle of dataset.institutes) {
+  for (const bundle of ledger.institutes) {
     const inst = bundle.institute;
     const hay = `${inst.name} ${inst.shortName} ${inst.slug} ${inst.district} ${inst.tagline}`.toLowerCase();
     const aliasMatch = aliasSlug ? inst.slug === aliasSlug : false;
@@ -772,7 +808,7 @@ export async function lookupInstituteOrProgramme(query: string, options: LookupO
   // Fallback: if a query matched a specific programme across institutes
   const matchedProgramsAcross: Array<{ bundle: InstituteBundle; program: ProgramWithMerit }> = [];
   if (matchedBundles.length === 0) {
-    for (const bundle of dataset.institutes) {
+    for (const bundle of ledger.institutes) {
       for (const p of bundle.programs) {
         if (matchesDiscipline(p, query)) {
           matchedProgramsAcross.push({ bundle, program: p });
@@ -783,7 +819,7 @@ export async function lookupInstituteOrProgramme(query: string, options: LookupO
 
   // Match FSc colleges too
   const fscAliasSlug = resolveFscSlugAlias(query);
-  const matchedFscColleges = allKpkFscColleges.filter((c) => {
+  const matchedFscColleges = ledger.fscColleges.filter((c) => {
     const hay = `${c.name} ${c.shortName} ${c.slug} ${c.district} ${c.biseBoard}`.toLowerCase();
     if (fscAliasSlug && c.slug === fscAliasSlug) return true;
     const meaningful = q
@@ -983,6 +1019,7 @@ export async function lookupInstituteOrProgramme(query: string, options: LookupO
   }
 
   return {
+    ledgerMeta: ledger.meta,
     query,
     fscPercentEvaluated: fscPct,
     bsInstitutes: bsDetails,
@@ -1015,8 +1052,12 @@ export async function lookupInstituteOrProgramme(query: string, options: LookupO
 
 // ── TOOL 4: compareKpkOptions ───────────────────────────────────────────────
 
-export async function compareKpkOptions(slugsOrNames: string[], targetField?: string | null) {
-  const dataset = await getInstituteDataset();
+export async function compareKpkOptions(
+  slugsOrNames: string[],
+  targetField?: string | null,
+  ledgerOverride?: LiveLedgerSnapshot,
+) {
+  const ledger = ledgerOverride ?? (await loadLiveLedger());
   const resolvedBundles: InstituteBundle[] = [];
   const seen = new Set<string>();
 
@@ -1024,8 +1065,8 @@ export async function compareKpkOptions(slugsOrNames: string[], targetField?: st
     const alias = resolveSlugAlias(raw);
     const q = raw.toLowerCase().trim();
     const hit =
-      (alias ? dataset.institutes.find((b) => b.institute.slug === alias) : null) ??
-      dataset.institutes.find((b) => {
+      (alias ? ledger.institutes.find((b) => b.institute.slug === alias) : null) ??
+      ledger.institutes.find((b) => {
         const hay = `${b.institute.slug} ${b.institute.shortName} ${b.institute.name}`.toLowerCase();
         return hay.includes(q);
       });
@@ -1040,8 +1081,8 @@ export async function compareKpkOptions(slugsOrNames: string[], targetField?: st
     const fscAlias = resolveFscSlugAlias(raw);
     const q = raw.toLowerCase().trim();
     const hit =
-      (fscAlias ? allKpkFscColleges.find((c) => c.slug === fscAlias) : null) ??
-      allKpkFscColleges.find((c) => {
+      (fscAlias ? ledger.fscColleges.find((c) => c.slug === fscAlias) : null) ??
+      ledger.fscColleges.find((c) => {
         const hay = `${c.slug} ${c.shortName} ${c.name}`.toLowerCase();
         return hay.includes(q);
       });
@@ -1160,6 +1201,7 @@ export async function compareKpkOptions(slugsOrNames: string[], targetField?: st
       : null;
 
   return {
+    ledgerMeta: ledger.meta,
     targetField: targetField ?? null,
     compareHref,
     bsComparison: rows,
@@ -1196,19 +1238,18 @@ export async function compareKpkOptions(slugsOrNames: string[], targetField?: st
 
 // ── TOOL 5: getDeadlinesAndTestSchedule ─────────────────────────────────────
 
-export async function getDeadlinesAndTestSchedule(query: string = "") {
-  const [dataset, cycles, tests] = await Promise.all([
-    getInstituteDataset(),
-    getAdmissionCycles(),
-    getEntranceTestSchedules(),
-  ]);
+export async function getDeadlinesAndTestSchedule(
+  query: string = "",
+  ledgerOverride?: LiveLedgerSnapshot,
+) {
+  const ledger = ledgerOverride ?? (await loadLiveLedger());
   const now = new Date();
-  const bundleById = new Map(dataset.institutes.map((b) => [b.institute.id, b]));
+  const bundleById = new Map(ledger.institutes.map((b) => [b.institute.id, b]));
   const q = query.toLowerCase().trim();
   const aliasSlug = q ? resolveSlugAlias(q) : null;
 
-  const resolvedTests = tests.map((t) => resolveEntranceTest(t, now));
-  const resolvedCycles = cycles
+  const resolvedTests = ledger.entranceTests.map((t) => resolveEntranceTest(t, now));
+  const resolvedCycles = ledger.admissionCycles
     .map((c) => {
       const bundle = bundleById.get(c.instituteId);
       return bundle ? resolveCycle(c, bundle, now) : null;
@@ -1281,7 +1322,8 @@ export async function getDeadlinesAndTestSchedule(query: string = "") {
   ].slice(0, 6);
 
   return {
-    checkedAtPkt: formatPktDateTime(now.toISOString()),
+    ledgerMeta: ledger.meta,
+    checkedAtPkt: ledger.meta.syncedAtPkt,
     pktDate: pktDateKey(now),
     zeroFakeDatesPolicy:
       "Exact calendar dates are shown ONLY when isOfficialVerified is true from an official notice. Unannounced portals stay marked Awaiting official notice with their typical annual window.",

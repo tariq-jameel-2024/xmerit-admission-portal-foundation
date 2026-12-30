@@ -6,7 +6,10 @@ import { ArrowLeft, ArrowUpRight, BookOpen, Bus, Calculator, GraduationCap, MapP
 import { FscScholarshipSimulator } from "@/components/FscScholarshipSimulator";
 import { SaveToPlanButton } from "@/components/SaveToPlanButton";
 import { formatPkr } from "@/lib/format";
-import { SSC_MATRIC_1200_REFERENCE, getFscGroupBySlugs, trackLabel, sectorLabel, genderLabel } from "@/data/kpk-fsc-colleges";
+import { SSC_MATRIC_1200_REFERENCE, trackLabel, sectorLabel, genderLabel } from "@/data/kpk-fsc-colleges";
+import { loadLiveLedger } from "@/lib/live-ledger";
+
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ collegeSlug: string; groupSlug: string }>;
@@ -14,19 +17,22 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { collegeSlug, groupSlug } = await params;
-  const found = getFscGroupBySlugs(collegeSlug, groupSlug);
-  if (!found) return { title: "FSc Group Not Found" };
+  const ledger = await loadLiveLedger();
+  const college = ledger.fscColleges.find((c) => c.slug === collegeSlug);
+  const group = college?.groups.find((g) => g.slug === groupSlug);
+  if (!college || !group) return { title: "FSc Group Not Found" };
   return {
-    title: `${found.group.name} — ${found.college.shortName} (1st & 2nd Year)`,
-    description: `${found.group.name} at ${found.college.name}: 1st Year & 2nd Year fees, BISE subjects, migration policy, scholarships, and BS readiness.`,
+    title: `${group.name} — ${college.shortName} (1st & 2nd Year)`,
+    description: `${group.name} at ${college.name}: 1st Year & 2nd Year fees, BISE subjects, migration policy, scholarships, and BS readiness.`,
   };
 }
 
 export default async function FscGroupDetailPage({ params }: Props) {
   const { collegeSlug, groupSlug } = await params;
-  const found = getFscGroupBySlugs(collegeSlug, groupSlug);
-  if (!found) notFound();
-  const { college, group } = found;
+  const ledger = await loadLiveLedger();
+  const college = ledger.fscColleges.find((c) => c.slug === collegeSlug);
+  const group = college?.groups.find((g) => g.slug === groupSlug);
+  if (!college || !group) notFound();
 
   const feeRows = [
     { label: "One-time Admission", y1: group.firstYearFee.admissionOneTime ?? 0, y2: 0 },

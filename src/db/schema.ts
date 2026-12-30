@@ -93,7 +93,23 @@ export const scholarships = pgTable("Scholarship", {
   conditions: text("conditions"),
   /** Additive field: "ANY" | "FEMALE" | "MALE" — drives gender-targeted waivers (e.g. CECOS 20% female quota). */
   applicableGender: text("applicableGender").notNull().default("ANY"),
+  /** True only for guaranteed automatic FSc/Matric slab discounts on the fee challan; false for conditional need/quota/position-holder aid. */
+  isAutomaticMeritWaiver: boolean("isAutomaticMeritWaiver").notNull().default(false),
 }, (table) => [index("Scholarship_instituteId_idx").on(table.instituteId)]);
+
+export const fscCollegeOverrides = pgTable("FscCollegeOverride", {
+  id: text("id").primaryKey(), // "${collegeSlug}::${groupSlug}"
+  collegeSlug: text("collegeSlug").notNull(),
+  groupSlug: text("groupSlug").notNull(),
+  firstYearFee: integer("firstYearFee").notNull(),
+  secondYearFee: integer("secondYearFee").notNull(),
+  firstYearClosingMeritPercent: doublePrecision("firstYearClosingMeritPercent"),
+  firstYearClosingMerit: text("firstYearClosingMerit").notNull(),
+  acceptsSecondYearMigration: boolean("acceptsSecondYearMigration").notNull().default(true),
+  updatedAt: timestamp("updatedAt", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("FscCollegeOverride_college_group_key").on(table.collegeSlug, table.groupSlug),
+]);
 
 export const admissionCycles = pgTable("AdmissionCycle", {
   id: text("id").primaryKey(),

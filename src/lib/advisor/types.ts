@@ -167,6 +167,12 @@ export interface AdvisorApiResponse {
   ok: true;
   reply: string;
   mode: "gemini" | "local-fallback";
+  ledgerMeta?: {
+    source: "database" | "snapshot";
+    syncedAtIso: string;
+    syncedAtPkt: string;
+    label: string;
+  };
   toolsUsed: string[];
   cards: AdvisorCard[];
   followUpSuggestions: string[];

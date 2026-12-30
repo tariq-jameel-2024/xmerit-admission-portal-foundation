@@ -1,6 +1,6 @@
 import { formatPkr } from "@/lib/format";
+import { loadLiveLedger, type LiveLedgerSnapshot } from "@/lib/live-ledger";
 import { percentage } from "@/lib/merit-engine";
-import { getInstituteDataset } from "@/lib/repository";
 
 import {
   calculateStudentBsOptions,
@@ -147,7 +147,9 @@ function extractTests(text: string): Record<string, number | { obtained: number;
 export async function parseStudentQueryLocally(
   query: string,
   prefill?: AdvisorPrefillContext | null,
+  ledgerOverride?: LiveLedgerSnapshot,
 ): Promise<LocalAdvisorResult> {
+  const ledger = ledgerOverride ?? (await loadLiveLedger());
   const ru = isRomanUrdu(query);
 
   if (isOffTopic(query)) {
@@ -203,8 +205,9 @@ export async function parseStudentQueryLocally(
 
   const isHafiz = /\bhafiz\b/i.test(query) || Boolean(prefill?.isHafiz);
 
-  // 1. Compare flow (2+ institutes mentioned, or explicit compare)
-  if (institutes.length >= 2 || /\bcompare|vs|versus\b/i.test(query)) {
+  // 1. Compare flow (explicit compare/vs, or 2+ institutes mentioned without BS eligibility-check cues)
+  const isEligibilityAsk = /\b(mil\s*sakta|mil\s*sakti|eligible|eligibility|chance|admission\s*ho)\b/i.test(query);
+  if (/\bcompare|vs|versus\b/i.test(query) || (institutes.length >= 2 && !isEligibilityAsk)) {
     const targetNames = institutes.length >= 2 ? institutes : ["CECOS", "FAST", "IMSciences"];
     const matricObtained = matricFrac ? Number(matricFrac[1]) : null;
     const matricTotal = matricFrac ? Number(matricFrac[2]) : 1200;
@@ -215,6 +218,7 @@ export async function parseStudentQueryLocally(
     const cmp = await compareKpkOptions(
       targetNames,
       isFscCompare ? studyGroup : discipline,
+      ledger,
     );
 
     let fscEval: Awaited<ReturnType<typeof evaluateFscCollegeOptions>> | null = null;
@@ -227,7 +231,7 @@ export async function parseStudentQueryLocally(
         gender: gender === "FEMALE" ? "GIRLS" : "BOYS",
         district: districts[0] ?? null,
         limit: 50,
-      });
+      }, ledger);
     }
 
     const activeRows = cmp.cards[0]?.rows ?? [];
@@ -293,7 +297,7 @@ export async function parseStudentQueryLocally(
 
   // 2. Deadlines / Schedule query
   if (/\b(deadline|last\s*date|schedule|when|open|spring\s*2027|fall\s*2027|kab\s*open|test\s*date)\b/i.test(query) && !fscFrac && !matricFrac && !pctMatch) {
-    const dl = await getDeadlinesAndTestSchedule(query);
+    const dl = await getDeadlinesAndTestSchedule(query, ledger);
     const lines = [
       ru
         ? `**Verified PKT Status (${dl.checkedAtPkt}):** xMerit sirf official notice se verified exact dates dikhata hai; unannounced portals **Awaiting official notice** rehte hain.`
@@ -358,7 +362,7 @@ export async function parseStudentQueryLocally(
       collegeQuery: institutes[0] ?? null,
       includeMarksScheme: true,
       limit: 6,
-    });
+    }, ledger);
 
     const lines: string[] = [];
     if (fscRes.percentage !== null) {
@@ -412,44 +416,49 @@ export async function parseStudentQueryLocally(
       fscPercent,
       gender,
       disciplineQuery: discipline,
-    });
+    }, ledger);
 
     const bs = lookup.bsInstitutes[0];
     if (bs) {
       const lines: string[] = [];
       lines.push(
         ru
-          ? `**${bs.name}** (${bs.sector}, ${bs.district}) — ${bs.address}${bs.hasHostel ? " · Hostel available" : ""}:`
-          : `**${bs.name}** (${bs.sector}, ${bs.district}) — ${bs.address}${bs.hasHostel ? " · Hostel available" : ""}:`,
+          ? `**${bs.name}** (${bs.sector}, ${bs.district}) — ${bs.address}${bs.hasHostel ? " · Hostel available" : " · No hostel"}:`
+          : `**${bs.name}** (${bs.sector}, ${bs.district}) — ${bs.address}${bs.hasHostel ? " · Hostel available" : " · No hostel"}:`,
       );
 
       if (fscPercent !== null) {
-        const matched = bs.programmes
-          .filter((p) => p.matchedWaiverPercent > 0 || p.regularSemesterFeePkr !== null)
-          .slice(0, 5);
-        const topWaiver = matched[0]?.matchedWaiverPercent ?? 0;
-        const matchedRule = bs.scholarships.find((s) => s.waiverPercentage === topWaiver);
+        const autoSchols = bs.scholarships.filter((s) => s.minFscPercentage !== null && fscPercent >= s.minFscPercentage);
+        const matched = bs.programmes.slice(0, 5);
+        const topAutoWaiver = matched[0]?.matchedWaiverPercent ?? 0;
+        const conditionalOnly = topAutoWaiver === 0 && autoSchols.length > 0;
         lines.push(
           ru
-            ? `**${fscPercent.toFixed(2)}% FSc** marks par eligible waiver: **${topWaiver}%**${matchedRule ? ` (${matchedRule.title})` : ""}.`
-            : `At **${fscPercent.toFixed(2)}% FSc**, your best merit waiver is **${topWaiver}%**${matchedRule ? ` (${matchedRule.title})` : ""}.`,
+            ? topAutoWaiver > 0
+              ? `**${fscPercent.toFixed(2)}% FSc** par automatic challan waiver: **${topAutoWaiver}%** (guaranteed fee deduction).`
+              : conditionalOnly
+                ? `**${fscPercent.toFixed(2)}% FSc** par koi **automatic** blanket fee waiver nahi milta. Neeche di gayi fees full guaranteed challan hain; sirf conditional need/quota/position-holder aid ke liye scrutiny apply hoti hai.`
+                : `**${fscPercent.toFixed(2)}% FSc** par koi automatic merit waiver eligible nahi — full published fee lagu hogi.`
+            : topAutoWaiver > 0
+              ? `At **${fscPercent.toFixed(2)}% FSc**, automatic challan waiver: **${topAutoWaiver}%**.`
+              : `At **${fscPercent.toFixed(2)}% FSc**, there is **no automatic fee-challan discount** — full published semester fee applies (conditional need/quota/top-position aid requires separate verification).`,
         );
         for (const p of matched) {
           lines.push(
-            `- **${p.programName}**: Regular **${formatPkr(p.regularSemesterFeePkr)}/sem** → Net after ${p.matchedWaiverPercent}% waiver: **${formatPkr(p.netSemesterFeeAfterWaiverPkr)}/sem** (1st sem total w/ admission: **${formatPkr(p.firstSemesterTotalPkr)}**)`,
+            `- **${p.programName}** (${p.weightage} · Tests: ${p.acceptedTests.join("/")}): Regular **${formatPkr(p.regularSemesterFeePkr)}/sem** · Guaranteed Net **${formatPkr(p.netSemesterFeeAfterWaiverPkr)}/sem** · 1st Sem Payable **${formatPkr(p.firstSemesterTotalPkr)}** · ${p.totalSemesters}-Sem Cost **${formatPkr(p.fullDegreeCostPkr)}**`,
           );
         }
       } else {
         for (const p of bs.programmes.slice(0, 5)) {
           lines.push(
-            `- **${p.programName}**: Fee **${formatPkr(p.regularSemesterFeePkr)}/sem** (8-sem total ~**${formatPkr(p.fullDegreeCostPkr)}**) · Weightage **${p.weightage}** · Closing **${p.latestClosingMerit != null ? `${p.latestClosingMerit.toFixed(2)}%` : "—"}**`,
+            `- **${p.programName}** (${p.weightage} · Tests: ${p.acceptedTests.join("/")}): Regular **${formatPkr(p.regularSemesterFeePkr)}/sem** · 1st Sem Payable **${formatPkr(p.firstSemesterTotalPkr)}** · ${p.totalSemesters}-Sem Total **${formatPkr(p.fullDegreeCostPkr)}** · Closing **${p.latestClosingMerit != null ? `${p.latestClosingMerit.toFixed(2)}%` : "—"}**`,
           );
         }
-        if (bs.scholarships.length > 0) {
-          lines.push(
-            `Scholarships: ${bs.scholarships.map((s) => `${s.title} (${s.waiverPercentage}%)`).join(" · ")}`,
-          );
-        }
+      }
+      if (bs.scholarships.length > 0) {
+        lines.push(
+          `Scholarships / Aid: ${bs.scholarships.map((s) => `${s.title} (${s.waiverPercentage}%)`).join(" · ")}`,
+        );
       }
 
       return {
@@ -466,11 +475,10 @@ export async function parseStudentQueryLocally(
 
   // 5. "No entry test" BS options (with or without explicit marks)
   if (noTestOnly && !fscFrac && !part1Frac && !pctMatch && !prefill?.fscMarks) {
-    const dataset = await getInstituteDataset();
     const targetDistricts = districts.length > 0 ? districts : [];
     const matchedCards: AdvisorProgrammeCard[] = [];
 
-    for (const bundle of dataset.institutes) {
+    for (const bundle of ledger.institutes) {
       const inst = bundle.institute;
       if (targetDistricts.length > 0 && !targetDistricts.some((d) => inst.district.toLowerCase() === d.toLowerCase())) {
         continue;
@@ -613,32 +621,51 @@ export async function parseStudentQueryLocally(
     instituteQuery: institutes[0] ?? null,
     noTestOnly,
     limit: 6,
-  });
+  }, ledger);
 
   const p = bsRes.studentProfile;
   const lines: string[] = [];
   lines.push(
     ru
-      ? `**Profile Summary:** FSc **${p.fscObtained}/${p.fscTotal} (${p.fscPercentage.toFixed(2)}%)** (${p.studyGroup})${p.matricInferred ? " · Matric assumed equal %" : ` · Matric **${p.matricPercentage.toFixed(2)}%**`}${p.testsProvided.length > 0 ? ` · ${p.testsProvided.map((t) => `${t.testType} ${t.percent.toFixed(1)}%`).join(", ")}` : ""}${budget ? ` · Budget <= ${formatPkr(budget)}/sem` : ""}`
-      : `**Profile Summary:** FSc **${p.fscObtained}/${p.fscTotal} (${p.fscPercentage.toFixed(2)}%)** (${p.studyGroup})${p.matricInferred ? " · Matric matched to FSc %" : ` · Matric **${p.matricPercentage.toFixed(2)}%**`}${p.testsProvided.length > 0 ? ` · ${p.testsProvided.map((t) => `${t.testType} ${t.percent.toFixed(1)}%`).join(", ")}` : ""}${budget ? ` · Budget <= ${formatPkr(budget)}/sem` : ""}`,
+      ? `**Audit Summary:** FSc **${p.fscObtained}/${p.fscTotal} (${p.fscPercentage.toFixed(2)}%)** (${p.studyGroup})${p.matricInferred ? " · Matric assumed equal %" : ` · Matric **${p.matricPercentage.toFixed(2)}%**`}${p.testsProvided.length > 0 ? ` · ${p.testsProvided.map((t) => `${t.testType} ${t.percent.toFixed(1)}%`).join(", ")}` : " · Entry Test: NONE provided"}${budget ? ` · Budget <= ${formatPkr(budget)}/sem` : ""}`
+      : `**Audit Summary:** FSc **${p.fscObtained}/${p.fscTotal} (${p.fscPercentage.toFixed(2)}%)** (${p.studyGroup})${p.matricInferred ? " · Matric matched to FSc %" : ` · Matric **${p.matricPercentage.toFixed(2)}%**`}${p.testsProvided.length > 0 ? ` · ${p.testsProvided.map((t) => `${t.testType} ${t.percent.toFixed(1)}%`).join(", ")}` : " · Entry Test: NONE provided"}${budget ? ` · Budget <= ${formatPkr(budget)}/sem` : ""}`,
   );
   lines.push(
     ru
-      ? `Matched **${bsRes.counts.eligible}** eligible programmes (**${bsRes.counts.highChance}** High Chance, **${bsRes.counts.competitive}** Competitive):`
-      : `Found **${bsRes.counts.eligible}** eligible programmes (**${bsRes.counts.highChance}** High Chance, **${bsRes.counts.competitive}** Competitive):`,
+      ? `Result: **${bsRes.counts.eligible}** eligible (**${bsRes.counts.highChance}** High Chance, **${bsRes.counts.competitive}** Competitive, **${bsRes.counts.lowChance}** Low Chance), **${bsRes.counts.ineligible}** Ineligible.`
+      : `Audit Result: **${bsRes.counts.eligible}** eligible (**${bsRes.counts.highChance}** High Chance, **${bsRes.counts.competitive}** Competitive, **${bsRes.counts.lowChance}** Low Chance), **${bsRes.counts.ineligible}** Ineligible.`,
   );
 
   for (const m of bsRes.matches.slice(0, 6)) {
-    const feeStr = m.netSemesterFeePkr != null ? `${formatPkr(m.netSemesterFeePkr)}/sem` : "—";
+    const gapText =
+      m.deficitOrSurplusPts != null
+        ? ` (${m.deficitOrSurplusPts >= 0 ? "+" : ""}${m.deficitOrSurplusPts.toFixed(2)} pts)`
+        : "";
+    const feeStr =
+      m.guaranteedNetSemesterFeePkr != null
+        ? `Payable ${formatPkr(m.guaranteedNetSemesterFeePkr)}/sem (1st Sem: ${formatPkr(m.firstSemesterPayablePkr)} · ${m.totalSemesters}-Sem Total: ${formatPkr(m.fullDegreeCostPkr)})`
+        : "Fee —";
+    const blockerStr = m.blockers.length > 0 ? ` · BLOCKER: ${m.blockers[0]}` : "";
     const aidStr =
-      m.bestWaiverPercentage > 0
-        ? ` (${m.bestWaiverPercentage}% merit waiver)`
+      m.automaticMeritWaiverPercent > 0
+        ? ` [${m.automaticMeritWaiverPercent}% auto waiver]`
         : m.conditionalAidNote
-          ? ` (${m.conditionalAidNote})`
+          ? ` [No auto waiver; conditional aid: ${m.conditionalAidNote}]`
           : "";
     lines.push(
-      `- **${m.instituteShortName} — ${m.programName}**: Aggregate **${m.aggregate.toFixed(2)}%** vs Closing **${m.closingAggregate != null ? `${m.closingAggregate.toFixed(2)}%` : "—"}** (**${m.status.replace("_", " ")}**) · Fee **${feeStr}**${aidStr}`,
+      `- **${m.instituteShortName} — ${m.programName}** (${m.weightageLabel} · ${m.hostelAvailable ? "Hostel" : "Day"}): Agg **${m.aggregate.toFixed(2)}%** vs Closing **${m.closingAggregate != null ? `${m.closingAggregate.toFixed(2)}%` : "—"}**${gapText} → **${m.status}** · ${feeStr}${aidStr}${blockerStr}`,
     );
+  }
+
+  if (bsRes.counts.highChance === 0 && bsRes.realisticAlternatives.length > 0) {
+    lines.push(
+      ru ? "\n**Realistic KPK Options jahan aapki eligibility banti hai:**" : "\n**Realistic KPK Alternatives Clearing Eligibility:**",
+    );
+    for (const alt of bsRes.realisticAlternatives.slice(0, 3)) {
+      lines.push(
+        `- **${alt.instituteShortName} — ${alt.programName}**: Agg **${alt.aggregate.toFixed(2)}%** vs Closing **${alt.closingAggregate != null ? `${alt.closingAggregate.toFixed(2)}%` : "—"}** · Regular **${formatPkr(alt.regularSemesterFeePkr)}/sem**`,
+      );
+    }
   }
 
   return {

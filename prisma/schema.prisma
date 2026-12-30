@@ -86,17 +86,32 @@ model MeritRecord {
 }
 
 model Scholarship {
-  id               String     @id @default(cuid())
-  instituteId      String
-  institute        Institute  @relation(fields: [instituteId], references: [id], onDelete: Cascade)
-  title            String
-  minFscPercentage Float?
-  waiverPercentage Int
-  conditions       String?
+  id                     String     @id @default(cuid())
+  instituteId            String
+  institute              Institute  @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  title                  String
+  minFscPercentage       Float?
+  waiverPercentage       Int
+  conditions             String?
   /// Additive discriminator: "ANY" | "FEMALE" | "MALE" — enables gender-targeted waivers.
-  applicableGender String     @default("ANY")
+  applicableGender       String     @default("ANY")
+  isAutomaticMeritWaiver Boolean    @default(false)
 
   @@index([instituteId])
+}
+
+model FscCollegeOverride {
+  id                           String   @id
+  collegeSlug                  String
+  groupSlug                    String
+  firstYearFee                 Int
+  secondYearFee                Int
+  firstYearClosingMeritPercent Float?
+  firstYearClosingMerit        String
+  acceptsSecondYearMigration   Boolean  @default(true)
+  updatedAt                    DateTime @default(now()) @updatedAt
+
+  @@unique([collegeSlug, groupSlug])
 }
 
 model AdmissionCycle {

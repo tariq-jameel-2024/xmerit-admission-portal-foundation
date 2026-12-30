@@ -1,4 +1,4 @@
-import { count, sql } from "drizzle-orm";
+import { and, count, like, notInArray, sql } from "drizzle-orm";
 
 import { buildSeedPayload } from "@/data/kpk-dataset";
 
@@ -136,6 +136,7 @@ export async function seedDatabase(db: XMeritDatabase): Promise<SeedSummary> {
         waiverPercentage: scholarship.waiverPercentage,
         conditions: scholarship.conditions,
         applicableGender: scholarship.applicableGender,
+        isAutomaticMeritWaiver: Boolean(scholarship.isAutomaticMeritWaiver),
       })),
     )
     .onConflictDoUpdate({
@@ -147,8 +148,18 @@ export async function seedDatabase(db: XMeritDatabase): Promise<SeedSummary> {
         waiverPercentage: sql`excluded."waiverPercentage"`,
         conditions: sql`excluded."conditions"`,
         applicableGender: sql`excluded."applicableGender"`,
+        isAutomaticMeritWaiver: sql`excluded."isAutomaticMeritWaiver"`,
       },
     });
+
+  // Purge stale seeded scholarship IDs (e.g. removed fake public-university blanket waivers)
+  // while preserving custom admin-added rows (`sch-admin-*`).
+  const activeScholarshipIds = payload.scholarships.map((s) => s.id);
+  if (activeScholarshipIds.length > 0) {
+    await db
+      .delete(scholarships)
+      .where(and(like(scholarships.id, "sch_%"), notInArray(scholarships.id, activeScholarshipIds)));
+  }
 
   await db
     .insert(admissionCycles)

@@ -290,7 +290,7 @@ export interface TestDefinition {
 
 export const TEST_DEFINITIONS: TestDefinition[] = [
   { code: "ETEA_ENGG", label: "ETEA Engineering Test", totalMarks: [100, 200, 800], defaultTotal: 100, conductingBody: "ETEA, Khyber Pakhtunkhwa", accepting: "UET Peshawar, CECOS Engg, SUIT/CUSIT Engineering & KPK engineering colleges", note: "Typical formula: 10% Matric + 40% FSc + 50% ETEA (PEC engineering: min 60% FSc Pre-Engineering/ICS)." },
-  { code: "KMU_CAT", label: "KMU-CAT", totalMarks: [100], defaultTotal: 100, conductingBody: "Khyber Medical University (KMU)", accepting: "KMU Peshawar BS Nursing, DPT, MLT, Anesthesia, Radiology, Dental & Allied Health", note: "KMU BS formula: 10% Matric + 40% FSc (Pre-Medical) + 50% KMU-CAT. Min 50% FSc (60% for DPT)." },
+  { code: "KMU_CAT", label: "KMU-CAT", totalMarks: [100], defaultTotal: 100, conductingBody: "Khyber Medical University (KMU)", accepting: "KMU Peshawar BS Nursing, DPT, MLT, Anesthesia, Radiology, Dental & Allied Health", note: "KMU centralized BS formula (bsadmissions.kmu.edu.pk): 10% Matric + 50% FSc (Pre-Medical) + 40% KMU-CAT. Min 50% FSc for BSN/Allied Health (60% for DPT)." },
   { code: "MDCAT", label: "MDCAT", totalMarks: [200], defaultTotal: 200, conductingBody: "PMDC / ETEA (KPK)", accepting: "Medical/allied health merit tracks and public/private health sciences alternatives", note: "Common formula: 10% Matric + 40% FSc (Pre-Medical) + 50% MDCAT." },
   { code: "NTS_NAT", label: "NTS NAT", totalMarks: [100, 90], defaultTotal: 100, conductingBody: "National Testing Service (NTS)", accepting: "COMSATS, FAST (NAT quota), CECOS, IMSciences, AWKUM, CUSIT/SUIT, regional universities", note: "NAT-IE/ICS/IM/ICOM/IA as per programme. Common formula: 10% Matric + 40% FSc + 50% NAT." },
   { code: "FAST_NU", label: "FAST-NU Test", totalMarks: [100], defaultTotal: 100, conductingBody: "FAST-NUCES", accepting: "FAST NUCES Peshawar (Computing/Engineering/Business)", note: "Computing: 10% Matric + 40% FSc + 50% NU Test. Engineering: 17% Matric + 50% FSc + 33% NU Test." },
@@ -495,6 +495,7 @@ export interface ScholarshipMatch {
   semesterSavings: number | null;
   annualSavings: number | null;
   isNeedBased: boolean;
+  isAutomaticMeritWaiver: boolean;
 }
 
 export interface ScholarshipQuery {
@@ -517,10 +518,20 @@ export function matchScholarships(query: ScholarshipQuery): ScholarshipMatch[] {
       return meetsMarks && meetsGender;
     })
     .map<ScholarshipMatch>((scholarship) => {
-      const semesterSavings =
-        semesterFee === null ? null : Math.round((semesterFee * scholarship.waiverPercentage) / 100);
       const conditions = scholarship.conditions ?? "";
-      const isNeedBased = /need|ehsaas|bursary|subject to|verification|financial/i.test(conditions) || scholarship.minFscPercentage === null;
+      const isConditionalPattern =
+        /need|ehsaas|benazir|peef|zakat|bait-ul-maal|bursary|subject to|scrutiny|committee|position holder|top [1-3]|financial/i.test(
+          `${scholarship.title} ${conditions}`,
+        );
+      const isAutomaticMeritWaiver =
+        typeof scholarship.isAutomaticMeritWaiver === "boolean"
+          ? scholarship.isAutomaticMeritWaiver
+          : !isConditionalPattern && scholarship.minFscPercentage !== null;
+      const isNeedBased = !isAutomaticMeritWaiver || isConditionalPattern || scholarship.minFscPercentage === null;
+
+      const effectiveWaiver = isAutomaticMeritWaiver ? scholarship.waiverPercentage : 0;
+      const semesterSavings =
+        semesterFee === null ? null : Math.round((semesterFee * effectiveWaiver) / 100);
       return {
         id: scholarship.id,
         instituteId: scholarship.instituteId,
@@ -536,9 +547,13 @@ export function matchScholarships(query: ScholarshipQuery): ScholarshipMatch[] {
         semesterSavings,
         annualSavings: semesterSavings === null ? null : semesterSavings * 2,
         isNeedBased,
+        isAutomaticMeritWaiver,
       };
     })
     .sort((a, b) => {
+      if (a.isAutomaticMeritWaiver !== b.isAutomaticMeritWaiver) {
+        return a.isAutomaticMeritWaiver ? -1 : 1;
+      }
       if (b.waiverPercentage !== a.waiverPercentage) return b.waiverPercentage - a.waiverPercentage;
       return (b.minFscPercentage ?? 0) - (a.minFscPercentage ?? 0);
     });
@@ -765,7 +780,8 @@ export function evaluateProgram(params: {
     semesterFee: program.semesterFee,
   });
 
-  const bestWaiverPercentage = scholarshipsMatched[0]?.waiverPercentage ?? 0;
+  const bestAutomatic = scholarshipsMatched.find((s) => s.isAutomaticMeritWaiver);
+  const bestWaiverPercentage = bestAutomatic?.waiverPercentage ?? 0;
   const estimatedFeeAfterWaiver =
     program.semesterFee === null
       ? null

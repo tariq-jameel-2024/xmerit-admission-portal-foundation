@@ -1,12 +1,44 @@
 "use client";
 
-import { ArrowUpRight, Bell, Building2, CalendarClock, CheckCircle2, Database, Download, GraduationCap, Pencil, Search, ShieldCheck, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Award,
+  Bell,
+  BookOpen,
+  CalendarClock,
+  Database,
+  Download,
+  GraduationCap,
+  Pencil,
+  Plus,
+  Search,
+  ShieldCheck,
+  Trash2,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 
-import { updateAdmissionCycleAction, updateEntranceTestAction, updateProgrammeAction } from "@/app/actions/admin";
+import {
+  createProgrammeAction,
+  deleteScholarshipAction,
+  updateAdmissionCycleAction,
+  updateEntranceTestAction,
+  updateProgrammeAction,
+  upsertFscOverrideAction,
+  upsertScholarshipAction,
+} from "@/app/actions/admin";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { cn, formatPkr } from "@/lib/format";
+
+export interface AdminInstituteOption {
+  id: string;
+  name: string;
+  shortName: string;
+  district: string;
+  sector: string;
+  type: string;
+}
 
 export interface AdminProgrammeRow {
   id: string;
@@ -21,10 +53,26 @@ export interface AdminProgrammeRow {
   semesterFee: number | null;
   admissionFee: number | null;
   minInterPercentage: number;
+  matricWeight: number;
+  interWeight: number;
+  testWeight: number;
   latestClosingAggregate: number | null;
   latestMeritYear: number | null;
   latestMeritSession: string | null;
   latestMeritListNumber: number | null;
+}
+
+export interface AdminScholarshipRow {
+  id: string;
+  instituteId: string;
+  instituteName: string;
+  instituteSector: string;
+  title: string;
+  minFscPercentage: number | null;
+  waiverPercentage: number;
+  applicableGender: "ANY" | "FEMALE" | "MALE";
+  isAutomaticMeritWaiver: boolean;
+  conditions: string | null;
 }
 
 export interface AdminCycleRow {
@@ -60,6 +108,24 @@ export interface AdminTestRow {
   lastVerifiedAt: string | null;
 }
 
+export interface AdminFscRow {
+  id: string;
+  collegeSlug: string;
+  collegeName: string;
+  collegeShortName: string;
+  sector: string;
+  district: string;
+  biseBoard: string;
+  groupSlug: string;
+  groupName: string;
+  shift: string;
+  firstYearFee: number;
+  secondYearFee: number;
+  firstYearClosingMeritPercent: number | null;
+  firstYearClosingMerit: string;
+  acceptsSecondYearMigration: boolean;
+}
+
 export interface AdminAlertRow {
   id: string;
   instituteSlug: string;
@@ -70,7 +136,7 @@ export interface AdminAlertRow {
   createdAt: string | null;
 }
 
-type TabId = "programmes" | "cycles" | "alerts";
+type TabId = "programmes" | "scholarships" | "cycles" | "fsc" | "alerts";
 
 function toDateTimeLocal(iso: string | null): string {
   if (!iso) return "";
@@ -84,12 +150,15 @@ function fmtDate(iso: string | null): string {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-PK", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" }).format(d);
+  return new Intl.DateTimeFormat("en-PK", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Karachi",
+  }).format(d);
 }
 
 function sanitizeCsvCell(value: unknown): string {
   let s = value == null ? "" : String(value);
-  // Formula injection sanitization
   if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
   if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
   return s;
@@ -110,12 +179,14 @@ function downloadCsv(filename: string, rows: string[][]) {
 
 function StatusPill({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <span className={cn(
-      "inline-flex items-center gap-1.5 rounded-[5px] border px-2.5 py-1 text-[10px] font-semibold",
-      ok
-        ? "border-[#DC2626]/25 bg-[#DC2626]/[0.07] text-[#DC2626] dark:border-[#DC2626]/25 dark:bg-[#DC2626]/[0.1] dark:text-[#EF4444]"
-        : "border-[#E2E4E8] bg-transparent text-body dark:border-white/[0.12]"
-    )}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-[5px] border px-2.5 py-1 text-[10px] font-semibold",
+        ok
+          ? "border-[#DC2626]/25 bg-[#DC2626]/[0.07] text-[#DC2626] dark:border-[#DC2626]/25 dark:bg-[#DC2626]/[0.1] dark:text-[#EF4444]"
+          : "border-[#E2E4E8] bg-transparent text-body dark:border-white/[0.12]",
+      )}
+    >
       <span className={cn("h-1.5 w-1.5 rounded-full", ok ? "bg-[#DC2626]" : "bg-[#A1A1AA]")} />
       {label}
     </span>
@@ -125,17 +196,28 @@ function StatusPill({ ok, label }: { ok: boolean; label: string }) {
 export function AdminConsole(props: {
   dbConfigured: boolean;
   dbStatus: "connected" | "fallback";
-  stats: { institutes: number; programmes: number; activeCycles: number; alerts: number };
+  syncedLabel: string;
+  stats: {
+    institutes: number;
+    programmes: number;
+    scholarships: number;
+    activeCycles: number;
+    fscGroups: number;
+    alerts: number;
+  };
+  institutes: AdminInstituteOption[];
   programmes: AdminProgrammeRow[];
+  scholarships: AdminScholarshipRow[];
   cycles: AdminCycleRow[];
   tests: AdminTestRow[];
+  fscGroups: AdminFscRow[];
   alerts: AdminAlertRow[];
 }) {
   const [tab, setTab] = useState<TabId>("programmes");
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-ink dark:bg-[#111214]">
-      <header className="sticky top-0 z-40 border-b border-[#E2E4E8] bg-[#FFFFFF]/92  dark:border-[#282C32] dark:bg-[#111214]/92">
+      <header className="sticky top-0 z-40 border-b border-[#E2E4E8] bg-[#FFFFFF]/92 dark:border-[#282C32] dark:bg-[#111214]/92">
         <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-3">
@@ -143,16 +225,26 @@ export function AdminConsole(props: {
                 <ShieldCheck className="h-5 w-5" strokeWidth={1.8} />
               </div>
               <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-body">xMerit Operations</p>
-                <h1 className="text-lg font-extrabold tracking-[-0.03em] text-ink sm:text-xl">Admin Console</h1>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-body">
+                  xMerit Operations · {props.syncedLabel}
+                </p>
+                <h1 className="text-lg font-extrabold tracking-[-0.03em] text-ink sm:text-xl">
+                  Admin Console
+                </h1>
               </div>
-              <span className={cn(
-                "ml-1 hidden rounded-[5px] border px-2.5 py-1 font-mono text-[10px] font-semibold sm:inline-flex",
-                props.dbStatus === "connected"
-                  ? "border-[#DC2626]/25 bg-[#DC2626]/[0.07] text-[#DC2626] dark:border-[#DC2626]/25 dark:bg-[#DC2626]/[0.1] dark:text-[#EF4444]"
-                  : "border-[#E2E4E8] bg-[#F4F5F7] text-[#374151] dark:border-[#2E3238] dark:bg-[#202328] dark:text-[#D1D5DB]"
-              )}>
-                {props.dbStatus === "connected" ? "DB Connected" : props.dbConfigured ? "DB Fallback" : "DB Not Configured"}
+              <span
+                className={cn(
+                  "ml-1 hidden rounded-[5px] border px-2.5 py-1 font-mono text-[10px] font-semibold sm:inline-flex",
+                  props.dbStatus === "connected"
+                    ? "border-[#DC2626]/25 bg-[#DC2626]/[0.07] text-[#DC2626] dark:border-[#DC2626]/25 dark:bg-[#DC2626]/[0.1] dark:text-[#EF4444]"
+                    : "border-[#E2E4E8] bg-[#F4F5F7] text-[#374151] dark:border-[#2E3238] dark:bg-[#202328] dark:text-[#D1D5DB]",
+                )}
+              >
+                {props.dbStatus === "connected"
+                  ? "PostgreSQL Live"
+                  : props.dbConfigured
+                    ? "DB Fallback"
+                    : "DB Not Configured"}
               </span>
             </div>
 
@@ -160,23 +252,26 @@ export function AdminConsole(props: {
               <div className="hidden items-center gap-2 rounded-[8px] border border-[#E2E4E8] bg-white px-3 py-2 dark:border-[#282C32] dark:bg-[#17191C] md:flex">
                 <Database className="h-3.5 w-3.5 text-[#DC2626] dark:text-[#EF4444]" strokeWidth={1.8} />
                 <span className="font-mono text-[10px] text-body tabular-nums">
-                  <span className="font-semibold text-ink">{props.stats.institutes}</span> Institutes
+                  <span className="font-semibold text-ink">{props.stats.institutes}</span> Inst
                 </span>
                 <span className="text-body/40">·</span>
                 <span className="font-mono text-[10px] text-body tabular-nums">
-                  <span className="font-semibold text-ink">{props.stats.programmes}</span> Programmes
+                  <span className="font-semibold text-ink">{props.stats.programmes}</span> BS
                 </span>
                 <span className="text-body/40">·</span>
                 <span className="font-mono text-[10px] text-body tabular-nums">
-                  <span className="font-semibold text-ink">{props.stats.activeCycles}</span> Cycles
+                  <span className="font-semibold text-ink">{props.stats.scholarships}</span> Aid
                 </span>
                 <span className="text-body/40">·</span>
                 <span className="font-mono text-[10px] text-body tabular-nums">
-                  <span className="font-semibold text-ink">{props.stats.alerts}</span> Alerts
+                  <span className="font-semibold text-ink">{props.stats.fscGroups}</span> FSc
                 </span>
               </div>
               <ThemeToggle />
-              <Link href="/" className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-white px-3.5 py-2 text-[12px] font-semibold text-ink transition-colors hover:bg-[#09090B]/[0.03] dark:border-[#282C32] dark:bg-[#17191C] dark:hover:bg-[#1F2226]">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-white px-3.5 py-2 text-[12px] font-semibold text-ink transition-colors hover:bg-[#09090B]/[0.03] dark:border-[#282C32] dark:bg-[#17191C] dark:hover:bg-[#1F2226]"
+              >
                 View Live Site
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
               </Link>
@@ -185,9 +280,36 @@ export function AdminConsole(props: {
 
           <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1">
             {([
-              { id: "programmes" as const, label: "Programmes, Fees & Closing Merits", icon: GraduationCap, count: props.stats.programmes },
-              { id: "cycles" as const, label: "Deadlines & Cycle Verifier", icon: CalendarClock, count: props.stats.activeCycles + props.tests.length },
-              { id: "alerts" as const, label: "Student Alerts", icon: Bell, count: props.stats.alerts },
+              {
+                id: "programmes" as const,
+                label: "BS Programmes & Merits",
+                icon: GraduationCap,
+                count: props.stats.programmes,
+              },
+              {
+                id: "scholarships" as const,
+                label: "Scholarships & Waivers",
+                icon: Award,
+                count: props.stats.scholarships,
+              },
+              {
+                id: "cycles" as const,
+                label: "Deadlines & Tests",
+                icon: CalendarClock,
+                count: props.stats.activeCycles + props.tests.length,
+              },
+              {
+                id: "fsc" as const,
+                label: "FSc Colleges & Fees",
+                icon: BookOpen,
+                count: props.stats.fscGroups,
+              },
+              {
+                id: "alerts" as const,
+                label: "Student Alerts",
+                icon: Bell,
+                count: props.stats.alerts,
+              },
             ]).map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
@@ -197,15 +319,17 @@ export function AdminConsole(props: {
                   type="button"
                   onClick={() => setTab(t.id)}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-2 rounded-[8px] border px-3.5 py-2 text-[12px] font-semibold transition-colors",
+                    "inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-[8px] border px-3.5 py-2 text-[12px] font-semibold transition-colors",
                     active
                       ? "border-[#DC2626] bg-[#DC2626] text-white dark:border-[#DC2626] dark:bg-[#DC2626] dark:text-white"
-                      : "border-[#E2E4E8] bg-white text-body hover:text-ink dark:border-[#282C32] dark:bg-[#17191C] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]"
+                      : "border-[#E2E4E8] bg-white text-body hover:text-ink dark:border-[#282C32] dark:bg-[#17191C] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]",
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" strokeWidth={1.8} />
                   <span>{t.label}</span>
-                  <span className={cn("font-mono text-[10px] tabular-nums", active ? "opacity-85" : "opacity-70")}>{t.count}</span>
+                  <span className={cn("font-mono text-[10px] tabular-nums", active ? "opacity-85" : "opacity-70")}>
+                    {t.count}
+                  </span>
                 </button>
               );
             })}
@@ -216,33 +340,76 @@ export function AdminConsole(props: {
       <main className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8">
         {props.dbStatus !== "connected" ? (
           <div className="mb-4 rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[12px] leading-relaxed text-[#B91C1C] dark:border-[rgba(239,68,68,0.28)] dark:bg-[rgba(239,68,68,0.10)] dark:text-[#FCA5A5]">
-            <span className="font-semibold">Read-only fallback mode.</span> {props.dbConfigured ? "Database is configured but could not be reached right now." : "DATABASE_URL is not configured."} The console is showing snapshot/seed data; save actions require a live PostgreSQL connection.
+            <span className="font-semibold">Read-only fallback mode.</span>{" "}
+            {props.dbConfigured
+              ? "Database is configured but could not be reached right now."
+              : "DATABASE_URL is not configured."}{" "}
+            The console is showing snapshot/seed data; save actions require a live PostgreSQL connection.
           </div>
         ) : null}
 
-        {tab === "programmes" ? <ProgrammesTab rows={props.programmes} /> : null}
+        {tab === "programmes" ? <ProgrammesTab rows={props.programmes} institutes={props.institutes} /> : null}
+        {tab === "scholarships" ? <ScholarshipsTab rows={props.scholarships} institutes={props.institutes} /> : null}
         {tab === "cycles" ? <CyclesTab cycles={props.cycles} tests={props.tests} /> : null}
+        {tab === "fsc" ? <FscTab rows={props.fscGroups} /> : null}
         {tab === "alerts" ? <AlertsTab rows={props.alerts} /> : null}
       </main>
     </div>
   );
 }
 
-function ProgrammesTab({ rows }: { rows: AdminProgrammeRow[] }) {
+function ProgrammesTab({
+  rows,
+  institutes,
+}: {
+  rows: AdminProgrammeRow[];
+  institutes: AdminInstituteOption[];
+}) {
+  const [localRows, setLocalRows] = useState<AdminProgrammeRow[]>(rows);
   const [query, setQuery] = useState("");
   const [sector, setSector] = useState("ALL");
   const [district, setDistrict] = useState("ALL");
   const [editing, setEditing] = useState<AdminProgrammeRow | null>(null);
-  const [draft, setDraft] = useState({ semesterFee: "", admissionFee: "", minInterPercentage: "", closingAggregate: "" });
+  const [creating, setCreating] = useState(false);
+  const [draft, setDraft] = useState({
+    semesterFee: "",
+    admissionFee: "",
+    minInterPercentage: "",
+    matricWeight: "",
+    interWeight: "",
+    testWeight: "",
+    closingAggregate: "",
+  });
+  const [newDraft, setNewDraft] = useState({
+    instituteId: institutes[0]?.id ?? "",
+    name: "",
+    category: "CS & IT" as "CS & IT" | "Engineering" | "Business" | "General Sciences",
+    minInterPercentage: "50",
+    requiredGroup: "Pre-Engineering, ICS",
+    semesterFee: "85000",
+    admissionFee: "15000",
+    matricWeight: "10",
+    interWeight: "40",
+    testWeight: "50",
+    acceptedTests: "NTS NAT",
+    durationYears: "4",
+    closingAggregate: "",
+  });
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const districts = useMemo(() => ["ALL", ...Array.from(new Set(rows.map((r) => r.instituteDistrict))).sort()], [rows]);
-  const sectors = useMemo(() => ["ALL", ...Array.from(new Set(rows.map((r) => r.instituteSector))).sort()], [rows]);
+  const districts = useMemo(
+    () => ["ALL", ...Array.from(new Set(localRows.map((r) => r.instituteDistrict))).sort()],
+    [localRows],
+  );
+  const sectors = useMemo(
+    () => ["ALL", ...Array.from(new Set(localRows.map((r) => r.instituteSector))).sort()],
+    [localRows],
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return rows.filter((r) => {
+    return localRows.filter((r) => {
       if (sector !== "ALL" && r.instituteSector !== sector) return false;
       if (district !== "ALL" && r.instituteDistrict !== district) return false;
       if (q) {
@@ -251,58 +418,131 @@ function ProgrammesTab({ rows }: { rows: AdminProgrammeRow[] }) {
       }
       return true;
     });
-  }, [rows, query, sector, district]);
+  }, [localRows, query, sector, district]);
 
   function openEdit(r: AdminProgrammeRow) {
+    setCreating(false);
     setEditing(r);
     setDraft({
       semesterFee: r.semesterFee == null ? "" : String(r.semesterFee),
       admissionFee: r.admissionFee == null ? "" : String(r.admissionFee),
       minInterPercentage: String(r.minInterPercentage),
+      matricWeight: String(r.matricWeight),
+      interWeight: String(r.interWeight),
+      testWeight: String(r.testWeight),
       closingAggregate: r.latestClosingAggregate == null ? "" : String(r.latestClosingAggregate),
     });
     setMsg(null);
   }
 
-  function validateDraft(): { ok: true; value: { semesterFee: number; admissionFee: number; minInterPercentage: number; closingAggregate: number | null } } | { ok: false; error: string } {
+  function saveEdit() {
+    if (!editing) return;
     const semesterFee = draft.semesterFee.trim() === "" ? 0 : Number(draft.semesterFee);
     const admissionFee = draft.admissionFee.trim() === "" ? 0 : Number(draft.admissionFee);
     const minInterPercentage = Number(draft.minInterPercentage);
+    const matricWeight = Number(draft.matricWeight);
+    const interWeight = Number(draft.interWeight);
+    const testWeight = Number(draft.testWeight);
     const closingAggregate = draft.closingAggregate.trim() === "" ? null : Number(draft.closingAggregate);
 
-    if (!Number.isFinite(semesterFee) || semesterFee < 0) return { ok: false, error: "Semester fee must be a number >= 0." };
-    if (!Number.isFinite(admissionFee) || admissionFee < 0) return { ok: false, error: "Admission fee must be a number >= 0." };
-    if (!Number.isFinite(minInterPercentage) || minInterPercentage < 0 || minInterPercentage > 100) return { ok: false, error: "Min Inter % must be between 0 and 100." };
-    if (closingAggregate !== null && (!Number.isFinite(closingAggregate) || closingAggregate < 0 || closingAggregate > 100)) return { ok: false, error: "Closing aggregate must be between 0 and 100." };
-
-    return {
-      ok: true,
-      value: {
+    setMsg(null);
+    startTransition(async () => {
+      const res = await updateProgrammeAction({
+        id: editing.id,
         semesterFee: Math.round(semesterFee),
         admissionFee: Math.round(admissionFee),
         minInterPercentage,
+        matricWeight,
+        interWeight,
+        testWeight,
         closingAggregate,
-      },
-    };
-  }
-
-  function save() {
-    if (!editing) return;
-    const v = validateDraft();
-    if (!v.ok) {
-      setMsg({ type: "err", text: v.error });
-      return;
-    }
-    setMsg(null);
-    startTransition(async () => {
-      const res = await updateProgrammeAction({ id: editing.id, ...v.value });
+      });
       if (!res.ok) {
         setMsg({ type: "err", text: res.error || "Save failed." });
         return;
       }
-      setMsg({ type: "ok", text: res.message || "Saved to DB ✓" });
-      // Optimistically reflect in local editing copy (page will refresh on next server render)
-      setEditing((prev) => prev ? { ...prev, semesterFee: v.value.semesterFee, admissionFee: v.value.admissionFee, minInterPercentage: v.value.minInterPercentage, latestClosingAggregate: v.value.closingAggregate } : prev);
+      setMsg({ type: "ok", text: res.message || "Saved to PostgreSQL ✓" });
+      setLocalRows((prev) =>
+        prev.map((row) =>
+          row.id === editing.id
+            ? {
+                ...row,
+                semesterFee: Math.round(semesterFee),
+                admissionFee: Math.round(admissionFee),
+                minInterPercentage,
+                matricWeight,
+                interWeight,
+                testWeight,
+                latestClosingAggregate: closingAggregate,
+              }
+            : row,
+        ),
+      );
+    });
+  }
+
+  function saveNew() {
+    setMsg(null);
+    startTransition(async () => {
+      const requiredGroup = newDraft.requiredGroup
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const acceptedTests = newDraft.acceptedTests
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const closingAggregate =
+        newDraft.closingAggregate.trim() === "" ? null : Number(newDraft.closingAggregate);
+
+      const res = await createProgrammeAction({
+        instituteId: newDraft.instituteId,
+        name: newDraft.name,
+        category: newDraft.category,
+        minInterPercentage: Number(newDraft.minInterPercentage),
+        requiredGroup,
+        semesterFee: Math.round(Number(newDraft.semesterFee)),
+        admissionFee: Math.round(Number(newDraft.admissionFee)),
+        matricWeight: Number(newDraft.matricWeight),
+        interWeight: Number(newDraft.interWeight),
+        testWeight: Number(newDraft.testWeight),
+        acceptedTests,
+        durationYears: Number(newDraft.durationYears) || 4,
+        closingAggregate,
+      });
+
+      if (!res.ok || !res.id) {
+        setMsg({ type: "err", text: res.error || "Create failed." });
+        return;
+      }
+
+      const inst = institutes.find((i) => i.id === newDraft.instituteId);
+      setLocalRows((prev) => [
+        {
+          id: res.id!,
+          name: newDraft.name.trim(),
+          category: newDraft.category,
+          instituteId: newDraft.instituteId,
+          instituteName: inst?.name ?? "Institute",
+          instituteSlug: "",
+          instituteDistrict: inst?.district ?? "",
+          instituteSector: inst?.sector ?? "PUBLIC",
+          instituteType: inst?.type ?? "UNIVERSITY",
+          semesterFee: Math.round(Number(newDraft.semesterFee)),
+          admissionFee: Math.round(Number(newDraft.admissionFee)),
+          minInterPercentage: Number(newDraft.minInterPercentage),
+          matricWeight: Number(newDraft.matricWeight),
+          interWeight: Number(newDraft.interWeight),
+          testWeight: Number(newDraft.testWeight),
+          latestClosingAggregate: closingAggregate,
+          latestMeritYear: closingAggregate != null ? new Date().getFullYear() : null,
+          latestMeritSession: closingAggregate != null ? "Fall" : null,
+          latestMeritListNumber: closingAggregate != null ? 1 : null,
+        },
+        ...prev,
+      ]);
+      setMsg({ type: "ok", text: res.message || "Created ✓" });
+      setCreating(false);
     });
   }
 
@@ -311,11 +551,31 @@ function ProgrammesTab({ rows }: { rows: AdminProgrammeRow[] }) {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-body">Tab 1</p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-ink">Programmes, Fees &amp; Closing Merits</h2>
-          <p className="mt-1 text-sm text-body">Search and edit published programme fees, eligibility, and latest closing aggregate across KPK institutes.</p>
+          <h2 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-ink">
+            Programmes, Fees, Weightages &amp; Closing Merits
+          </h2>
+          <p className="mt-1 text-sm text-body">
+            Edit fees, weightages, eligibility, and closing aggregates, or add new programmes — live-synced immediately with xMerit Advisor.
+          </p>
         </div>
-        <div className="rounded-[8px] border border-[#E2E4E8] bg-white px-3 py-2 dark:border-[#282C32] dark:bg-[#17191C]">
-          <p className="font-mono text-[10px] text-body tabular-nums">Showing <span className="font-semibold text-ink">{filtered.length}</span> / {rows.length}</p>
+        <div className="flex items-center gap-2">
+          <div className="rounded-[8px] border border-[#E2E4E8] bg-white px-3 py-2 dark:border-[#282C32] dark:bg-[#17191C]">
+            <p className="font-mono text-[10px] text-body tabular-nums">
+              Showing <span className="font-semibold text-ink">{filtered.length}</span> / {localRows.length}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setEditing(null);
+              setMsg(null);
+              setCreating(true);
+            }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] bg-[#DC2626] px-4 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#B91C1C]"
+          >
+            <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+            Add Programme
+          </button>
         </div>
       </div>
 
@@ -324,20 +584,614 @@ function ProgrammesTab({ rows }: { rows: AdminProgrammeRow[] }) {
           <span className="field-label">Search institute or programme</span>
           <div className="relative mt-1.5">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-body" strokeWidth={1.7} />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. UET, Computer Science, Peshawar..." className="field-input pl-9" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="e.g. UET, KMU, Computer Science, Peshawar..."
+              className="field-input pl-9"
+            />
           </div>
         </label>
         <label className="block">
           <span className="field-label">Sector</span>
           <select value={sector} onChange={(e) => setSector(e.target.value)} className="field-input mt-1.5">
-            {sectors.map((s) => <option key={s} value={s}>{s === "ALL" ? "All sectors" : s}</option>)}
+            {sectors.map((s) => (
+              <option key={s} value={s}>
+                {s === "ALL" ? "All sectors" : s}
+              </option>
+            ))}
           </select>
         </label>
         <label className="block">
           <span className="field-label">District</span>
           <select value={district} onChange={(e) => setDistrict(e.target.value)} className="field-input mt-1.5">
-            {districts.map((d) => <option key={d} value={d}>{d === "ALL" ? "All districts" : d}</option>)}
+            {districts.map((d) => (
+              <option key={d} value={d}>
+                {d === "ALL" ? "All districts" : d}
+              </option>
+            ))}
           </select>
+        </label>
+      </div>
+
+      <div className="overflow-hidden rounded-[10px] border border-[#E2E4E8] bg-white dark:border-[#282C32] dark:bg-[#17191C]">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[1150px] border-separate border-spacing-0 text-left">
+            <thead>
+              <tr className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Institute</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Programme</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Sem Fee</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Adm Fee</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Min Inter</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Weightage</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Closing %</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 text-right dark:border-[#282C32]">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((r) => (
+                <tr key={r.id} className="text-[12px] text-ink hover:bg-[#09090B]/[0.02] dark:hover:bg-white/[0.02]">
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">
+                    <div className="font-semibold">{r.instituteName}</div>
+                    <div className="mt-0.5 text-[10px] text-body">
+                      {r.instituteDistrict} · {r.instituteSector}
+                    </div>
+                  </td>
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">
+                    <div className="font-medium">{r.name}</div>
+                    <div className="mt-0.5 text-[10px] text-body">{r.category}</div>
+                  </td>
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono tabular-nums dark:border-[#282C32]">
+                    {r.semesterFee == null ? "—" : formatPkr(r.semesterFee)}
+                  </td>
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono tabular-nums dark:border-[#282C32]">
+                    {r.admissionFee == null ? "—" : formatPkr(r.admissionFee)}
+                  </td>
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono tabular-nums dark:border-[#282C32]">
+                    {r.minInterPercentage.toFixed(1)}%
+                  </td>
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono tabular-nums dark:border-[#282C32]">
+                    {Math.round(r.matricWeight)}/{Math.round(r.interWeight)}/{Math.round(r.testWeight)}
+                  </td>
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono tabular-nums dark:border-[#282C32]">
+                    {r.latestClosingAggregate == null ? "—" : `${r.latestClosingAggregate.toFixed(2)}%`}
+                  </td>
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 text-right align-top dark:border-[#282C32]">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(r)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-[5px] border border-[#E2E4E8] bg-transparent px-3 py-1.5 text-[11px] font-semibold text-ink hover:bg-[#09090B]/[0.03] dark:border-[#282C32] dark:hover:bg-white/[0.04]"
+                    >
+                      <Pencil className="h-3 w-3" strokeWidth={1.8} /> Edit
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="px-4 py-10 text-center text-sm text-body">
+                    No programmes match this filter.
+                  </td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {editing ? (
+        <div className="fixed inset-0 z-[90] flex justify-end bg-[#111214]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true">
+          <div className="h-full w-full max-w-xl overflow-y-auto border-l border-[#E2E4E8] bg-[#FFFFFF] p-5 shadow-2xl dark:border-[#282C32] dark:bg-[#17191C] sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626] dark:text-[#EF4444]">
+                  Edit Programme
+                </p>
+                <h3 className="mt-1 text-lg font-bold tracking-[-0.02em] text-ink">{editing.name}</h3>
+                <p className="mt-1 text-[12px] text-body">
+                  {editing.instituteName} · {editing.instituteDistrict}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                aria-label="Close"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E2E4E8] text-body hover:text-ink dark:border-[#282C32]"
+              >
+                <X className="h-4 w-4" strokeWidth={1.8} />
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="field-label">Semester fee (PKR)</span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={draft.semesterFee}
+                    onChange={(e) => setDraft((d) => ({ ...d, semesterFee: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Admission fee (PKR)</span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={draft.admissionFee}
+                    onChange={(e) => setDraft((d) => ({ ...d, admissionFee: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="field-label">Minimum Inter %</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    step="0.01"
+                    value={draft.minInterPercentage}
+                    onChange={(e) => setDraft((d) => ({ ...d, minInterPercentage: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Latest closing aggregate (%)</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    step="0.01"
+                    value={draft.closingAggregate}
+                    onChange={(e) => setDraft((d) => ({ ...d, closingAggregate: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <label className="block">
+                  <span className="field-label">Matric Weight %</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={draft.matricWeight}
+                    onChange={(e) => setDraft((d) => ({ ...d, matricWeight: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Inter Weight %</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={draft.interWeight}
+                    onChange={(e) => setDraft((d) => ({ ...d, interWeight: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Test Weight %</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={draft.testWeight}
+                    onChange={(e) => setDraft((d) => ({ ...d, testWeight: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+              </div>
+
+              {msg ? (
+                <div
+                  className={cn(
+                    "rounded-[10px] border px-3 py-2.5 text-[12px]",
+                    msg.type === "ok"
+                      ? "border-[#DC2626]/20 bg-[#FEF2F2] text-[#DC2626] dark:bg-[rgba(239,68,68,0.10)] dark:text-[#EF4444]"
+                      : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F] dark:bg-[#2A1616] dark:text-[#FCA5A5]",
+                  )}
+                >
+                  {msg.text}
+                </div>
+              ) : null}
+
+              <div className="flex items-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={saveEdit}
+                  disabled={pending}
+                  className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white hover:bg-[#B91C1C] disabled:opacity-60"
+                >
+                  {pending ? "Saving..." : "Save to DB"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditing(null)}
+                  className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E4E8] px-5 py-3 text-sm font-semibold text-ink dark:border-[#282C32]"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {creating ? (
+        <div className="fixed inset-0 z-[90] flex justify-end bg-[#111214]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true">
+          <div className="h-full w-full max-w-xl overflow-y-auto border-l border-[#E2E4E8] bg-[#FFFFFF] p-5 shadow-2xl dark:border-[#282C32] dark:bg-[#17191C] sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626] dark:text-[#EF4444]">
+                  New BS Programme
+                </p>
+                <h3 className="mt-1 text-lg font-bold tracking-[-0.02em] text-ink">Add Programme to PostgreSQL</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreating(false)}
+                aria-label="Close"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E2E4E8] text-body hover:text-ink dark:border-[#282C32]"
+              >
+                <X className="h-4 w-4" strokeWidth={1.8} />
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-3.5">
+              <label className="block">
+                <span className="field-label">Institute</span>
+                <select
+                  value={newDraft.instituteId}
+                  onChange={(e) => setNewDraft((d) => ({ ...d, instituteId: e.target.value }))}
+                  className="field-input mt-1.5"
+                >
+                  {institutes.map((i) => (
+                    <option key={i.id} value={i.id}>
+                      {i.name} ({i.district})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="field-label">Programme Name</span>
+                  <input
+                    value={newDraft.name}
+                    onChange={(e) => setNewDraft((d) => ({ ...d, name: e.target.value }))}
+                    placeholder="BS Robotics"
+                    className="field-input mt-1.5"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Category</span>
+                  <select
+                    value={newDraft.category}
+                    onChange={(e) =>
+                      setNewDraft((d) => ({
+                        ...d,
+                        category: e.target.value as "CS & IT" | "Engineering" | "Business" | "General Sciences",
+                      }))
+                    }
+                    className="field-input mt-1.5"
+                  >
+                    <option value="CS & IT">CS &amp; IT</option>
+                    <option value="Engineering">Engineering</option>
+                    <option value="Business">Business</option>
+                    <option value="General Sciences">General Sciences</option>
+                  </select>
+                </label>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <label className="block">
+                  <span className="field-label">Semester Fee</span>
+                  <input
+                    type="number"
+                    value={newDraft.semesterFee}
+                    onChange={(e) => setNewDraft((d) => ({ ...d, semesterFee: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Admission Fee</span>
+                  <input
+                    type="number"
+                    value={newDraft.admissionFee}
+                    onChange={(e) => setNewDraft((d) => ({ ...d, admissionFee: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Min Inter %</span>
+                  <input
+                    type="number"
+                    value={newDraft.minInterPercentage}
+                    onChange={(e) => setNewDraft((d) => ({ ...d, minInterPercentage: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <label className="block">
+                  <span className="field-label">Matric %</span>
+                  <input
+                    type="number"
+                    value={newDraft.matricWeight}
+                    onChange={(e) => setNewDraft((d) => ({ ...d, matricWeight: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Inter %</span>
+                  <input
+                    type="number"
+                    value={newDraft.interWeight}
+                    onChange={(e) => setNewDraft((d) => ({ ...d, interWeight: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Test %</span>
+                  <input
+                    type="number"
+                    value={newDraft.testWeight}
+                    onChange={(e) => setNewDraft((d) => ({ ...d, testWeight: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="field-label">Required Groups (comma-separated)</span>
+                  <input
+                    value={newDraft.requiredGroup}
+                    onChange={(e) => setNewDraft((d) => ({ ...d, requiredGroup: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Accepted Tests (comma-separated)</span>
+                  <input
+                    value={newDraft.acceptedTests}
+                    onChange={(e) => setNewDraft((d) => ({ ...d, acceptedTests: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="field-label">Duration (Years)</span>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={newDraft.durationYears}
+                    onChange={(e) => setNewDraft((d) => ({ ...d, durationYears: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Closing Aggregate % (optional)</span>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={newDraft.closingAggregate}
+                    onChange={(e) => setNewDraft((d) => ({ ...d, closingAggregate: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+              </div>
+
+              {msg ? (
+                <div
+                  className={cn(
+                    "rounded-[10px] border px-3 py-2.5 text-[12px]",
+                    msg.type === "ok"
+                      ? "border-[#DC2626]/20 bg-[#FEF2F2] text-[#DC2626]"
+                      : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F]",
+                  )}
+                >
+                  {msg.text}
+                </div>
+              ) : null}
+
+              <div className="flex items-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={saveNew}
+                  disabled={pending}
+                  className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white hover:bg-[#B91C1C] disabled:opacity-60"
+                >
+                  {pending ? "Creating..." : "Create in DB"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCreating(false)}
+                  className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E4E8] px-5 py-3 text-sm font-semibold text-ink dark:border-[#282C32]"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function ScholarshipsTab({
+  rows,
+  institutes,
+}: {
+  rows: AdminScholarshipRow[];
+  institutes: AdminInstituteOption[];
+}) {
+  const [localRows, setLocalRows] = useState<AdminScholarshipRow[]>(rows);
+  const [query, setQuery] = useState("");
+  const [typeFilter, setTypeFilter] = useState<"ALL" | "AUTO" | "CONDITIONAL">("ALL");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [draft, setDraft] = useState({
+    instituteId: institutes[0]?.id ?? "",
+    title: "",
+    minFscPercentage: "",
+    waiverPercentage: "50",
+    applicableGender: "ANY" as "ANY" | "FEMALE" | "MALE",
+    isAutomaticMeritWaiver: false,
+    conditions: "",
+  });
+  const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return localRows.filter((r) => {
+      if (typeFilter === "AUTO" && !r.isAutomaticMeritWaiver) return false;
+      if (typeFilter === "CONDITIONAL" && r.isAutomaticMeritWaiver) return false;
+      if (q) {
+        const hay = `${r.instituteName} ${r.title} ${r.conditions ?? ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [localRows, query, typeFilter]);
+
+  function openNew() {
+    setEditId(null);
+    setDraft({
+      instituteId: institutes[0]?.id ?? "",
+      title: "",
+      minFscPercentage: "80",
+      waiverPercentage: "50",
+      applicableGender: "ANY",
+      isAutomaticMeritWaiver: false,
+      conditions: "",
+    });
+    setMsg(null);
+    setModalOpen(true);
+  }
+
+  function openEdit(r: AdminScholarshipRow) {
+    setEditId(r.id);
+    setDraft({
+      instituteId: r.instituteId,
+      title: r.title,
+      minFscPercentage: r.minFscPercentage == null ? "" : String(r.minFscPercentage),
+      waiverPercentage: String(r.waiverPercentage),
+      applicableGender: r.applicableGender,
+      isAutomaticMeritWaiver: r.isAutomaticMeritWaiver,
+      conditions: r.conditions ?? "",
+    });
+    setMsg(null);
+    setModalOpen(true);
+  }
+
+  function save() {
+    setMsg(null);
+    startTransition(async () => {
+      const minFsc = draft.minFscPercentage.trim() === "" ? null : Number(draft.minFscPercentage);
+      const waiver = Math.round(Number(draft.waiverPercentage));
+      const res = await upsertScholarshipAction({
+        id: editId ?? undefined,
+        instituteId: draft.instituteId,
+        title: draft.title,
+        minFscPercentage: minFsc,
+        waiverPercentage: waiver,
+        applicableGender: draft.applicableGender,
+        isAutomaticMeritWaiver: draft.isAutomaticMeritWaiver,
+        conditions: draft.conditions.trim() || null,
+      });
+
+      if (!res.ok || !res.id) {
+        setMsg({ type: "err", text: res.error || "Save failed." });
+        return;
+      }
+
+      const inst = institutes.find((i) => i.id === draft.instituteId);
+      const nextRow: AdminScholarshipRow = {
+        id: res.id,
+        instituteId: draft.instituteId,
+        instituteName: inst?.name ?? "Institute",
+        instituteSector: inst?.sector ?? "PUBLIC",
+        title: draft.title.trim(),
+        minFscPercentage: minFsc,
+        waiverPercentage: waiver,
+        applicableGender: draft.applicableGender,
+        isAutomaticMeritWaiver: draft.isAutomaticMeritWaiver,
+        conditions: draft.conditions.trim() || null,
+      };
+      setLocalRows((prev) =>
+        editId ? prev.map((x) => (x.id === editId ? nextRow : x)) : [nextRow, ...prev],
+      );
+      setMsg({ type: "ok", text: res.message || "Saved ✓" });
+    });
+  }
+
+  function remove(id: string) {
+    startTransition(async () => {
+      const res = await deleteScholarshipAction(id);
+      if (res.ok) {
+        setLocalRows((prev) => prev.filter((x) => x.id !== id));
+      }
+    });
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-body">Tab 2</p>
+          <h2 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-ink">
+            Scholarships &amp; Financial Aid Editor
+          </h2>
+          <p className="mt-1 text-sm text-body">
+            Control <span className="font-mono">isAutomaticMeritWaiver</span> so only genuine automatic fee-challan discounts reduce Net Semester Fee.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {(["ALL", "AUTO", "CONDITIONAL"] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              onClick={() => setTypeFilter(f)}
+              className={cn(
+                "rounded-[5px] border px-3 py-2 text-[11px] font-semibold transition-colors",
+                typeFilter === f
+                  ? "border-[#DC2626] bg-[#DC2626] text-white"
+                  : "border-[#E2E4E8] bg-white text-body dark:border-[#282C32] dark:bg-[#17191C]",
+              )}
+            >
+              {f === "ALL" ? "All" : f === "AUTO" ? "Automatic Waivers" : "Need / Quota Verified"}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={openNew}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] bg-[#DC2626] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#B91C1C]"
+          >
+            <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+            Add Scholarship
+          </button>
+        </div>
+      </div>
+
+      <div className="rounded-[10px] border border-[#E2E4E8] bg-white p-4 dark:border-[#282C32] dark:bg-[#17191C]">
+        <label className="block">
+          <span className="field-label">Search institute or scholarship title</span>
+          <div className="relative mt-1.5">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-body" strokeWidth={1.7} />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="CECOS, Ehsaas, PEEF, UET, KMU..."
+              className="field-input pl-9"
+            />
+          </div>
         </label>
       </div>
 
@@ -347,12 +1201,11 @@ function ProgrammesTab({ rows }: { rows: AdminProgrammeRow[] }) {
             <thead>
               <tr className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
                 <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Institute</th>
-                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Programme</th>
-                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Semester Fee</th>
-                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Admission Fee</th>
-                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Min Inter %</th>
-                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Latest Closing %</th>
-                <th className="border-b border-[#E2E4E8] px-4 py-3 text-right dark:border-[#282C32]">Action</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Title &amp; Conditions</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Min FSc</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Waiver %</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Deduction Type</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 text-right dark:border-[#282C32]">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -360,82 +1213,188 @@ function ProgrammesTab({ rows }: { rows: AdminProgrammeRow[] }) {
                 <tr key={r.id} className="text-[12px] text-ink hover:bg-[#09090B]/[0.02] dark:hover:bg-white/[0.02]">
                   <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">
                     <div className="font-semibold">{r.instituteName}</div>
-                    <div className="mt-0.5 text-[10px] text-body">{r.instituteDistrict} · {r.instituteSector}</div>
+                    <div className="mt-0.5 text-[10px] text-body">
+                      {r.instituteSector} · {r.applicableGender}
+                    </div>
                   </td>
                   <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">
-                    <div className="font-medium">{r.name}</div>
-                    <div className="mt-0.5 text-[10px] text-body">{r.category}</div>
+                    <div className="font-medium">{r.title}</div>
+                    {r.conditions ? <div className="mt-0.5 max-w-md text-[11px] text-body">{r.conditions}</div> : null}
                   </td>
-                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono tabular-nums dark:border-[#282C32]">{r.semesterFee == null ? "—" : formatPkr(r.semesterFee)}</td>
-                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono tabular-nums dark:border-[#282C32]">{r.admissionFee == null ? "—" : formatPkr(r.admissionFee)}</td>
-                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono tabular-nums dark:border-[#282C32]">{r.minInterPercentage.toFixed(2)}%</td>
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono tabular-nums dark:border-[#282C32]">
+                    {r.minFscPercentage == null ? "—" : `${r.minFscPercentage}%`}
+                  </td>
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono font-bold tabular-nums dark:border-[#282C32]">
+                    {r.waiverPercentage}%
+                  </td>
                   <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">
-                    <div className="font-mono tabular-nums">{r.latestClosingAggregate == null ? "—" : `${r.latestClosingAggregate.toFixed(2)}%`}</div>
-                    {r.latestMeritYear ? <div className="mt-0.5 text-[10px] text-body">{r.latestMeritSession ?? r.latestMeritYear}{r.latestMeritListNumber ? ` · List ${r.latestMeritListNumber}` : ""}</div> : null}
+                    <StatusPill
+                      ok={r.isAutomaticMeritWaiver}
+                      label={r.isAutomaticMeritWaiver ? "Auto Fee Waiver" : "Need / Quota Verified"}
+                    />
                   </td>
                   <td className="border-b border-[#E2E4E8] px-4 py-3 text-right align-top dark:border-[#282C32]">
-                    <button type="button" onClick={() => openEdit(r)} className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#E2E4E8] bg-transparent px-3 py-1.5 text-[11px] font-semibold text-ink hover:bg-[#09090B]/[0.03] dark:border-[#282C32] dark:hover:bg-white/[0.04]">
-                      <Pencil className="h-3 w-3" strokeWidth={1.8} /> Edit
-                    </button>
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(r)}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-[5px] border border-[#E2E4E8] px-2.5 py-1.5 text-[11px] font-semibold text-ink dark:border-[#282C32]"
+                      >
+                        <Pencil className="h-3 w-3" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => remove(r.id)}
+                        disabled={pending}
+                        aria-label={`Delete ${r.title}`}
+                        className="inline-flex cursor-pointer items-center rounded-[5px] border border-[#E2E4E8] p-1.5 text-body hover:border-[#DC2626] hover:text-[#DC2626] dark:border-[#282C32]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
-              {filtered.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-body">No programmes match this filter.</td></tr>
-              ) : null}
             </tbody>
           </table>
         </div>
       </div>
 
-      {editing ? (
-        <div className="fixed inset-0 z-[90] flex justify-end bg-[#111214]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Edit programme">
+      {modalOpen ? (
+        <div className="fixed inset-0 z-[90] flex justify-end bg-[#111214]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true">
           <div className="h-full w-full max-w-xl overflow-y-auto border-l border-[#E2E4E8] bg-[#FFFFFF] p-5 shadow-2xl dark:border-[#282C32] dark:bg-[#17191C] sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626] dark:text-[#EF4444]">Edit Programme</p>
-                <h3 className="mt-1 text-lg font-bold tracking-[-0.02em] text-ink">{editing.name}</h3>
-                <p className="mt-1 text-[12px] text-body">{editing.instituteName} · {editing.instituteDistrict}</p>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626]">
+                  {editId ? "Edit Scholarship" : "Add Scholarship"}
+                </p>
+                <h3 className="mt-1 text-lg font-bold text-ink">Scholarship / Financial Aid Rule</h3>
               </div>
-              <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E2E4E8] text-body hover:text-ink dark:border-[#282C32]">
-                <X className="h-4 w-4" strokeWidth={1.8} />
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E2E4E8] text-body dark:border-[#282C32]"
+              >
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="mt-5 space-y-4">
               <label className="block">
-                <span className="field-label">Semester fee (PKR)</span>
-                <input type="number" min={0} value={draft.semesterFee} onChange={(e) => setDraft((d) => ({ ...d, semesterFee: e.target.value }))} className="field-input mt-1.5" />
+                <span className="field-label">Institute</span>
+                <select
+                  value={draft.instituteId}
+                  onChange={(e) => setDraft((d) => ({ ...d, instituteId: e.target.value }))}
+                  className="field-input mt-1.5"
+                >
+                  {institutes.map((i) => (
+                    <option key={i.id} value={i.id}>
+                      {i.name} ({i.sector})
+                    </option>
+                  ))}
+                </select>
               </label>
               <label className="block">
-                <span className="field-label">Admission fee (PKR)</span>
-                <input type="number" min={0} value={draft.admissionFee} onChange={(e) => setDraft((d) => ({ ...d, admissionFee: e.target.value }))} className="field-input mt-1.5" />
+                <span className="field-label">Title</span>
+                <input
+                  value={draft.title}
+                  onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
+                  placeholder="e.g. CECOS Merit Award — 50% Tuition Waiver"
+                  className="field-input mt-1.5"
+                />
+              </label>
+              <div className="grid grid-cols-3 gap-3">
+                <label className="block">
+                  <span className="field-label">Min FSc %</span>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={draft.minFscPercentage}
+                    onChange={(e) => setDraft((d) => ({ ...d, minFscPercentage: e.target.value }))}
+                    placeholder="Optional"
+                    className="field-input mt-1.5"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Waiver %</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={draft.waiverPercentage}
+                    onChange={(e) => setDraft((d) => ({ ...d, waiverPercentage: e.target.value }))}
+                    className="field-input mt-1.5"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Gender</span>
+                  <select
+                    value={draft.applicableGender}
+                    onChange={(e) =>
+                      setDraft((d) => ({ ...d, applicableGender: e.target.value as "ANY" | "FEMALE" | "MALE" }))
+                    }
+                    className="field-input mt-1.5"
+                  >
+                    <option value="ANY">ANY</option>
+                    <option value="FEMALE">FEMALE</option>
+                    <option value="MALE">MALE</option>
+                  </select>
+                </label>
+              </div>
+              <label className="flex items-center justify-between gap-3 rounded-[8px] border border-[#E2E4E8] p-3 dark:border-[#282C32]">
+                <div>
+                  <p className="text-[13px] font-semibold text-ink">Automatic Merit Waiver (Auto-deducted on Challan)</p>
+                  <p className="mt-0.5 text-[11px] text-body">
+                    Keep OFF for Ehsaas, PEEF, need-based scrutiny, or top-3 position awards so net fees are never overstated.
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={draft.isAutomaticMeritWaiver}
+                  onChange={(e) => setDraft((d) => ({ ...d, isAutomaticMeritWaiver: e.target.checked }))}
+                  className="h-4 w-4 accent-[#DC2626]"
+                />
               </label>
               <label className="block">
-                <span className="field-label">Minimum Inter %</span>
-                <input type="number" min={0} max={100} step="0.01" value={draft.minInterPercentage} onChange={(e) => setDraft((d) => ({ ...d, minInterPercentage: e.target.value }))} className="field-input mt-1.5" />
-              </label>
-              <label className="block">
-                <span className="field-label">Latest closing aggregate (%)</span>
-                <input type="number" min={0} max={100} step="0.01" value={draft.closingAggregate} onChange={(e) => setDraft((d) => ({ ...d, closingAggregate: e.target.value }))} className="field-input mt-1.5" placeholder={editing.latestClosingAggregate == null ? "No merit record yet" : ""} />
-                <span className="mt-1 block text-[10px] text-body">Updates the latest merit record for this programme (or creates one if missing).</span>
+                <span className="field-label">Conditions / Verification Note</span>
+                <textarea
+                  rows={3}
+                  value={draft.conditions}
+                  onChange={(e) => setDraft((d) => ({ ...d, conditions: e.target.value }))}
+                  className="field-input mt-1.5"
+                />
               </label>
 
               {msg ? (
-                <div className={cn("rounded-[12px] border px-3 py-2.5 text-[12px]", msg.type === "ok" ? "border-[#DC2626]/20 bg-[#FEF2F2] text-[#DC2626] dark:border-[#DC2626]/20 dark:bg-[rgba(239,68,68,0.10)] dark:text-[#EF4444]" : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F] dark:border-[#F87171]/20 dark:bg-[#2A1616] dark:text-[#FCA5A5]")}>
+                <div
+                  className={cn(
+                    "rounded-[10px] border px-3 py-2.5 text-[12px]",
+                    msg.type === "ok"
+                      ? "border-[#DC2626]/20 bg-[#FEF2F2] text-[#DC2626]"
+                      : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F]",
+                  )}
+                >
                   {msg.text}
                 </div>
               ) : null}
 
               <div className="flex items-center gap-2 pt-2">
-                <button type="button" onClick={save} disabled={pending} className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#B91C1C] disabled:opacity-60 dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#EF4444]">
+                <button
+                  type="button"
+                  onClick={save}
+                  disabled={pending}
+                  className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white hover:bg-[#B91C1C] disabled:opacity-60"
+                >
                   {pending ? "Saving..." : "Save to DB"}
                 </button>
-                <button type="button" onClick={() => setEditing(null)} className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E4E8] px-5 py-3 text-sm font-semibold text-ink dark:border-[#282C32]">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E4E8] px-5 py-3 text-sm font-semibold text-ink dark:border-[#282C32]"
+                >
                   Close
                 </button>
               </div>
-              <p className="text-[10px] leading-relaxed text-body">Saves via Drizzle to PostgreSQL and revalidates public pages (home, universities, HED colleges, merit calculator, institute pages).</p>
             </div>
           </div>
         </div>
@@ -449,31 +1408,46 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
   const [filter, setFilter] = useState<"ALL" | "VERIFIED" | "AWAITING">("ALL");
   const [editingCycle, setEditingCycle] = useState<AdminCycleRow | null>(null);
   const [editingTest, setEditingTest] = useState<AdminTestRow | null>(null);
-  const [cycleDraft, setCycleDraft] = useState({ intakeSession: "", opensAt: "", closesAt: "", entryTestDate: "", officialPortalUrl: "", isOfficialVerified: false });
-  const [testDraft, setTestDraft] = useState({ sessionLabel: "", registrationClosesAt: "", testDate: "", officialUrl: "", isOfficialVerified: false });
+  const [cycleDraft, setCycleDraft] = useState({
+    intakeSession: "",
+    opensAt: "",
+    closesAt: "",
+    entryTestDate: "",
+    officialPortalUrl: "",
+    isOfficialVerified: false,
+  });
+  const [testDraft, setTestDraft] = useState({
+    sessionLabel: "",
+    registrationClosesAt: "",
+    testDate: "",
+    officialUrl: "",
+    isOfficialVerified: false,
+  });
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
   const q = query.trim().toLowerCase();
-  const filteredCycles = useMemo(() => cycles.filter((c) => {
-    if (filter === "VERIFIED" && !c.isOfficialVerified) return false;
-    if (filter === "AWAITING" && c.isOfficialVerified) return false;
-    if (q) {
-      const hay = `${c.instituteName} ${c.instituteDistrict} ${c.intakeSession}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  }), [cycles, filter, q]);
+  const filteredCycles = useMemo(
+    () =>
+      cycles.filter((c) => {
+        if (filter === "VERIFIED" && !c.isOfficialVerified) return false;
+        if (filter === "AWAITING" && c.isOfficialVerified) return false;
+        if (q && !`${c.instituteName} ${c.instituteDistrict} ${c.intakeSession}`.toLowerCase().includes(q)) return false;
+        return true;
+      }),
+    [cycles, filter, q],
+  );
 
-  const filteredTests = useMemo(() => tests.filter((t) => {
-    if (filter === "VERIFIED" && !t.isOfficialVerified) return false;
-    if (filter === "AWAITING" && t.isOfficialVerified) return false;
-    if (q) {
-      const hay = `${t.title} ${t.testCode} ${t.conductingBody} ${t.sessionLabel}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  }), [tests, filter, q]);
+  const filteredTests = useMemo(
+    () =>
+      tests.filter((t) => {
+        if (filter === "VERIFIED" && !t.isOfficialVerified) return false;
+        if (filter === "AWAITING" && t.isOfficialVerified) return false;
+        if (q && !`${t.title} ${t.testCode} ${t.conductingBody} ${t.sessionLabel}`.toLowerCase().includes(q)) return false;
+        return true;
+      }),
+    [tests, filter, q],
+  );
 
   function openCycle(c: AdminCycleRow) {
     setEditingTest(null);
@@ -504,8 +1478,6 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
 
   function saveCycle() {
     if (!editingCycle) return;
-    if (!cycleDraft.intakeSession.trim()) { setMsg({ type: "err", text: "Intake session is required." }); return; }
-    if (!cycleDraft.officialPortalUrl.trim()) { setMsg({ type: "err", text: "Official portal URL is required." }); return; }
     setMsg(null);
     startTransition(async () => {
       const res = await updateAdmissionCycleAction({
@@ -517,16 +1489,16 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
         officialPortalUrl: cycleDraft.officialPortalUrl.trim(),
         isOfficialVerified: cycleDraft.isOfficialVerified,
       });
-      if (!res.ok) { setMsg({ type: "err", text: res.error || "Save failed." }); return; }
-      setMsg({ type: "ok", text: res.message || "Saved to DB ✓" });
-      setEditingCycle((prev) => prev ? { ...prev, ...cycleDraft, opensAt: cycleDraft.opensAt ? new Date(cycleDraft.opensAt).toISOString() : null, closesAt: cycleDraft.closesAt ? new Date(cycleDraft.closesAt).toISOString() : null, entryTestDate: cycleDraft.entryTestDate ? new Date(cycleDraft.entryTestDate).toISOString() : null, lastVerifiedAt: new Date().toISOString() } : prev);
+      if (!res.ok) {
+        setMsg({ type: "err", text: res.error || "Save failed." });
+        return;
+      }
+      setMsg({ type: "ok", text: res.message || "Saved ✓" });
     });
   }
 
   function saveTest() {
     if (!editingTest) return;
-    if (!testDraft.sessionLabel.trim()) { setMsg({ type: "err", text: "Session label is required." }); return; }
-    if (!testDraft.officialUrl.trim()) { setMsg({ type: "err", text: "Official URL is required." }); return; }
     setMsg(null);
     startTransition(async () => {
       const res = await updateEntranceTestAction({
@@ -537,9 +1509,11 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
         officialUrl: testDraft.officialUrl.trim(),
         isOfficialVerified: testDraft.isOfficialVerified,
       });
-      if (!res.ok) { setMsg({ type: "err", text: res.error || "Save failed." }); return; }
-      setMsg({ type: "ok", text: res.message || "Saved to DB ✓" });
-      setEditingTest((prev) => prev ? { ...prev, ...testDraft, registrationClosesAt: testDraft.registrationClosesAt ? new Date(testDraft.registrationClosesAt).toISOString() : null, testDate: testDraft.testDate ? new Date(testDraft.testDate).toISOString() : null, lastVerifiedAt: new Date().toISOString() } : prev);
+      if (!res.ok) {
+        setMsg({ type: "err", text: res.error || "Save failed." });
+        return;
+      }
+      setMsg({ type: "ok", text: res.message || "Saved ✓" });
     });
   }
 
@@ -547,13 +1521,27 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
     <div className="space-y-6">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-body">Tab 2</p>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-ink">Official Deadlines &amp; Cycle Verifier</h2>
-          <p className="mt-1 text-sm text-body">Verify intake cycles and entrance test schedules. Saving stamps <span className="font-mono">lastVerifiedAt</span> and revalidates <span className="font-mono">/deadlines</span>.</p>
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-body">Tab 3</p>
+          <h2 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-ink">
+            Official Deadlines &amp; Cycle Verifier
+          </h2>
+          <p className="mt-1 text-sm text-body">
+            Verify intake cycles and entrance test schedules — immediately reflected in /deadlines and xMerit Advisor.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {(["ALL", "VERIFIED", "AWAITING"] as const).map((f) => (
-            <button key={f} type="button" onClick={() => setFilter(f)} className={cn("rounded-[5px] border px-3 py-2 text-[11px] font-semibold transition-colors", filter === f ? "border-[#DC2626] bg-[#DC2626] text-white dark:border-[#DC2626] dark:bg-[#DC2626] dark:text-white" : "border-[#E2E4E8] bg-white text-body dark:border-[#282C32] dark:bg-[#17191C]")}>
+            <button
+              key={f}
+              type="button"
+              onClick={() => setFilter(f)}
+              className={cn(
+                "rounded-[5px] border px-3 py-2 text-[11px] font-semibold transition-colors",
+                filter === f
+                  ? "border-[#DC2626] bg-[#DC2626] text-white"
+                  : "border-[#E2E4E8] bg-white text-body dark:border-[#282C32] dark:bg-[#17191C]",
+              )}
+            >
               {f === "ALL" ? "All" : f === "VERIFIED" ? "Verified" : "Awaiting Notice"}
             </button>
           ))}
@@ -565,7 +1553,7 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
           <span className="field-label">Search institute / test / session</span>
           <div className="relative mt-1.5">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-body" strokeWidth={1.7} />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ETEA, KMU-CAT, UET, Fall 2026..." className="field-input pl-9" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ETEA, KMU-CAT, UET, Fall 2027..." className="field-input pl-9" />
           </div>
         </label>
       </div>
@@ -577,15 +1565,14 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
         </div>
         <div className="overflow-hidden rounded-[10px] border border-[#E2E4E8] bg-white dark:border-[#282C32] dark:bg-[#17191C]">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1050px] border-separate border-spacing-0 text-left">
+            <table className="w-full min-w-[1000px] border-separate border-spacing-0 text-left">
               <thead>
                 <tr className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
                   <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Test</th>
                   <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Session</th>
-                  <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Registration Closes</th>
+                  <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Reg Closes</th>
                   <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Test Date</th>
                   <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Status</th>
-                  <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Last Verified</th>
                   <th className="border-b border-[#E2E4E8] px-4 py-3 text-right dark:border-[#282C32]">Action</th>
                 </tr>
               </thead>
@@ -597,16 +1584,18 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
                       <div className="mt-0.5 text-[10px] text-body">{t.testCode} · {t.conductingBody}</div>
                     </td>
                     <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">{t.sessionLabel}</td>
-                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[#282C32]">{fmtDate(t.registrationClosesAt)}</td>
-                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[#282C32]">{fmtDate(t.testDate)}</td>
-                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]"><StatusPill ok={t.isOfficialVerified} label={t.isOfficialVerified ? "Verified" : "Awaiting notice"} /></td>
-                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] tabular-nums text-body dark:border-[#282C32]">{fmtDate(t.lastVerifiedAt)}</td>
+                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] dark:border-[#282C32]">{fmtDate(t.registrationClosesAt)}</td>
+                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] dark:border-[#282C32]">{fmtDate(t.testDate)}</td>
+                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">
+                      <StatusPill ok={t.isOfficialVerified} label={t.isOfficialVerified ? "Verified" : "Awaiting notice"} />
+                    </td>
                     <td className="border-b border-[#E2E4E8] px-4 py-3 text-right align-top dark:border-[#282C32]">
-                      <button type="button" onClick={() => openTest(t)} className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#E2E4E8] px-3 py-1.5 text-[11px] font-semibold text-ink hover:bg-[#09090B]/[0.03] dark:border-[#282C32] dark:hover:bg-white/[0.04]"><Pencil className="h-3 w-3" strokeWidth={1.8} /> Edit</button>
+                      <button type="button" onClick={() => openTest(t)} className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#E2E4E8] px-3 py-1.5 text-[11px] font-semibold text-ink dark:border-[#282C32]">
+                        <Pencil className="h-3 w-3" /> Edit
+                      </button>
                     </td>
                   </tr>
                 ))}
-                {filteredTests.length === 0 ? <tr><td colSpan={7} className="px-4 py-8 text-center text-sm text-body">No test schedules match.</td></tr> : null}
               </tbody>
             </table>
           </div>
@@ -615,21 +1604,19 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-base font-bold tracking-[-0.02em] text-ink">Admission Cycles (30 Institutes)</h3>
+          <h3 className="text-base font-bold tracking-[-0.02em] text-ink">Admission Cycles</h3>
           <span className="font-mono text-[10px] text-body tabular-nums">{filteredCycles.length} shown</span>
         </div>
         <div className="overflow-hidden rounded-[10px] border border-[#E2E4E8] bg-white dark:border-[#282C32] dark:bg-[#17191C]">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1150px] border-separate border-spacing-0 text-left">
+            <table className="w-full min-w-[1050px] border-separate border-spacing-0 text-left">
               <thead>
                 <tr className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
                   <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Institute</th>
                   <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Intake Session</th>
                   <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Opens</th>
                   <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Closes</th>
-                  <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Entry Test</th>
                   <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Status</th>
-                  <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Last Verified</th>
                   <th className="border-b border-[#E2E4E8] px-4 py-3 text-right dark:border-[#282C32]">Action</th>
                 </tr>
               </thead>
@@ -638,20 +1625,21 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
                   <tr key={c.id} className="text-[12px] text-ink hover:bg-[#09090B]/[0.02] dark:hover:bg-white/[0.02]">
                     <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">
                       <div className="font-semibold">{c.instituteName}</div>
-                      <div className="mt-0.5 text-[10px] text-body">{c.instituteDistrict} · {c.offersSpringIntake ? "Spring + Fall" : "Fall only"}</div>
+                      <div className="mt-0.5 text-[10px] text-body">{c.instituteDistrict}</div>
                     </td>
                     <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">{c.intakeSession}</td>
-                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[#282C32]">{fmtDate(c.opensAt)}</td>
-                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[#282C32]">{fmtDate(c.closesAt)}</td>
-                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[#282C32]">{fmtDate(c.entryTestDate)}</td>
-                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]"><StatusPill ok={c.isOfficialVerified} label={c.isOfficialVerified ? "Verified" : "Awaiting notice"} /></td>
-                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] tabular-nums text-body dark:border-[#282C32]">{fmtDate(c.lastVerifiedAt)}</td>
+                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] dark:border-[#282C32]">{fmtDate(c.opensAt)}</td>
+                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] dark:border-[#282C32]">{fmtDate(c.closesAt)}</td>
+                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">
+                      <StatusPill ok={c.isOfficialVerified} label={c.isOfficialVerified ? "Verified" : "Awaiting notice"} />
+                    </td>
                     <td className="border-b border-[#E2E4E8] px-4 py-3 text-right align-top dark:border-[#282C32]">
-                      <button type="button" onClick={() => openCycle(c)} className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#E2E4E8] px-3 py-1.5 text-[11px] font-semibold text-ink hover:bg-[#09090B]/[0.03] dark:border-[#282C32] dark:hover:bg-white/[0.04]"><Pencil className="h-3 w-3" strokeWidth={1.8} /> Edit</button>
+                      <button type="button" onClick={() => openCycle(c)} className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#E2E4E8] px-3 py-1.5 text-[11px] font-semibold text-ink dark:border-[#282C32]">
+                        <Pencil className="h-3 w-3" /> Edit
+                      </button>
                     </td>
                   </tr>
                 ))}
-                {filteredCycles.length === 0 ? <tr><td colSpan={8} className="px-4 py-8 text-center text-sm text-body">No admission cycles match.</td></tr> : null}
               </tbody>
             </table>
           </div>
@@ -659,73 +1647,266 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
       </section>
 
       {editingCycle ? (
-        <div className="fixed inset-0 z-[90] flex justify-end bg-[#111214]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Edit admission cycle">
+        <div className="fixed inset-0 z-[90] flex justify-end bg-[#111214]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true">
           <div className="h-full w-full max-w-xl overflow-y-auto border-l border-[#E2E4E8] bg-[#FFFFFF] p-5 shadow-2xl dark:border-[#282C32] dark:bg-[#17191C] sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626] dark:text-[#EF4444]">Edit Admission Cycle</p>
-                <h3 className="mt-1 text-lg font-bold tracking-[-0.02em] text-ink">{editingCycle.instituteName}</h3>
-                <p className="mt-1 text-[12px] text-body">{editingCycle.instituteDistrict} · Typical: {editingCycle.typicalAnnualWindow}</p>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626]">Edit Admission Cycle</p>
+                <h3 className="mt-1 text-lg font-bold text-ink">{editingCycle.instituteName}</h3>
               </div>
-              <button type="button" onClick={() => setEditingCycle(null)} aria-label="Close" className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E2E4E8] text-body hover:text-ink dark:border-[#282C32]"><X className="h-4 w-4" strokeWidth={1.8} /></button>
+              <button type="button" onClick={() => setEditingCycle(null)} className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E2E4E8] text-body dark:border-[#282C32]">
+                <X className="h-4 w-4" />
+              </button>
             </div>
             <div className="mt-5 space-y-4">
-              <label className="block"><span className="field-label">Intake session</span><input value={cycleDraft.intakeSession} onChange={(e) => setCycleDraft((d) => ({ ...d, intakeSession: e.target.value }))} className="field-input mt-1.5" placeholder="Spring 2027 / Fall 2027" /></label>
+              <label className="block"><span className="field-label">Intake session</span><input value={cycleDraft.intakeSession} onChange={(e) => setCycleDraft((d) => ({ ...d, intakeSession: e.target.value }))} className="field-input mt-1.5" /></label>
               <label className="block"><span className="field-label">Opens at</span><input type="datetime-local" value={cycleDraft.opensAt} onChange={(e) => setCycleDraft((d) => ({ ...d, opensAt: e.target.value }))} className="field-input mt-1.5" /></label>
               <label className="block"><span className="field-label">Closes at</span><input type="datetime-local" value={cycleDraft.closesAt} onChange={(e) => setCycleDraft((d) => ({ ...d, closesAt: e.target.value }))} className="field-input mt-1.5" /></label>
               <label className="block"><span className="field-label">Entry test date</span><input type="datetime-local" value={cycleDraft.entryTestDate} onChange={(e) => setCycleDraft((d) => ({ ...d, entryTestDate: e.target.value }))} className="field-input mt-1.5" /></label>
               <label className="block"><span className="field-label">Official portal URL</span><input value={cycleDraft.officialPortalUrl} onChange={(e) => setCycleDraft((d) => ({ ...d, officialPortalUrl: e.target.value }))} className="field-input mt-1.5" /></label>
-              <label className="flex items-center justify-between gap-3 rounded-[8px] border border-[#E2E4E8] bg-white p-3 dark:border-[#282C32] dark:bg-[#111214]/50">
-                <div>
-                  <p className="text-[13px] font-semibold text-ink">Officially verified</p>
-                  <p className="mt-0.5 text-[11px] text-body">Mark true only when confirmed from the official notice/portal.</p>
-                </div>
+              <label className="flex items-center justify-between gap-3 rounded-[8px] border border-[#E2E4E8] p-3 dark:border-[#282C32]">
+                <div><p className="text-[13px] font-semibold text-ink">Officially verified</p></div>
                 <input type="checkbox" checked={cycleDraft.isOfficialVerified} onChange={(e) => setCycleDraft((d) => ({ ...d, isOfficialVerified: e.target.checked }))} className="h-4 w-4 accent-[#DC2626]" />
               </label>
-
-              {msg ? <div className={cn("rounded-[12px] border px-3 py-2.5 text-[12px]", msg.type === "ok" ? "border-[#DC2626]/20 bg-[#FEF2F2] text-[#DC2626] dark:border-[#DC2626]/20 dark:bg-[rgba(239,68,68,0.10)] dark:text-[#EF4444]" : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F] dark:border-[#F87171]/20 dark:bg-[#2A1616] dark:text-[#FCA5A5]")}>{msg.text}</div> : null}
-
+              {msg ? <div className={cn("rounded-[10px] border px-3 py-2.5 text-[12px]", msg.type === "ok" ? "border-[#DC2626]/20 bg-[#FEF2F2] text-[#DC2626]" : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F]")}>{msg.text}</div> : null}
               <div className="flex items-center gap-2 pt-2">
-                <button type="button" onClick={saveCycle} disabled={pending} className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#B91C1C] disabled:opacity-60 dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#EF4444]">{pending ? "Saving..." : "Save to DB"}</button>
+                <button type="button" onClick={saveCycle} disabled={pending} className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white hover:bg-[#B91C1C]">{pending ? "Saving..." : "Save to DB"}</button>
                 <button type="button" onClick={() => setEditingCycle(null)} className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E4E8] px-5 py-3 text-sm font-semibold text-ink dark:border-[#282C32]">Close</button>
               </div>
-              <p className="text-[10px] leading-relaxed text-body">On save: updates cycle, stamps <span className="font-mono">lastVerifiedAt</span>, and revalidates <span className="font-mono">/deadlines</span>.</p>
             </div>
           </div>
         </div>
       ) : null}
 
       {editingTest ? (
-        <div className="fixed inset-0 z-[90] flex justify-end bg-[#111214]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Edit entrance test">
+        <div className="fixed inset-0 z-[90] flex justify-end bg-[#111214]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true">
           <div className="h-full w-full max-w-xl overflow-y-auto border-l border-[#E2E4E8] bg-[#FFFFFF] p-5 shadow-2xl dark:border-[#282C32] dark:bg-[#17191C] sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626] dark:text-[#EF4444]">Edit Entrance Test</p>
-                <h3 className="mt-1 text-lg font-bold tracking-[-0.02em] text-ink">{editingTest.title}</h3>
-                <p className="mt-1 text-[12px] text-body">{editingTest.testCode} · {editingTest.conductingBody}</p>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626]">Edit Entrance Test</p>
+                <h3 className="mt-1 text-lg font-bold text-ink">{editingTest.title}</h3>
               </div>
-              <button type="button" onClick={() => setEditingTest(null)} aria-label="Close" className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E2E4E8] text-body hover:text-ink dark:border-[#282C32]"><X className="h-4 w-4" strokeWidth={1.8} /></button>
+              <button type="button" onClick={() => setEditingTest(null)} className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E2E4E8] text-body dark:border-[#282C32]">
+                <X className="h-4 w-4" />
+              </button>
             </div>
             <div className="mt-5 space-y-4">
-              <label className="block"><span className="field-label">Session label</span><input value={testDraft.sessionLabel} onChange={(e) => setTestDraft((d) => ({ ...d, sessionLabel: e.target.value }))} className="field-input mt-1.5" placeholder="2026 Cycle / Spring 2027" /></label>
+              <label className="block"><span className="field-label">Session label</span><input value={testDraft.sessionLabel} onChange={(e) => setTestDraft((d) => ({ ...d, sessionLabel: e.target.value }))} className="field-input mt-1.5" /></label>
               <label className="block"><span className="field-label">Registration closes at</span><input type="datetime-local" value={testDraft.registrationClosesAt} onChange={(e) => setTestDraft((d) => ({ ...d, registrationClosesAt: e.target.value }))} className="field-input mt-1.5" /></label>
               <label className="block"><span className="field-label">Test date</span><input type="datetime-local" value={testDraft.testDate} onChange={(e) => setTestDraft((d) => ({ ...d, testDate: e.target.value }))} className="field-input mt-1.5" /></label>
               <label className="block"><span className="field-label">Official URL</span><input value={testDraft.officialUrl} onChange={(e) => setTestDraft((d) => ({ ...d, officialUrl: e.target.value }))} className="field-input mt-1.5" /></label>
-              <label className="flex items-center justify-between gap-3 rounded-[8px] border border-[#E2E4E8] bg-white p-3 dark:border-[#282C32] dark:bg-[#111214]/50">
-                <div>
-                  <p className="text-[13px] font-semibold text-ink">Officially verified</p>
-                  <p className="mt-0.5 text-[11px] text-body">Mark true only when confirmed from the official notice/portal.</p>
-                </div>
+              <label className="flex items-center justify-between gap-3 rounded-[8px] border border-[#E2E4E8] p-3 dark:border-[#282C32]">
+                <div><p className="text-[13px] font-semibold text-ink">Officially verified</p></div>
                 <input type="checkbox" checked={testDraft.isOfficialVerified} onChange={(e) => setTestDraft((d) => ({ ...d, isOfficialVerified: e.target.checked }))} className="h-4 w-4 accent-[#DC2626]" />
               </label>
-
-              {msg ? <div className={cn("rounded-[12px] border px-3 py-2.5 text-[12px]", msg.type === "ok" ? "border-[#DC2626]/20 bg-[#FEF2F2] text-[#DC2626] dark:border-[#DC2626]/20 dark:bg-[rgba(239,68,68,0.10)] dark:text-[#EF4444]" : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F] dark:border-[#F87171]/20 dark:bg-[#2A1616] dark:text-[#FCA5A5]")}>{msg.text}</div> : null}
-
+              {msg ? <div className={cn("rounded-[10px] border px-3 py-2.5 text-[12px]", msg.type === "ok" ? "border-[#DC2626]/20 bg-[#FEF2F2] text-[#DC2626]" : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F]")}>{msg.text}</div> : null}
               <div className="flex items-center gap-2 pt-2">
-                <button type="button" onClick={saveTest} disabled={pending} className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#B91C1C] disabled:opacity-60 dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#EF4444]">{pending ? "Saving..." : "Save to DB"}</button>
+                <button type="button" onClick={saveTest} disabled={pending} className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white hover:bg-[#B91C1C]">{pending ? "Saving..." : "Save to DB"}</button>
                 <button type="button" onClick={() => setEditingTest(null)} className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E4E8] px-5 py-3 text-sm font-semibold text-ink dark:border-[#282C32]">Close</button>
               </div>
-              <p className="text-[10px] leading-relaxed text-body">On save: updates schedule, stamps <span className="font-mono">lastVerifiedAt</span>, and revalidates <span className="font-mono">/deadlines</span>.</p>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function FscTab({ rows }: { rows: AdminFscRow[] }) {
+  const [localRows, setLocalRows] = useState<AdminFscRow[]>(rows);
+  const [query, setQuery] = useState("");
+  const [editing, setEditing] = useState<AdminFscRow | null>(null);
+  const [draft, setDraft] = useState({
+    firstYearFee: "",
+    secondYearFee: "",
+    firstYearClosingMeritPercent: "",
+    firstYearClosingMerit: "",
+    acceptsSecondYearMigration: true,
+  });
+  const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return localRows.filter((r) => {
+      if (!q) return true;
+      return `${r.collegeName} ${r.groupName} ${r.district} ${r.biseBoard}`.toLowerCase().includes(q);
+    });
+  }, [localRows, query]);
+
+  function openEdit(r: AdminFscRow) {
+    setEditing(r);
+    setDraft({
+      firstYearFee: String(r.firstYearFee),
+      secondYearFee: String(r.secondYearFee),
+      firstYearClosingMeritPercent:
+        r.firstYearClosingMeritPercent == null ? "" : String(r.firstYearClosingMeritPercent),
+      firstYearClosingMerit: r.firstYearClosingMerit,
+      acceptsSecondYearMigration: r.acceptsSecondYearMigration,
+    });
+    setMsg(null);
+  }
+
+  function save() {
+    if (!editing) return;
+    setMsg(null);
+    startTransition(async () => {
+      const y1 = Math.round(Number(draft.firstYearFee));
+      const y2 = Math.round(Number(draft.secondYearFee));
+      const pct =
+        draft.firstYearClosingMeritPercent.trim() === ""
+          ? null
+          : Number(draft.firstYearClosingMeritPercent);
+      const res = await upsertFscOverrideAction({
+        collegeSlug: editing.collegeSlug,
+        groupSlug: editing.groupSlug,
+        firstYearFee: y1,
+        secondYearFee: y2,
+        firstYearClosingMeritPercent: pct,
+        firstYearClosingMerit: draft.firstYearClosingMerit,
+        acceptsSecondYearMigration: draft.acceptsSecondYearMigration,
+      });
+      if (!res.ok) {
+        setMsg({ type: "err", text: res.error || "Save failed." });
+        return;
+      }
+      setLocalRows((prev) =>
+        prev.map((x) =>
+          x.id === editing.id
+            ? {
+                ...x,
+                firstYearFee: y1,
+                secondYearFee: y2,
+                firstYearClosingMeritPercent: pct,
+                firstYearClosingMerit: draft.firstYearClosingMerit,
+                acceptsSecondYearMigration: draft.acceptsSecondYearMigration,
+              }
+            : x,
+        ),
+      );
+      setMsg({ type: "ok", text: res.message || "Saved ✓" });
+    });
+  }
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-body">Tab 4</p>
+        <h2 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-ink">FSc Colleges &amp; Fees</h2>
+        <p className="mt-1 text-sm text-body">
+          Edit 1st-year &amp; 2nd-year FSc fees, Matric closing merits, and 2nd-year migration flags stored as live PostgreSQL overrides.
+        </p>
+      </div>
+
+      <div className="rounded-[10px] border border-[#E2E4E8] bg-white p-4 dark:border-[#282C32] dark:bg-[#17191C]">
+        <label className="block">
+          <span className="field-label">Search FSc college or group</span>
+          <div className="relative mt-1.5">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-body" strokeWidth={1.7} />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Islamia College, Edwardes, Hadaf, Pre-Medical, BISE Mardan..."
+              className="field-input pl-9"
+            />
+          </div>
+        </label>
+      </div>
+
+      <div className="overflow-hidden rounded-[10px] border border-[#E2E4E8] bg-white dark:border-[#282C32] dark:bg-[#17191C]">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[1050px] border-separate border-spacing-0 text-left">
+            <thead>
+              <tr className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">College</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Group &amp; Shift</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">1st Yr Fee</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">2nd Yr Fee</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Closing %</th>
+                <th className="border-b border-[#E2E4E8] px-4 py-3 text-right dark:border-[#282C32]">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((r) => (
+                <tr key={r.id} className="text-[12px] text-ink hover:bg-[#09090B]/[0.02] dark:hover:bg-white/[0.02]">
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">
+                    <div className="font-semibold">{r.collegeShortName}</div>
+                    <div className="mt-0.5 text-[10px] text-body">
+                      {r.district} · {r.biseBoard}
+                    </div>
+                  </td>
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">
+                    <div className="font-medium">{r.groupName}</div>
+                    <div className="mt-0.5 text-[10px] text-body">{r.shift}</div>
+                  </td>
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono tabular-nums dark:border-[#282C32]">
+                    {formatPkr(r.firstYearFee)}
+                  </td>
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono tabular-nums dark:border-[#282C32]">
+                    {formatPkr(r.secondYearFee)}
+                  </td>
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono tabular-nums dark:border-[#282C32]">
+                    {r.firstYearClosingMeritPercent == null ? "—" : `${r.firstYearClosingMeritPercent.toFixed(1)}%`}
+                  </td>
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 text-right align-top dark:border-[#282C32]">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(r)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-[5px] border border-[#E2E4E8] px-3 py-1.5 text-[11px] font-semibold text-ink dark:border-[#282C32]"
+                    >
+                      <Pencil className="h-3 w-3" /> Edit
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {editing ? (
+        <div className="fixed inset-0 z-[90] flex justify-end bg-[#111214]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true">
+          <div className="h-full w-full max-w-xl overflow-y-auto border-l border-[#E2E4E8] bg-[#FFFFFF] p-5 shadow-2xl dark:border-[#282C32] dark:bg-[#17191C] sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626]">
+                  Edit FSc Group Override
+                </p>
+                <h3 className="mt-1 text-lg font-bold text-ink">{editing.groupName}</h3>
+                <p className="mt-1 text-[12px] text-body">{editing.collegeName}</p>
+              </div>
+              <button type="button" onClick={() => setEditing(null)} className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E2E4E8] text-body dark:border-[#282C32]">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="field-label">1st Year Fee (PKR)</span>
+                  <input type="number" value={draft.firstYearFee} onChange={(e) => setDraft((d) => ({ ...d, firstYearFee: e.target.value }))} className="field-input mt-1.5" />
+                </label>
+                <label className="block">
+                  <span className="field-label">2nd Year Fee (PKR)</span>
+                  <input type="number" value={draft.secondYearFee} onChange={(e) => setDraft((d) => ({ ...d, secondYearFee: e.target.value }))} className="field-input mt-1.5" />
+                </label>
+              </div>
+              <label className="block">
+                <span className="field-label">Closing Merit %</span>
+                <input type="number" step="0.01" value={draft.firstYearClosingMeritPercent} onChange={(e) => setDraft((d) => ({ ...d, firstYearClosingMeritPercent: e.target.value }))} className="field-input mt-1.5" />
+              </label>
+              <label className="block">
+                <span className="field-label">Closing Merit Text Label</span>
+                <input value={draft.firstYearClosingMerit} onChange={(e) => setDraft((d) => ({ ...d, firstYearClosingMerit: e.target.value }))} className="field-input mt-1.5" />
+              </label>
+              <label className="flex items-center justify-between gap-3 rounded-[8px] border border-[#E2E4E8] p-3 dark:border-[#282C32]">
+                <div><p className="text-[13px] font-semibold text-ink">Accepts 2nd-Year Migration</p></div>
+                <input type="checkbox" checked={draft.acceptsSecondYearMigration} onChange={(e) => setDraft((d) => ({ ...d, acceptsSecondYearMigration: e.target.checked }))} className="h-4 w-4 accent-[#DC2626]" />
+              </label>
+              {msg ? <div className={cn("rounded-[10px] border px-3 py-2.5 text-[12px]", msg.type === "ok" ? "border-[#DC2626]/20 bg-[#FEF2F2] text-[#DC2626]" : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F]")}>{msg.text}</div> : null}
+              <div className="flex items-center gap-2 pt-2">
+                <button type="button" onClick={save} disabled={pending} className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white hover:bg-[#B91C1C]">{pending ? "Saving..." : "Save Override"}</button>
+                <button type="button" onClick={() => setEditing(null)} className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E4E8] px-5 py-3 text-sm font-semibold text-ink dark:border-[#282C32]">Close</button>
+              </div>
             </div>
           </div>
         </div>
@@ -739,17 +1920,17 @@ function AlertsTab({ rows }: { rows: AdminAlertRow[] }) {
   const [contactType, setContactType] = useState<"ALL" | "EMAIL" | "WHATSAPP">("ALL");
   const [institute, setInstitute] = useState("ALL");
 
-  const institutes = useMemo(() => ["ALL", ...Array.from(new Set(rows.map((r) => r.instituteName))).sort((a, b) => a.localeCompare(b))], [rows]);
+  const institutes = useMemo(
+    () => ["ALL", ...Array.from(new Set(rows.map((r) => r.instituteName))).sort((a, b) => a.localeCompare(b))],
+    [rows],
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return rows.filter((r) => {
       if (contactType !== "ALL" && r.contactType !== contactType) return false;
       if (institute !== "ALL" && r.instituteName !== institute) return false;
-      if (q) {
-        const hay = `${r.instituteName} ${r.instituteSlug} ${r.intakeSession} ${r.contactType} ${r.contactValue}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
+      if (q && !`${r.instituteName} ${r.instituteSlug} ${r.intakeSession} ${r.contactType} ${r.contactValue}`.toLowerCase().includes(q)) return false;
       return true;
     });
   }, [rows, contactType, institute, query]);
@@ -757,12 +1938,11 @@ function AlertsTab({ rows }: { rows: AdminAlertRow[] }) {
   const groupedCounts = useMemo(() => {
     const map = new Map<string, { instituteName: string; total: number; email: number; whatsapp: number }>();
     for (const r of filtered) {
-      const key = r.instituteName;
-      const prev = map.get(key) ?? { instituteName: r.instituteName, total: 0, email: 0, whatsapp: 0 };
+      const prev = map.get(r.instituteName) ?? { instituteName: r.instituteName, total: 0, email: 0, whatsapp: 0 };
       prev.total += 1;
       if (r.contactType === "EMAIL") prev.email += 1;
       if (r.contactType === "WHATSAPP") prev.whatsapp += 1;
-      map.set(key, prev);
+      map.set(r.instituteName, prev);
     }
     return Array.from(map.values()).sort((a, b) => b.total - a.total || a.instituteName.localeCompare(b.instituteName));
   }, [filtered]);
@@ -777,11 +1957,11 @@ function AlertsTab({ rows }: { rows: AdminAlertRow[] }) {
     <div className="space-y-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-body">Tab 3</p>
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-body">Tab 5</p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-ink">Student Deadline Alerts</h2>
-          <p className="mt-1 text-sm text-body">“Notify me when open” subscriptions from the database, grouped by institute and contact type.</p>
+          <p className="mt-1 text-sm text-body">“Notify me when open” subscriptions from the database.</p>
         </div>
-        <button type="button" onClick={exportCsv} className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#EF4444]">
+        <button type="button" onClick={exportCsv} className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white hover:bg-[#B91C1C]">
           <Download className="h-4 w-4" strokeWidth={1.8} />
           Export CSV
         </button>
@@ -813,59 +1993,44 @@ function AlertsTab({ rows }: { rows: AdminAlertRow[] }) {
 
       <div className="grid gap-4 xl:grid-cols-[360px_minmax(0,1fr)]">
         <div className="rounded-[10px] border border-[#E2E4E8] bg-white p-4 dark:border-[#282C32] dark:bg-[#17191C]">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold tracking-[-0.01em] text-ink">Subscribers per institute</h3>
-            <span className="font-mono text-[10px] text-body tabular-nums">{groupedCounts.length} groups</span>
-          </div>
+          <h3 className="text-sm font-bold text-ink">Subscribers per institute</h3>
           <div className="mt-3 space-y-2">
             {groupedCounts.length === 0 ? (
               <p className="text-[12px] text-body">No alerts yet.</p>
-            ) : groupedCounts.map((g) => (
-              <div key={g.instituteName} className="rounded-[12px] border border-[#E2E4E8] bg-[#FAFAFA] px-3 py-2.5 dark:border-[#282C32] dark:bg-[#111214]/50">
-                <div className="flex items-start justify-between gap-3">
-                  <p className="text-[12px] font-medium leading-snug text-ink">{g.instituteName}</p>
-                  <span className="font-mono text-[12px] font-bold tabular-nums text-[#DC2626] dark:text-[#EF4444]">{g.total}</span>
+            ) : (
+              groupedCounts.map((g) => (
+                <div key={g.instituteName} className="rounded-[10px] border border-[#E2E4E8] bg-[#FAFAFA] px-3 py-2.5 dark:border-[#282C32] dark:bg-[#111214]/50">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-[12px] font-medium text-ink">{g.instituteName}</p>
+                    <span className="font-mono text-[12px] font-bold text-[#DC2626]">{g.total}</span>
+                  </div>
+                  <p className="mt-1 font-mono text-[10px] text-body">Email {g.email} · WhatsApp {g.whatsapp}</p>
                 </div>
-                <p className="mt-1 font-mono text-[10px] text-body tabular-nums">Email {g.email} · WhatsApp {g.whatsapp}</p>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
 
         <div className="overflow-hidden rounded-[10px] border border-[#E2E4E8] bg-white dark:border-[#282C32] dark:bg-[#17191C]">
-          <div className="flex items-center justify-between gap-3 border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">
-            <div>
-              <h3 className="text-sm font-bold tracking-[-0.01em] text-ink">Alert subscriptions</h3>
-              <p className="mt-0.5 text-[11px] text-body">CSV export sanitizes formula-triggering cells (`=`, `+`, `-`, `@`).</p>
-            </div>
-            <span className="font-mono text-[10px] text-body tabular-nums">{filtered.length} rows</span>
-          </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] border-separate border-spacing-0 text-left">
+            <table className="w-full min-w-[820px] border-separate border-spacing-0 text-left">
               <thead>
                 <tr className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
                   <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Institute</th>
-                  <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Intake Session</th>
-                  <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Contact Type</th>
-                  <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Contact Value</th>
+                  <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Session</th>
+                  <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Type</th>
+                  <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Contact</th>
                   <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">Created</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((r) => (
-                  <tr key={r.id} className="text-[12px] text-ink hover:bg-[#09090B]/[0.02] dark:hover:bg-white/[0.02]">
-                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">
-                      <div className="font-medium">{r.instituteName}</div>
-                      <div className="mt-0.5 font-mono text-[10px] text-body">{r.instituteSlug}</div>
-                    </td>
-                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">{r.intakeSession}</td>
-                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-[#282C32]">
-                      <span className={cn("inline-flex rounded-[5px] border px-2 py-0.5 text-[10px] font-semibold", r.contactType === "WHATSAPP" ? "border-[#DC2626]/20 bg-[#FEF2F2] text-[#DC2626] dark:border-[#DC2626]/20 dark:bg-[rgba(239,68,68,0.10)] dark:text-[#EF4444]" : "border-[#E2E4E8] text-body dark:border-[#282C32]")}>
-                        {r.contactType}
-                      </span>
-                    </td>
-                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[#282C32]">{r.contactValue}</td>
-                    <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] tabular-nums text-body dark:border-[#282C32]">{fmtDate(r.createdAt)}</td>
+                  <tr key={r.id} className="text-[12px] text-ink">
+                    <td className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">{r.instituteName}</td>
+                    <td className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">{r.intakeSession}</td>
+                    <td className="border-b border-[#E2E4E8] px-4 py-3 dark:border-[#282C32]">{r.contactType}</td>
+                    <td className="border-b border-[#E2E4E8] px-4 py-3 font-mono text-[11px] dark:border-[#282C32]">{r.contactValue}</td>
+                    <td className="border-b border-[#E2E4E8] px-4 py-3 font-mono text-[11px] text-body dark:border-[#282C32]">{fmtDate(r.createdAt)}</td>
                   </tr>
                 ))}
                 {filtered.length === 0 ? (

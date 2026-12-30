@@ -95,6 +95,7 @@ export interface ScholarshipRecord {
   waiverPercentage: number;
   conditions: string | null;
   applicableGender: ScholarshipAudience;
+  isAutomaticMeritWaiver?: boolean;
 }
 
 export interface ProgramWithMerit extends ProgramRecord {

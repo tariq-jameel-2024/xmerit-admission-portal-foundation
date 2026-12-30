@@ -43,6 +43,7 @@ interface ThreadItem {
   role: "user" | "assistant";
   content: string;
   mode?: "gemini" | "local-fallback";
+  ledgerLabel?: string;
   toolsUsed?: string[];
   cards?: AdvisorCard[];
   followUps?: string[];
@@ -705,6 +706,7 @@ export function AdvisorDrawer() {
             role: "assistant",
             content: data.reply,
             mode: data.mode,
+            ledgerLabel: data.ledgerMeta?.label,
             toolsUsed: data.toolsUsed,
             cards: data.cards,
             followUps: data.followUpSuggestions,
@@ -931,6 +933,11 @@ export function AdvisorDrawer() {
                             </span>
                           ) : null}
                         </div>
+                        {msg.ledgerLabel ? (
+                          <p className="mb-2 font-mono text-[9.5px] text-[#5A6270] dark:text-[#9CA3AF]">
+                            {msg.ledgerLabel}
+                          </p>
+                        ) : null}
                         <StructuredText content={msg.content} />
                       </div>
 

@@ -762,6 +762,7 @@ function scholarship(
   waiverPercentage: number,
   conditions: string,
   applicableGender: "ANY" | "FEMALE" | "MALE" = "ANY",
+  isAutomaticMeritWaiver = false,
 ): ScholarshipRecord {
   return {
     id,
@@ -771,6 +772,7 @@ function scholarship(
     waiverPercentage,
     conditions,
     applicableGender,
+    isAutomaticMeritWaiver,
   };
 }
 
@@ -780,57 +782,47 @@ function hedCollegeScholarships(institute: InstituteRecord): ScholarshipRecord[]
     scholarship(
       `sch_${key}_ehsaas`,
       institute.id,
-      "HED KPK Ehsaas Undergraduate Scholarship — Full Tuition + Stipend",
+      "HEC / Benazir (Ehsaas) & HED Need-Based Aid — Scrutiny Verified",
       60,
       100,
-      `Need-based HEC scholarship administered by HED KPK for ${institute.shortName} BS students from low-income households (verified monthly income below PKR 45,000); covers full tuition plus a monthly stipend.`,
+      `Need / Quota Verified (Not Automatic Fee Deduction). Administered via HED KPK & ${institute.shortName} scrutiny committee for verified low-income students.`,
+      "ANY",
+      false,
     ),
     scholarship(
-      `sch_${key}_merit_80`,
+      `sch_${key}_peef_zakat`,
       institute.id,
-      "HED College Merit Concession — 50% Tuition Waiver",
-      80,
-      50,
-      `Tuition concession for direct-merit students securing 80% or above in FSc/ICS at ${institute.shortName}; tuition fee only.`,
-    ),
-    scholarship(
-      `sch_${key}_cmef_girls`,
-      institute.id,
-      "KP CM Education Foundation Girls' Stipend — 25% Concession",
-      65,
-      25,
-      `Girls-only support for HED KPK BS students at ${institute.shortName} with 65% or above in Intermediate; subject to KPK domicile and verification.`,
-      "FEMALE",
+      "KPK PEEF / Zakat / Minority & Ex-FATA Stipend — Quota Verified",
+      60,
+      100,
+      `Need / Quota Verified (Not Automatic Fee Deduction). Subject to provincial PEEF, Zakat/Bait-ul-Maal, Minority, or Merged Districts (Ex-FATA) verification at ${institute.shortName}.`,
+      "ANY",
+      false,
     ),
   ];
 }
 
 export const collegeScholarships: readonly ScholarshipRecord[] = [
-  // Edwardes College Peshawar — autonomous college scholarship pool
+  // Edwardes College Peshawar — autonomous college financial aid (scrutiny/committee verified)
   scholarship(
     "sch_edwardes_merit_85",
     EDWARDES.id,
-    "Edwardes Merit Scholarship — 50% Tuition Waiver",
+    "Edwardes Top-Position Merit Scholarship — Position Verified",
     85,
     50,
-    "Awarded to candidates securing 85% or above in Intermediate at Edwardes College; tuition fee only, renewable each year on good academic standing.",
+    "Merit-Position Verified (Not Automatic Fee Deduction). Awarded selectively to top academic performers at Edwardes College; renewable on standing.",
+    "ANY",
+    false,
   ),
   scholarship(
     "sch_edwardes_need",
     EDWARDES.id,
-    "Edwardes Need-Based Bursary — 40% Tuition Waiver",
+    "Edwardes Need-Based Bursary — Scrutiny Required",
     60,
     40,
-    "Assessed on verified household income and guardian employment status; requires an income certificate and interview with the Edwardes financial aid committee.",
-  ),
-  scholarship(
-    "sch_edwardes_girls",
-    EDWARDES.id,
-    "Edwardes Women's Merit Support — 25% Tuition Waiver",
-    65,
-    25,
-    "Female candidates only. 25% tuition fee concession for KPK-domiciled female students admitted with a strong Intermediate record.",
-    "FEMALE",
+    "Need / Quota Verified (Not Automatic Fee Deduction). Requires verified household income certificate and Edwardes financial aid committee interview.",
+    "ANY",
+    false,
   ),
 
   // HED KPK public colleges across every division

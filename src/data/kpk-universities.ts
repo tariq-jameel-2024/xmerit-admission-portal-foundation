@@ -23,6 +23,8 @@ const AGRI_GROUPS = ["Pre-Medical", "Pre-Engineering", "ICS"] as const;
 
 const W_STD = [10, 40, 50] as const;
 const W_KMU = [10, 50, 40] as const;
+const W_FAST_ENGG = [17, 50, 33] as const;
+const W_GIKI = [5, 10, 85] as const;
 
 // ── Institutes ──────────────────────────────────────────────────────────────
 
@@ -449,6 +451,7 @@ export const additionalPrograms: readonly ProgramRecord[] = [
     fee: 206500,
     adm: 30000,
     tests: ["NU Test", "NTS NAT"],
+    weights: W_FAST_ENGG,
   }),
   program({
     id: "prog_fast_bba",
@@ -480,7 +483,7 @@ export const additionalPrograms: readonly ProgramRecord[] = [
     instituteId: KMU.id,
     name: "Doctor of Physical Therapy (DPT)",
     category: "General Sciences",
-    minInter: 50,
+    minInter: 60,
     groups: PRE_MEDICAL,
     fee: 59000,
     adm: 15000,
@@ -641,18 +644,18 @@ export const additionalPrograms: readonly ProgramRecord[] = [
   program({id:"prog_suit_bs_english", instituteId:SUIT.id, name:"BS English", category:"General Sciences", minInter:45, groups:ALL_GROUPS, fee:37250, adm:15000, tests:["SUIT Entry Test","NTS NAT"]}),
   program({id:"prog_suit_be_tech", instituteId:SUIT.id, name:"B.E. Technology (Civil)", category:"Engineering", minInter:50, groups:["Pre-Engineering","DAE"], fee:58860, adm:20000, tests:["SUIT Entry Test","NTS NAT"]}),
 
-  // ── GIKI Topi ─────────────────────────────────────────────────────────────
-  program({id:"prog_giki_bscs", instituteId:GIKI.id, name:"BS Computer Science", category:"CS & IT", minInter:60, groups:SCIENCE_GROUPS, fee:470000, adm:75000, tests:["GIKI Admission Test","NTS NAT"]}),
-  program({id:"prog_giki_bsai", instituteId:GIKI.id, name:"BS Artificial Intelligence", category:"CS & IT", minInter:60, groups:SCIENCE_GROUPS, fee:470000, adm:75000, tests:["GIKI Admission Test","NTS NAT"]}),
-  program({id:"prog_giki_bscyber", instituteId:GIKI.id, name:"BS Cyber Security", category:"CS & IT", minInter:60, groups:SCIENCE_GROUPS, fee:470000, adm:75000, tests:["GIKI Admission Test","NTS NAT"]}),
-  program({id:"prog_giki_bsds", instituteId:GIKI.id, name:"BS Data Science", category:"CS & IT", minInter:60, groups:SCIENCE_GROUPS, fee:470000, adm:75000, tests:["GIKI Admission Test","NTS NAT"]}),
-  program({id:"prog_giki_bsse", instituteId:GIKI.id, name:"BS Software Engineering", category:"CS & IT", minInter:60, groups:SCIENCE_GROUPS, fee:470000, adm:75000, tests:["GIKI Admission Test","NTS NAT"]}),
-  program({id:"prog_giki_bsc_mech", instituteId:GIKI.id, name:"B.Sc Mechanical Engineering", category:"Engineering", minInter:60, groups:PRE_ENGINEERING, fee:470000, adm:75000, tests:["ETEA Engineering Test / GIKI Admission Test / NTS NAT"]}),
-  program({id:"prog_giki_bsc_elec", instituteId:GIKI.id, name:"B.Sc Electrical Engineering", category:"Engineering", minInter:60, groups:PRE_ENGINEERING, fee:470000, adm:75000, tests:["ETEA Engineering Test / GIKI Admission Test / NTS NAT"]}),
-  program({id:"prog_giki_bsc_civil", instituteId:GIKI.id, name:"B.Sc Civil Engineering", category:"Engineering", minInter:60, groups:PRE_ENGINEERING, fee:470000, adm:75000, tests:["ETEA Engineering Test / GIKI Admission Test / NTS NAT"]}),
-  program({id:"prog_giki_bsc_chem", instituteId:GIKI.id, name:"B.Sc Chemical Engineering", category:"Engineering", minInter:60, groups:PRE_ENGINEERING, fee:470000, adm:75000, tests:["ETEA Engineering Test / GIKI Admission Test / NTS NAT"]}),
-  program({id:"prog_giki_bsc_materials", instituteId:GIKI.id, name:"B.Sc Materials Engineering", category:"Engineering", minInter:60, groups:PRE_ENGINEERING, fee:470000, adm:75000, tests:["ETEA Engineering Test / GIKI Admission Test / NTS NAT"]}),
-  program({id:"prog_giki_mgmt", instituteId:GIKI.id, name:"BS Management Sciences", category:"Business", minInter:50, groups:ALL_GROUPS, fee:412500, adm:75000, tests:["GIKI Admission Test","NTS NAT"]}),
+  // ── GIKI Topi (85% GIKI Test + 15% Academic Record) ──────────────────────
+  program({id:"prog_giki_bscs", instituteId:GIKI.id, name:"BS Computer Science", category:"CS & IT", minInter:60, groups:SCIENCE_GROUPS, fee:470000, adm:75000, tests:["GIKI Admission Test","NTS NAT"], weights:W_GIKI}),
+  program({id:"prog_giki_bsai", instituteId:GIKI.id, name:"BS Artificial Intelligence", category:"CS & IT", minInter:60, groups:SCIENCE_GROUPS, fee:470000, adm:75000, tests:["GIKI Admission Test","NTS NAT"], weights:W_GIKI}),
+  program({id:"prog_giki_bscyber", instituteId:GIKI.id, name:"BS Cyber Security", category:"CS & IT", minInter:60, groups:SCIENCE_GROUPS, fee:470000, adm:75000, tests:["GIKI Admission Test","NTS NAT"], weights:W_GIKI}),
+  program({id:"prog_giki_bsds", instituteId:GIKI.id, name:"BS Data Science", category:"CS & IT", minInter:60, groups:SCIENCE_GROUPS, fee:470000, adm:75000, tests:["GIKI Admission Test","NTS NAT"], weights:W_GIKI}),
+  program({id:"prog_giki_bsse", instituteId:GIKI.id, name:"BS Software Engineering", category:"CS & IT", minInter:60, groups:SCIENCE_GROUPS, fee:470000, adm:75000, tests:["GIKI Admission Test","NTS NAT"], weights:W_GIKI}),
+  program({id:"prog_giki_bsc_mech", instituteId:GIKI.id, name:"B.Sc Mechanical Engineering", category:"Engineering", minInter:60, groups:PRE_ENGINEERING, fee:470000, adm:75000, tests:["ETEA Engineering Test / GIKI Admission Test / NTS NAT"], weights:W_GIKI}),
+  program({id:"prog_giki_bsc_elec", instituteId:GIKI.id, name:"B.Sc Electrical Engineering", category:"Engineering", minInter:60, groups:PRE_ENGINEERING, fee:470000, adm:75000, tests:["ETEA Engineering Test / GIKI Admission Test / NTS NAT"], weights:W_GIKI}),
+  program({id:"prog_giki_bsc_civil", instituteId:GIKI.id, name:"B.Sc Civil Engineering", category:"Engineering", minInter:60, groups:PRE_ENGINEERING, fee:470000, adm:75000, tests:["ETEA Engineering Test / GIKI Admission Test / NTS NAT"], weights:W_GIKI}),
+  program({id:"prog_giki_bsc_chem", instituteId:GIKI.id, name:"B.Sc Chemical Engineering", category:"Engineering", minInter:60, groups:PRE_ENGINEERING, fee:470000, adm:75000, tests:["ETEA Engineering Test / GIKI Admission Test / NTS NAT"], weights:W_GIKI}),
+  program({id:"prog_giki_bsc_materials", instituteId:GIKI.id, name:"B.Sc Materials Engineering", category:"Engineering", minInter:60, groups:PRE_ENGINEERING, fee:470000, adm:75000, tests:["ETEA Engineering Test / GIKI Admission Test / NTS NAT"], weights:W_GIKI}),
+  program({id:"prog_giki_mgmt", instituteId:GIKI.id, name:"BS Management Sciences", category:"Business", minInter:50, groups:ALL_GROUPS, fee:412500, adm:75000, tests:["GIKI Admission Test","NTS NAT"], weights:W_GIKI}),
 
   // ── Abdul Wali Khan University Mardan ─────────────────────────────────────
   program({id:"prog_awkum_bscs", instituteId:AWKUM.id, name:"BS Computer Science", category:"CS & IT", minInter:50, groups:SCIENCE_GROUPS, fee:80650, adm:10000, tests:["AWKUM Entry Test","NTS NAT"]}),
@@ -996,6 +999,7 @@ function scholarship(
   waiverPercentage: number,
   conditions: string,
   applicableGender: "ANY" | "FEMALE" | "MALE" = "ANY",
+  isAutomaticMeritWaiver = false,
 ): ScholarshipRecord {
   return {
     id,
@@ -1005,6 +1009,7 @@ function scholarship(
     waiverPercentage,
     conditions,
     applicableGender,
+    isAutomaticMeritWaiver,
   };
 }
 
@@ -1012,95 +1017,99 @@ function ehsaas(instituteId: string) {
   return scholarship(
     `sch_${instituteId.replace(/^inst_/, "")}_ehsaas`,
     instituteId,
-    "Ehsaas Undergraduate Scholarship — Full Tuition + Stipend",
+    "HEC / Benazir (Ehsaas) Undergraduate Scholarship — Need-Verified",
     60,
     100,
-    "HEC-funded need-based scholarship for students from low-income households (verified monthly income below PKR 45,000); covers full tuition plus a monthly stipend.",
+    "Need / Quota Verified (Not Automatic Fee Deduction). Requires verified low household income and institutional scrutiny committee approval.",
+    "ANY",
+    false,
   );
 }
 
-function meritWaiver(instituteId: string, shortLabel: string) {
+function publicQuotaAid(instituteId: string) {
   return scholarship(
-    `sch_${instituteId.replace(/^inst_/, "")}_merit_85`,
+    `sch_${instituteId.replace(/^inst_/, "")}_peef`,
     instituteId,
-    `${shortLabel} Merit Scholarship — 50% Tuition Waiver`,
+    "KPK Chief Minister / PEEF / Zakat & Ex-FATA Reserve Stipend — Quota Verified",
+    60,
+    100,
+    "Need / Quota Verified (Not Automatic Fee Deduction). Subject to PEEF, Zakat/Bait-ul-Maal, Minority, or Merged Districts (Ex-FATA) verification.",
+    "ANY",
+    false,
+  );
+}
+
+function topPositionAward(instituteId: string, shortLabel: string) {
+  return scholarship(
+    `sch_${instituteId.replace(/^inst_/, "")}_top_pos`,
+    instituteId,
+    `${shortLabel} Top 1–3 Position Holder Merit Award — Position Verified`,
     85,
     50,
-    "Institute-funded merit award for candidates admitted with 85% or above in Intermediate; tuition fee only, renewable on good academic standing.",
-  );
-}
-
-function girlsSupport(instituteId: string, shortLabel: string, minFsc = 70) {
-  return scholarship(
-    `sch_${instituteId.replace(/^inst_/, "")}_girls`,
-    instituteId,
-    `${shortLabel} Girls' Merit Support — 25% Tuition Waiver`,
-    minFsc,
-    25,
-    "Female candidates only. 25% tuition fee concession for KPK-domiciled female students admitted with a strong Intermediate record.",
-    "FEMALE",
+    "Merit-Position Verified (Not Automatic Fee Deduction). Strictly for top 1–3 department or BISE board position holders — not a blanket FSc-% discount.",
+    "ANY",
+    false,
   );
 }
 
 export const additionalScholarships: readonly ScholarshipRecord[] = [
-  // University of Peshawar
-  meritWaiver(UOP.id, "UOP"),
+  // University of Peshawar (Public — verified need/quota/top-position only)
   ehsaas(UOP.id),
-  girlsSupport(UOP.id, "UOP", 70),
-  scholarship(
-    "sch_uop_need_based",
-    UOP.id,
-    "UOP Need-Based Financial Aid — 50% Tuition Waiver",
-    60,
-    50,
-    "Assessed on verified household income and guardian employment status; requires an income certificate and an interview with the UOP Financial Aid Committee.",
-  ),
+  publicQuotaAid(UOP.id),
+  topPositionAward(UOP.id, "UOP"),
 
-  // FAST NUCES Peshawar
+  // FAST NUCES Peshawar (Private — top board/NU position + OSFA need aid)
   scholarship(
-    "sch_fast_peshawar_merit_90",
+    "sch_fast_peshawar_top_pos",
     FAST.id,
-    "FAST Merit Scholarship — 100% Tuition Waiver",
+    "FAST Top-3 Board / NU Merit Position Scholarship — Position Verified",
     90,
     100,
-    "Awarded to candidates securing 90% or above in Intermediate and a top NU Test score; tuition fee only, renewable each semester on a CGPA of 3.50 or higher.",
-  ),
-  scholarship(
-    "sch_fast_peshawar_merit_80",
-    FAST.id,
-    "FAST Merit Award — 50% Tuition Waiver",
-    80,
-    50,
-    "For Intermediate marks between 80.00% and 89.99% admitted on NU Test merit; applied automatically at admission.",
+    "Merit-Position Verified (Not Automatic Fee Deduction). Reserved for top-3 BISE board or top NU Test position holders; requires CGPA maintenance.",
+    "ANY",
+    false,
   ),
   scholarship(
     "sch_fast_peshawar_need",
     FAST.id,
-    "FAST Need-Based Financial Aid — 50% Tuition Waiver",
+    "FAST OSFA Need-Based Financial Aid / Interest-Free Loan — Scrutiny Required",
     60,
     50,
-    "Need-based assistance for admitted students from low-income households; requires verified income documents and committee approval.",
+    "Need / Quota Verified (Not Automatic Fee Deduction). Assessed by FAST Financial Aid Committee on verified household income.",
+    "ANY",
+    false,
   ),
 
-  // Khyber Medical University
-  meritWaiver(KMU.id, "KMU"),
+  // Khyber Medical University (Public — verified need/quota/top-position only)
   ehsaas(KMU.id),
-  girlsSupport(KMU.id, "KMU", 70),
+  publicQuotaAid(KMU.id),
+  topPositionAward(KMU.id, "KMU"),
 
-  // University of Agriculture Peshawar
-  meritWaiver(AUP.id, "AUP"),
+  // University of Agriculture Peshawar (Public — verified need/quota/top-position only)
   ehsaas(AUP.id),
-  girlsSupport(AUP.id, "AUP", 65),
+  publicQuotaAid(AUP.id),
+  topPositionAward(AUP.id, "AUP"),
 
-  // CUSIT
-  meritWaiver(CUSIT.id, "CUSIT"),
+  // CUSIT (Private — published FSc merit waiver ladder + female quota)
+  scholarship(
+    "sch_cusit_peshawar_merit_85",
+    CUSIT.id,
+    "CUSIT Merit Scholarship — 50% Tuition Waiver",
+    85,
+    50,
+    "Automatic tuition waiver for candidates admitted with 85% or above in Intermediate; tuition fee only.",
+    "ANY",
+    true,
+  ),
   scholarship(
     "sch_cusit_peshawar_merit_75",
     CUSIT.id,
     "CUSIT Merit Award — 25% Tuition Waiver",
     75,
     25,
-    "For Intermediate marks between 75.00% and 84.99% admitted on CUSIT/NTS merit; can be combined with sibling concession as per university policy.",
+    "Automatic tuition waiver for Intermediate marks between 75.00% and 84.99% admitted on CUSIT/NTS merit.",
+    "ANY",
+    true,
   ),
   scholarship(
     "sch_cusit_peshawar_female",
@@ -1108,83 +1117,92 @@ export const additionalScholarships: readonly ScholarshipRecord[] = [
     "CUSIT Female Quota Support — 20% Tuition Waiver",
     null,
     20,
-    "Female candidates only. 20% tuition fee concession across all BS programmes; requires a valid KPK domicile.",
+    "Female candidates only. Automatic 20% tuition concession across BS programmes (valid KPK domicile).",
     "FEMALE",
+    true,
   ),
 
-  // Sarhad University
-  meritWaiver(SUIT.id, "Sarhad"),
+  // Sarhad University (Private — published FSc merit waiver ladder + need aid)
+  scholarship(
+    "sch_suit_peshawar_merit_85",
+    SUIT.id,
+    "Sarhad Merit Scholarship — 50% Tuition Waiver",
+    85,
+    50,
+    "Automatic tuition waiver for candidates admitted with 85% or above in Intermediate; tuition fee only.",
+    "ANY",
+    true,
+  ),
   scholarship(
     "sch_suit_peshawar_merit_75",
     SUIT.id,
     "Sarhad Merit Award — 25% Tuition Waiver",
     75,
     25,
-    "For Intermediate marks between 75.00% and 84.99% admitted on SUIT/NTS merit; tuition fee only.",
+    "Automatic tuition waiver for Intermediate marks between 75.00% and 84.99% admitted on SUIT/NTS merit.",
+    "ANY",
+    true,
   ),
   scholarship(
     "sch_suit_peshawar_need",
     SUIT.id,
-    "Sarhad Need-Based Financial Aid — 40% Tuition Waiver",
+    "Sarhad Need-Based Financial Aid — Scrutiny Required",
     60,
     40,
-    "Need-based assistance for admitted students from low-income households; requires verified income documents and committee approval.",
+    "Need / Quota Verified (Not Automatic Fee Deduction). Requires verified income documents and committee approval.",
+    "ANY",
+    false,
   ),
 
-  // GIKI Topi
+  // GIKI Topi (Private — competitive merit rank + need-based aid)
   scholarship(
     "sch_giki_topi_merit_90",
     GIKI.id,
-    "GIKI Merit Scholarship — 75% Tuition Waiver",
+    "GIKI Top-Rank Admission Test Merit Scholarship — Position Verified",
     90,
     75,
-    "Awarded to candidates securing 90% or above in Intermediate and a top GIKI Admission Test score; tuition fee only, renewable on good academic standing.",
+    "Merit-Position Verified (Not Automatic Fee Deduction). Strictly for top-ranking GIKI Admission Test performers.",
+    "ANY",
+    false,
   ),
   scholarship(
     "sch_giki_topi_finaid",
     GIKI.id,
-    "GIKI Need-Based Financial Aid — Up to 100% Tuition Waiver",
+    "GIKI Need-Based Financial Aid — Scrutiny Required",
     60,
     100,
-    "GIKI's flagship need-based financial aid programme; assessed on verified household income and academic performance, covers tuition and hostel charges.",
-  ),
-  scholarship(
-    "sch_giki_topi_women",
-    GIKI.id,
-    "GIKI Women in STEM Award — 25% Tuition Waiver",
-    80,
-    25,
-    "Female candidates only. 25% tuition fee concession for female students admitted to any BS programme with 80% or above in Intermediate.",
-    "FEMALE",
+    "Need / Quota Verified (Not Automatic Fee Deduction). Assessed on verified household income and financial scrutiny.",
+    "ANY",
+    false,
   ),
 
-  // Abdul Wali Khan University Mardan
-  meritWaiver(AWKUM.id, "AWKUM"),
+  // Abdul Wali Khan University Mardan (Public)
   ehsaas(AWKUM.id),
-  girlsSupport(AWKUM.id, "AWKUM", 65),
+  publicQuotaAid(AWKUM.id),
+  topPositionAward(AWKUM.id, "AWKUM"),
 
-  // COMSATS Abbottabad
-  meritWaiver(COMSATS_ABBOTTABAD.id, "COMSATS Abbottabad"),
+  // COMSATS Abbottabad (Public/Federal)
   ehsaas(COMSATS_ABBOTTABAD.id),
-  girlsSupport(COMSATS_ABBOTTABAD.id, "COMSATS Abbottabad", 75),
+  publicQuotaAid(COMSATS_ABBOTTABAD.id),
+  topPositionAward(COMSATS_ABBOTTABAD.id, "COMSATS Abbottabad"),
 
-  // University of Swat
-  meritWaiver(UOSWAT.id, "UoSwat"),
+  // University of Swat (Public)
   ehsaas(UOSWAT.id),
-  girlsSupport(UOSWAT.id, "UoSwat", 65),
+  publicQuotaAid(UOSWAT.id),
+  topPositionAward(UOSWAT.id, "UoSwat"),
 
-  // University of Malakand
-  meritWaiver(UOMALAKAND.id, "UoMalakand"),
+  // University of Malakand (Public)
   ehsaas(UOMALAKAND.id),
-  girlsSupport(UOMALAKAND.id, "UoMalakand", 65),
+  publicQuotaAid(UOMALAKAND.id),
+  topPositionAward(UOMALAKAND.id, "UoMalakand"),
 
-  // UST Bannu
-  meritWaiver(UST_BANNU.id, "UST Bannu"),
+  // UST Bannu (Public)
   ehsaas(UST_BANNU.id),
-  girlsSupport(UST_BANNU.id, "UST Bannu", 65),
+  publicQuotaAid(UST_BANNU.id),
+  topPositionAward(UST_BANNU.id, "UST Bannu"),
 
-  // KUST Kohat
-  meritWaiver(KUST.id, "KUST"),
+  // KUST Kohat (Public)
   ehsaas(KUST.id),
-  girlsSupport(KUST.id, "KUST", 65),
+  publicQuotaAid(KUST.id),
+  topPositionAward(KUST.id, "KUST"),
 ];

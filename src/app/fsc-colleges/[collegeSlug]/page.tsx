@@ -4,9 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { FscScholarshipSimulator } from "@/components/FscScholarshipSimulator";
-import { formatFscGender, formatFscSector, getAllFscColleges, getFscCollegeBySlug, trackLabel } from "@/data/kpk-fsc-colleges";
+import { formatFscGender, formatFscSector, getAllFscColleges, trackLabel } from "@/data/kpk-fsc-colleges";
 import { formatPkr } from "@/lib/format";
+import { loadLiveLedger } from "@/lib/live-ledger";
 
+export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
 export function generateStaticParams() {
@@ -19,7 +21,8 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { collegeSlug } = await params;
-  const college = getFscCollegeBySlug(collegeSlug);
+  const ledger = await loadLiveLedger();
+  const college = ledger.fscColleges.find((c) => c.slug === collegeSlug);
   if (!college) return { title: "FSc college not found" };
   return {
     title: `${college.shortName} — FSc (1st & 2nd Year)`,
@@ -29,7 +32,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function FscCollegeOverviewPage({ params }: PageProps) {
   const { collegeSlug } = await params;
-  const college = getFscCollegeBySlug(collegeSlug);
+  const ledger = await loadLiveLedger();
+  const college = ledger.fscColleges.find((c) => c.slug === collegeSlug);
   if (!college) notFound();
 
   const minTotal = Math.min(...college.groups.map((g) => g.twoYearGrandTotal));

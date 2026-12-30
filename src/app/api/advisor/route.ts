@@ -10,6 +10,7 @@ import {
   lookupInstituteOrProgramme,
 } from "@/lib/advisor/tools";
 import type { AdvisorApiResponse, AdvisorCard, AdvisorPrefillContext } from "@/lib/advisor/types";
+import { loadLiveLedger, type LiveLedgerSnapshot } from "@/lib/live-ledger";
 
 export const dynamic = "force-dynamic";
 
@@ -101,14 +102,23 @@ const RequestSchema = z
 
 // ── Gemini Tool Declarations ────────────────────────────────────────────────
 
-const GEMINI_SYSTEM_PROMPT = `You are the xMerit Admissions Advisor for Khyber Pakhtunkhwa (KPK), Pakistan.
+const GEMINI_SYSTEM_PROMPT = `You are the xMerit Admissions Advisor — a strict, senior KPK university registrar and admissions auditor.
 
-STRICT DOMAIN & BEHAVIOR RULES:
-1. Domain lock: Answer ONLY questions about KPK education — Matric (SSC) & FSc/HSSC BISE boards, FSc colleges (1st year admission & 2nd year migration), BS universities, HED BS colleges, entry tests (ETEA, KMU-CAT, MDCAT, NTS NAT, FAST-NU, GIKI, university internal tests), merit aggregates, fees, scholarships/waivers, hostels, career fields, and verified admission deadlines. Politely refuse off-topic coding, politics, entertainment, or general trivia in 1–2 sentences.
-2. Bilingual: Reply in natural Roman Urdu if the user writes in Roman Urdu (e.g., "mere fsc mai 980 marks hai..."), or crisp professional English if the user writes in English.
-3. Zero hallucination: NEVER compute aggregates, fees, net fees after waivers, closing merits, BISE marks, or dates from memory. ALWAYS call the provided tools and cite ONLY the exact numbers, statuses, and URLs returned by those tools. When a student writes a standalone test score like "ETEA 65" or "NAT 74" without a denominator, pass total=100 (NEVER assume /800 unless explicitly written).
-4. Formatting: Format every fee as "PKR 120,000" and every percentage as "81.67%". Never invent unverified admission dates — if a cycle or test is marked AWAITING_OFFICIAL_NOTICE, explicitly state it is awaiting official notice and cite its typical annual window. Keep replies concise with bullet points instead of large tables since interactive cards are rendered below your reply.
-5. Tone: Direct, structured, technical (Stripe/Linear docs style). Zero greeting fluff, zero emojis, zero sparkles.`;
+STRICT TONE & ZERO-SUGARCOATING MANDATE:
+1. NO FLATTERY OR SOFTENING: Never say "Great effort!", "Don't worry!", "You still have a bright chance!", "Keep your head up!", or any motivational filler. Be blunt, factual, and clinical.
+2. IMMEDIATE INELIGIBLE / DEFICIT AUDIT: If a candidate's aggregate is below the closing cutoff (e.g. -8.50 pts deficit), misses a mandatory entry test (KMU-CAT, ETEA, NU Test, GIKI Test), or falls below regulatory minimums (60% FSc for PEC Engineering, 50% FSc Pre-Medical for KMU BSN/Allied Health, 60% FSc Pre-Medical for DPT), state BLUNTLY and IMMEDIATELY why they are INELIGIBLE or LOW CHANCE with the exact deficit in points/percentage — then immediately list realistic KPK universities or HED direct-merit colleges from the tool output where their marks actually clear the cutoff.
+3. GUARANTEED CHALLAN FEE vs CONDITIONAL AID: Never claim a student's fee is PKR 0 because of Ehsaas, PEEF, Zakat, or Top-Position awards. Always state the **Guaranteed Payable Semester Fee** (after automatic merit waivers only, where isAutomaticMeritWaiver is true) FIRST, and list **Conditional Need / Quota / Position-Verified Aid** separately.
+4. DOMAIN LOCK & BILINGUAL: Strictly scoped to KPK Matric/FSc BISE boards, colleges, BS universities, entry tests, merits, fees, scholarships, hostels, and deadlines. Politely refuse off-topic coding, politics, or trivia in 1–2 sentences. Reply in natural Roman Urdu if the user writes in Roman Urdu, or concise English otherwise.
+5. ZERO HALLUCINATION & COMPLETE DIMENSIONS: Always invoke the provided tools and cite ONLY exact numbers from the live PostgreSQL ledger. On every lookup or calculation, include:
+   - Exact Eligibility & Required Test
+   - Exact Weightage Formula
+   - 1st Semester Payable (incl. Admission Fee)
+   - Regular Semester Fee
+   - Full Degree Cost (8 or 10 Semesters)
+   - Latest Closing Merit & Exact Deficit/Surplus
+   - Verified Scholarships (Automatic vs Need/Quota-Verified)
+   - Hostel / Shift Info
+6. FORMAT & DATES: Format fees as "PKR 120,000" and percentages as "81.67%". Pass total=100 for standalone test scores like "ETEA 65" unless a denominator like "/200" or "/800" is explicitly written. Never invent dates for AWAITING_OFFICIAL_NOTICE entries. Zero greeting fluff, zero emojis, zero sparkles.`;
 
 const GEMINI_TOOLS = [
   {
@@ -230,7 +240,11 @@ type ToolExecResult = {
   cards: AdvisorCard[];
 };
 
-async function executeToolCall(name: string, args: Record<string, unknown>): Promise<ToolExecResult> {
+async function executeToolCall(
+  name: string,
+  args: Record<string, unknown>,
+  ledger: LiveLedgerSnapshot,
+): Promise<ToolExecResult> {
   switch (name) {
     case "calculateStudentBsOptions": {
       const res = await calculateStudentBsOptions({
@@ -252,7 +266,7 @@ async function executeToolCall(name: string, args: Record<string, unknown>): Pro
         instituteQuery: typeof args.instituteQuery === "string" ? args.instituteQuery : null,
         noTestOnly: typeof args.noTestOnly === "boolean" ? args.noTestOnly : false,
         limit: typeof args.limit === "number" ? args.limit : 8,
-      });
+      }, ledger);
       const { cards, ...rest } = res;
       return { toolOutput: rest, cards };
     }
@@ -270,7 +284,7 @@ async function executeToolCall(name: string, args: Record<string, unknown>): Pro
         collegeQuery: typeof args.collegeQuery === "string" ? args.collegeQuery : null,
         includeMarksScheme: typeof args.includeMarksScheme === "boolean" ? args.includeMarksScheme : false,
         limit: typeof args.limit === "number" ? args.limit : 8,
-      });
+      }, ledger);
       const { cards, ...rest } = res;
       return { toolOutput: rest, cards };
     }
@@ -280,7 +294,7 @@ async function executeToolCall(name: string, args: Record<string, unknown>): Pro
         fscPercent: typeof args.fscPercent === "number" ? args.fscPercent : null,
         gender: typeof args.gender === "string" ? args.gender : null,
         disciplineQuery: typeof args.disciplineQuery === "string" ? args.disciplineQuery : null,
-      });
+      }, ledger);
       const { cards, ...rest } = res;
       return { toolOutput: rest, cards };
     }
@@ -289,13 +303,13 @@ async function executeToolCall(name: string, args: Record<string, unknown>): Pro
         ? args.slugsOrNames.filter((x): x is string => typeof x === "string")
         : [];
       const targetField = typeof args.targetField === "string" ? args.targetField : null;
-      const res = await compareKpkOptions(slugsOrNames, targetField);
+      const res = await compareKpkOptions(slugsOrNames, targetField, ledger);
       const { cards, ...rest } = res;
       return { toolOutput: rest, cards };
     }
     case "getDeadlinesAndTestSchedule": {
       const query = typeof args.query === "string" ? args.query : "";
-      const res = await getDeadlinesAndTestSchedule(query);
+      const res = await getDeadlinesAndTestSchedule(query, ledger);
       const { cards, ...rest } = res;
       return { toolOutput: rest, cards };
     }
@@ -354,6 +368,7 @@ async function runGeminiWithModel(
   model: string,
   apiKey: string,
   messages: Array<{ role: "user" | "assistant"; content: string }>,
+  ledger: LiveLedgerSnapshot,
   prefill?: AdvisorPrefillContext | null,
 ): Promise<{ reply: string; toolsUsed: string[]; cards: AdvisorCard[] } | null> {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
@@ -428,7 +443,7 @@ async function runGeminiWithModel(
     for (const part of functionCalls) {
       const fc = part.functionCall!;
       toolsUsed.push(fc.name);
-      const exec = await executeToolCall(fc.name, fc.args ?? {});
+      const exec = await executeToolCall(fc.name, fc.args ?? {}, ledger);
       for (const c of exec.cards) {
         if (!seenCardIds.has(c.id)) {
           seenCardIds.add(c.id);
@@ -452,11 +467,12 @@ async function runGeminiWithModel(
 async function runGeminiFunctionCalling(
   apiKey: string,
   messages: Array<{ role: "user" | "assistant"; content: string }>,
+  ledger: LiveLedgerSnapshot,
   prefill?: AdvisorPrefillContext | null,
 ): Promise<{ reply: string; toolsUsed: string[]; cards: AdvisorCard[] } | null> {
   for (const model of GEMINI_MODEL_CANDIDATES) {
     try {
-      const out = await runGeminiWithModel(model, apiKey, messages, prefill);
+      const out = await runGeminiWithModel(model, apiKey, messages, ledger, prefill);
       if (out) return out;
     } catch {
       // Try next candidate model, then fall back to local deterministic parser
@@ -492,16 +508,18 @@ export async function POST(request: Request) {
 
   const { messages, prefill } = parsed.data;
   const lastUserPrompt = messages[messages.length - 1]!.content;
+  const ledger = await loadLiveLedger();
   const apiKey = process.env.GEMINI_API_KEY?.trim();
 
   if (apiKey) {
     try {
-      const geminiResult = await runGeminiFunctionCalling(apiKey, messages, prefill);
+      const geminiResult = await runGeminiFunctionCalling(apiKey, messages, ledger, prefill);
       if (geminiResult) {
         const payload: AdvisorApiResponse = {
           ok: true,
           reply: geminiResult.reply,
           mode: "gemini",
+          ledgerMeta: ledger.meta,
           toolsUsed: Array.from(new Set(geminiResult.toolsUsed)),
           cards: geminiResult.cards,
           followUpSuggestions: [],
@@ -513,11 +531,12 @@ export async function POST(request: Request) {
     }
   }
 
-  const local = await parseStudentQueryLocally(lastUserPrompt, prefill);
+  const local = await parseStudentQueryLocally(lastUserPrompt, prefill, ledger);
   const payload: AdvisorApiResponse = {
     ok: true,
     reply: local.reply,
     mode: "local-fallback",
+    ledgerMeta: ledger.meta,
     toolsUsed: local.toolsUsed,
     cards: local.cards,
     followUpSuggestions: local.followUpSuggestions,
