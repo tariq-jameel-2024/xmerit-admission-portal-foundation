@@ -15,7 +15,7 @@ export interface PageHeroShellProps {
 /**
  * Shared 12-column asymmetric Architectural Bento Hero for xMerit's primary routes.
  * Light: crisp white/90 + hairline border + subtle top-right micro-grid & emerald sheen.
- * Dark: matte charcoal #181A1C + #2C3034 border + subtle inner top highlight.
+ * Dark: matte charcoal var(--bg-surface) + var(--border-hairline) border + subtle inner top highlight.
  */
 export function PageHeroShell({
   eyebrow,
@@ -29,9 +29,9 @@ export function PageHeroShell({
   return (
     <section
       className={cn(
-        "relative overflow-hidden rounded-[24px] border border-[#161A18]/[0.08] bg-[rgba(255,255,255,0.9)] p-5 sm:rounded-[28px] sm:p-7 lg:p-9",
+        "relative overflow-hidden rounded-[24px] border border-[var(--border-hairline)] bg-[rgba(255,255,255,0.9)] p-5 sm:rounded-[28px] sm:p-7 lg:p-9",
         "shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(20,23,22,0.04),0_8px_24px_rgba(20,23,22,0.04)]",
-        "dark:border-[#2C3034] dark:bg-[#181A1C] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.28)]",
+        "dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.28)]",
         className,
       )}
     >
@@ -49,25 +49,25 @@ export function PageHeroShell({
         }}
       />
 
-      {/* Soft #109868 ambient top-edge sheen (zero muddy blue/neon glow) */}
+      {/* Soft var(--accent) ambient top-edge sheen (zero muddy blue/neon glow) */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-24 right-[-6%] h-64 w-[52%] rounded-full bg-[#109868] opacity-[0.07] blur-3xl dark:opacity-[0.08]"
+        className="pointer-events-none absolute -top-24 right-[-6%] h-64 w-[52%] rounded-full bg-[var(--accent)] opacity-[0.07] blur-3xl dark:opacity-[0.08]"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#109868]/30 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)]/30 to-transparent"
       />
 
       <div className="relative z-10 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch lg:gap-8">
         <div className="flex min-w-0 flex-col justify-between gap-5 lg:col-span-7">
           <div>
-            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#161A18]/[0.08] bg-[#F2F3EF]/85 px-3 py-1.5 dark:border-[#2C3034] dark:bg-[#121314]/80">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/85 px-3 py-1.5 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)]/80">
               <span className="relative flex h-1.5 w-1.5 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#109868] opacity-60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#109868]" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
               </span>
-              <span className="truncate font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-body dark:text-[#9CA3AF] sm:text-[11px] sm:tracking-[0.14em]">
+              <span className="truncate font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-body dark:text-[var(--text-muted)] sm:text-[11px] sm:tracking-[0.14em]">
                 {eyebrow}
               </span>
             </div>
@@ -84,7 +84,7 @@ export function PageHeroShell({
           {actions ? <div className="min-w-0 space-y-3">{actions}</div> : null}
 
           {meta ? (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#161A18]/[0.07] pt-3.5 text-[11px] text-body dark:border-[#2C3034]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border-hairline)] pt-3.5 text-[11px] text-body dark:border-[var(--border-hairline)]">
               {meta}
             </div>
           ) : null}

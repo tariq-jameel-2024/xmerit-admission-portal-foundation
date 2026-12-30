@@ -47,8 +47,8 @@ export function SaveToPlanButton({
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-[11px] font-semibold transition-all duration-150",
         saved
-          ? "border-[#109868]/30 bg-[#0E7C5B]/[0.08] text-[#0E7C5B] dark:border-[#15A374]/25 dark:bg-[#15A374]/[0.1] dark:text-[#15A374]"
-          : "border-[#141716]/[0.1] bg-white/70 text-body hover:border-[#109868]/45 hover:text-[#0E7C5B] dark:border-[#2C3034] dark:bg-[#1A1C1E] dark:text-[#9CA3AF] dark:hover:border-[#15A374]/45 dark:hover:text-[#15A374]",
+          ? "border-[var(--accent)]/30 bg-[var(--accent)]/[0.08] text-[var(--accent)] dark:border-[var(--accent)]/25 dark:bg-[var(--accent)]/[0.1] dark:text-[var(--accent)]"
+          : "border-[var(--border-hairline)] bg-white/70 text-body hover:border-[var(--accent)]/45 hover:text-[var(--accent)] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] dark:text-[var(--text-muted)] dark:hover:border-[var(--accent)]/45 dark:hover:text-[var(--accent)]",
         compact && "px-2.5 py-1.5 text-[10px]",
         className,
       )}

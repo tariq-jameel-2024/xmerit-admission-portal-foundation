@@ -393,7 +393,7 @@ export function GlobalSearchModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.14 }}
-          className="fixed inset-0 z-[80] flex items-start justify-center bg-[#141716]/35 px-3 pt-3 backdrop-blur-md dark:bg-black/55 sm:px-6 sm:pt-[10vh]"
+          className="fixed inset-0 z-[80] flex items-start justify-center bg-[var(--text-ink)]/35 px-3 pt-3 backdrop-blur-md dark:bg-black/55 sm:px-6 sm:pt-[10vh]"
           aria-modal="true"
           role="dialog"
           aria-label="Search xMerit"
@@ -406,9 +406,9 @@ export function GlobalSearchModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="flex w-full max-w-2xl flex-col overflow-hidden rounded-[20px] border border-[#141716]/[0.1] bg-[#F7F8F6] shadow-[0_20px_60px_rgba(20,23,22,0.18)] dark:border-[#2C3034] dark:bg-[#1A1C1E] max-h-[82dvh] sm:max-h-[min(78dvh,760px)]"
+            className="flex w-full max-w-2xl flex-col overflow-hidden rounded-[20px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[0_20px_60px_rgba(20,23,22,0.18)] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] max-h-[82dvh] sm:max-h-[min(78dvh,760px)]"
           >
-            <div className="flex items-center gap-3 border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">
+            <div className="flex items-center gap-3 border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">
               <Search className="h-4 w-4 shrink-0 text-body" strokeWidth={1.8} />
               <input
                 ref={inputRef}
@@ -425,16 +425,16 @@ export function GlobalSearchModal({
                 <button
                   type="button"
                   onClick={() => { setQuery(""); inputRef.current?.focus(); }}
-                  className="rounded-md p-1 text-body hover:bg-[#141716]/[0.05] hover:text-ink dark:hover:bg-white/[0.06]"
+                  className="rounded-md p-1 text-body hover:bg-[var(--text-ink)]/[0.05] hover:text-ink dark:hover:bg-white/[0.06]"
                   aria-label="Clear search"
                 >
                   <X className="h-4 w-4" strokeWidth={1.8} />
                 </button>
               ) : null}
-              <kbd className="hidden rounded-md border border-[#141716]/[0.1] bg-white/70 px-1.5 py-0.5 font-mono text-[10px] text-body dark:border-[#2C3034] dark:bg-[#222528] sm:inline-block">Esc</kbd>
+              <kbd className="hidden rounded-md border border-[var(--border-hairline)] bg-white/70 px-1.5 py-0.5 font-mono text-[10px] text-body dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] sm:inline-block">Esc</kbd>
             </div>
 
-            <div className="flex gap-1.5 overflow-x-auto border-b border-[#141716]/[0.08] px-4 py-2.5 no-scrollbar dark:border-[#2C3034] sm:flex-wrap sm:overflow-visible">
+            <div className="flex gap-1.5 overflow-x-auto border-b border-[var(--border-hairline)] px-4 py-2.5 no-scrollbar dark:border-[var(--border-hairline)] sm:flex-wrap sm:overflow-visible">
               {tabs.map((t) => (
                 <button
                   key={t.key}
@@ -443,8 +443,8 @@ export function GlobalSearchModal({
                   className={cn(
                     "shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap",
                     tab === t.key
-                      ? "bg-[#0E7C5B] text-white dark:bg-[#15A374] dark:text-[#121314]"
-                      : "text-body hover:bg-[#141716]/[0.04] hover:text-ink dark:hover:bg-white/[0.05]",
+                      ? "bg-[var(--accent)] text-white dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]"
+                      : "text-body hover:bg-[var(--text-ink)]/[0.04] hover:text-ink dark:hover:bg-white/[0.05]",
                   )}
                 >
                   {t.label}
@@ -462,7 +462,7 @@ export function GlobalSearchModal({
                   <button
                     type="button"
                     onClick={() => { setQuery(""); setTab("all"); inputRef.current?.focus(); }}
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] px-4 py-2 text-xs font-semibold text-ink hover:bg-[#141716]/[0.03] dark:border-[#2C3034] dark:hover:bg-white/[0.04]"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-4 py-2 text-xs font-semibold text-ink hover:bg-[var(--text-ink)]/[0.03] dark:border-[var(--border-hairline)] dark:hover:bg-white/[0.04]"
                   >
                     Clear search
                   </button>
@@ -481,10 +481,10 @@ export function GlobalSearchModal({
                             onClick={() => go(row.href)}
                             className={cn(
                               "flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors",
-                              isActive ? "bg-[#0E7C5B]/[0.08] dark:bg-[#15A374]/[0.1]" : "hover:bg-[#141716]/[0.03] dark:hover:bg-white/[0.04]",
+                              isActive ? "bg-[var(--accent)]/[0.08] dark:bg-[var(--accent)]/[0.1]" : "hover:bg-[var(--text-ink)]/[0.03] dark:hover:bg-white/[0.04]",
                             )}
                           >
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[#141716]/[0.08] bg-white/70 text-body dark:border-[#2C3034] dark:bg-[#222528]">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-hairline)] bg-white/70 text-body dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
                               <Icon className="h-4 w-4" strokeWidth={1.6} />
                             </span>
                             <span className="min-w-0 flex-1">
@@ -507,14 +507,14 @@ export function GlobalSearchModal({
                             onClick={() => go(row.href)}
                             className={cn(
                               "flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors",
-                              isActive ? "bg-[#0E7C5B]/[0.08] dark:bg-[#15A374]/[0.1]" : "hover:bg-[#141716]/[0.03] dark:hover:bg-white/[0.04]",
+                              isActive ? "bg-[var(--accent)]/[0.08] dark:bg-[var(--accent)]/[0.1]" : "hover:bg-[var(--text-ink)]/[0.03] dark:hover:bg-white/[0.04]",
                             )}
                           >
                             <span className={cn(
                               "flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border text-[10px] font-bold tracking-[-0.01em]",
                               item.type === "COLLEGE"
                                 ? "border-[#8F4912]/15 bg-[#F7E8D8] text-[#8F4912] dark:border-[#F3E6C8]/15 dark:bg-[#2A2418] dark:text-[#F3E6C8]"
-                                : "border-[#0E7C5B]/15 bg-[#0E7C5B]/[0.07] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.08] dark:text-[#15A374]",
+                                : "border-[var(--accent)]/15 bg-[var(--accent)]/[0.07] text-[var(--accent)] dark:border-[var(--accent)]/20 dark:bg-[var(--accent)]/[0.08] dark:text-[var(--accent)]",
                             )}>
                               {initialsFor(item.shortName)}
                             </span>
@@ -544,10 +544,10 @@ export function GlobalSearchModal({
                             onClick={() => go(row.href)}
                             className={cn(
                               "flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors",
-                              isActive ? "bg-[#0E7C5B]/[0.08] dark:bg-[#15A374]/[0.1]" : "hover:bg-[#141716]/[0.03] dark:hover:bg-white/[0.04]",
+                              isActive ? "bg-[var(--accent)]/[0.08] dark:bg-[var(--accent)]/[0.1]" : "hover:bg-[var(--text-ink)]/[0.03] dark:hover:bg-white/[0.04]",
                             )}
                           >
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[#109868]/15 bg-[#E4F1EC] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.08] dark:text-[#15A374]">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--accent)]/15 bg-[var(--bg-surface)] text-[var(--accent)] dark:border-[var(--accent)]/20 dark:bg-[var(--accent)]/[0.08] dark:text-[var(--accent)]">
                               <BookOpen className="h-4 w-4" strokeWidth={1.6} />
                             </span>
                             <span className="min-w-0 flex-1">
@@ -576,10 +576,10 @@ export function GlobalSearchModal({
                           onClick={() => go(row.href)}
                           className={cn(
                             "flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors",
-                            isActive ? "bg-[#0E7C5B]/[0.08] dark:bg-[#15A374]/[0.1]" : "hover:bg-[#141716]/[0.03] dark:hover:bg-white/[0.04]",
+                            isActive ? "bg-[var(--accent)]/[0.08] dark:bg-[var(--accent)]/[0.1]" : "hover:bg-[var(--text-ink)]/[0.03] dark:hover:bg-white/[0.04]",
                           )}
                         >
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[#141716]/[0.08] bg-white/70 text-body dark:border-[#2C3034] dark:bg-[#222528]">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-hairline)] bg-white/70 text-body dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
                             <GraduationCap className="h-4 w-4" strokeWidth={1.6} />
                           </span>
                           <span className="min-w-0 flex-1">
@@ -603,7 +603,7 @@ export function GlobalSearchModal({
             </div>
 
             {!q && !loading ? (
-              <div className="border-t border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">
+              <div className="border-t border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">
                 <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-body">Quick KPK searches</p>
                 <div className="flex flex-wrap gap-1.5">
                   {QUICK_PILLS.map((pill) => (
@@ -611,7 +611,7 @@ export function GlobalSearchModal({
                       key={pill}
                       type="button"
                       onClick={() => { setQuery(pill); setTab("all"); inputRef.current?.focus(); }}
-                      className="rounded-full border border-[#141716]/[0.1] bg-white/60 px-3 py-1.5 text-[11px] font-medium text-body transition-colors hover:bg-white hover:text-ink dark:border-[#2C3034] dark:bg-[#222528] dark:hover:bg-[#2A2D30]"
+                      className="rounded-full border border-[var(--border-hairline)] bg-white/60 px-3 py-1.5 text-[11px] font-medium text-body transition-colors hover:bg-white hover:text-ink dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] dark:hover:bg-[var(--bg-surface)]"
                     >
                       {pill}
                     </button>
@@ -620,7 +620,7 @@ export function GlobalSearchModal({
               </div>
             ) : null}
 
-            <div className="flex items-center justify-between gap-3 border-t border-[#141716]/[0.08] px-4 py-2.5 text-[10px] text-body dark:border-[#2C3034]">
+            <div className="flex items-center justify-between gap-3 border-t border-[var(--border-hairline)] px-4 py-2.5 text-[10px] text-body dark:border-[var(--border-hairline)]">
               <div className="flex items-center gap-3">
                 <span className="hidden sm:inline"><kbd className="font-mono">↑↓</kbd> navigate</span>
                 <span className="hidden sm:inline"><kbd className="font-mono">Enter</kbd> open</span>

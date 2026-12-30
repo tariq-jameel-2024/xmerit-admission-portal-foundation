@@ -55,9 +55,9 @@ export function MeritResultCard({ evaluation, highlight = false, compareSelected
   return (
     <article
       className={cn(
-        "rounded-[28px] border border-[#141716]/[0.08] bg-white/72 p-4 shadow-sm transition-shadow duration-300 hover:shadow-[0_1px_2px_rgba(20,23,22,0.04)] sm:p-5 dark:border-white/[0.09] dark:bg-[#1A1C1E]",
-        highlight && "ring-1 ring-[#0E7C5B]/25",
-        compareSelected && "ring-2 ring-[#0E7C5B]/40",
+        "rounded-[28px] border border-[var(--border-hairline)] bg-white/72 p-4 shadow-sm transition-shadow duration-300 hover:shadow-[0_1px_2px_rgba(20,23,22,0.04)] sm:p-5 dark:border-white/[0.09] dark:bg-[var(--bg-surface)]",
+        highlight && "ring-1 ring-[var(--accent)]/25",
+        compareSelected && "ring-2 ring-[var(--accent)]/40",
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -67,7 +67,7 @@ export function MeritResultCard({ evaluation, highlight = false, compareSelected
               "pill px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] transition-colors hover:opacity-90",
               e.instituteType === "COLLEGE"
                 ? "border border-[#8F4912]/15 bg-[#F7E8D8]/70 text-[#8F4912] dark:border-[#F3E6C8]/15 dark:bg-[#2A2418] dark:text-[#F3E6C8]"
-                : "bg-[#E4F1EC] text-[#0E7C5B]",
+                : "bg-[var(--bg-surface)] text-[var(--accent)]",
             )}>
               {hedCollegeLabel(e)}
             </Link>
@@ -76,12 +76,12 @@ export function MeritResultCard({ evaluation, highlight = false, compareSelected
             <span className="text-[11px] font-medium text-body/70">· {SECTOR_LABELS[e.sector]}</span>
           </div>
           <h3 className="mt-2 text-lg font-bold leading-tight tracking-[-0.02em] text-ink">
-            <Link href={`/institutes/${e.instituteSlug}/programs/${slugifyProgram(e.programName)}`} className="hover:text-[#0E7C5B] transition-colors dark:hover:text-[#34D399]">
+            <Link href={`/institutes/${e.instituteSlug}/programs/${slugifyProgram(e.programName)}`} className="hover:text-[var(--accent)] transition-colors dark:hover:text-[#34D399]">
               {e.programName}
             </Link>
           </h3>
           <p className="mt-1 text-xs font-medium text-body">
-            <Link href={`/fields?category=${encodeURIComponent(e.category)}`} className="hover:text-ink underline decoration-[#141716]/15 underline-offset-2 dark:decoration-white/15">{e.category}</Link>
+            <Link href={`/fields?category=${encodeURIComponent(e.category)}`} className="hover:text-ink underline decoration-[var(--text-ink)]/15 underline-offset-2 dark:decoration-white/15">{e.category}</Link>
             {" · "}{e.durationYears} years · {formulaLabel(e)}
           </p>
         </div>
@@ -94,7 +94,7 @@ export function MeritResultCard({ evaluation, highlight = false, compareSelected
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-body">Your aggregate</p>
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             {onToggleCompare ? (
-              <button type="button" onClick={onToggleCompare} className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold transition-colors", compareSelected ? "border-[#0E7C5B] bg-[#E4F1EC] text-[#0E7C5B] dark:border-[#15A374] dark:bg-[#153B30] dark:text-[#34D399]" : "border-[#141716]/[0.1] text-body hover:text-ink dark:border-[#2C3034]")}>
+              <button type="button" onClick={onToggleCompare} className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold transition-colors", compareSelected ? "border-[var(--accent)] bg-[var(--bg-surface)] text-[var(--accent)] dark:border-[var(--accent)] dark:bg-[var(--bg-surface)] dark:text-[#34D399]" : "border-[var(--border-hairline)] text-body hover:text-ink dark:border-[var(--border-hairline)]")}>
                 <Plus className={cn("h-3 w-3", compareSelected && "rotate-45")} /> {compareSelected ? "Added" : "Compare +"}
               </button>
             ) : null}
@@ -137,17 +137,17 @@ export function MeritResultCard({ evaluation, highlight = false, compareSelected
             Ineligible
           </span>
         ) : e.status === "UNRATED" ? (
-          <span className="pill shrink-0 gap-1.5 bg-[#E5E9E5] px-2.5 py-1 text-[11px] font-bold text-[#5A635E] ring-1 ring-inset ring-[#5A635E]/10">No closing merit published</span>
+          <span className="pill shrink-0 gap-1.5 bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-muted)] ring-1 ring-inset ring-[var(--text-muted)]/10">No closing merit published</span>
         ) : null}
         {e.closingAggregate !== null ? (
-          <span className="pill bg-white/60 px-2.5 py-1 text-[11px] font-semibold text-body ring-1 ring-inset ring-[#161A18]/5 dark:bg-white/[0.03]">
+          <span className="pill bg-white/60 px-2.5 py-1 text-[11px] font-semibold text-body ring-1 ring-inset ring-[var(--text-ink)]/5 dark:bg-white/[0.03]">
             Closing {(((e as unknown as { quotaAdjusted?: boolean; effectiveClosingAggregate?: number | null }).quotaAdjusted && (e as unknown as { effectiveClosingAggregate?: number | null }).effectiveClosingAggregate != null)
               ? (e as unknown as { effectiveClosingAggregate: number }).effectiveClosingAggregate
               : e.closingAggregate).toFixed(2)}%{(e as unknown as { quotaAdjusted?: boolean }).quotaAdjusted ? " (quota adj.)" : ""}{e.closingYear ? ` · ${e.closingSession ?? e.closingYear}` : ""}{e.closingListNumber ? ` · List ${e.closingListNumber}` : ""}
           </span>
         ) : null}
         {e.diff !== null ? (
-          <span className={cn("pill px-2.5 py-1 text-[11px] font-bold", diffPositive ? "bg-[#E4F1EC] text-[#0E7C5B]" : "bg-[#FBE5CE] text-[#9A4D14]")}>
+          <span className={cn("pill px-2.5 py-1 text-[11px] font-bold", diffPositive ? "bg-[var(--bg-surface)] text-[var(--accent)]" : "bg-[#FBE5CE] text-[#9A4D14]")}>
             {formatSigned(e.diff)} pts vs closing
           </span>
         ) : null}
@@ -159,21 +159,21 @@ export function MeritResultCard({ evaluation, highlight = false, compareSelected
       </div>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
-        <span className="pill bg-white/60 px-2.5 py-1 text-[11px] font-semibold text-body ring-1 ring-inset ring-[#161A18]/5 dark:bg-white/[0.03]">Matric {e.breakdown.contributions.matric.toFixed(2)}</span>
-        <span className="pill bg-white/60 px-2.5 py-1 text-[11px] font-semibold text-body ring-1 ring-inset ring-[#161A18]/5 dark:bg-white/[0.03]">FSc {e.breakdown.contributions.inter.toFixed(2)}</span>
+        <span className="pill bg-white/60 px-2.5 py-1 text-[11px] font-semibold text-body ring-1 ring-inset ring-[var(--text-ink)]/5 dark:bg-white/[0.03]">Matric {e.breakdown.contributions.matric.toFixed(2)}</span>
+        <span className="pill bg-white/60 px-2.5 py-1 text-[11px] font-semibold text-body ring-1 ring-inset ring-[var(--text-ink)]/5 dark:bg-white/[0.03]">FSc {e.breakdown.contributions.inter.toFixed(2)}</span>
         {e.breakdown.weights.test > 0 ? (
-          <span className="pill bg-white/60 px-2.5 py-1 text-[11px] font-semibold text-body ring-1 ring-inset ring-[#161A18]/5 dark:bg-white/[0.03]">Test {e.breakdown.contributions.test.toFixed(2)}{e.breakdown.simulated ? " (est.)" : ""}</span>
+          <span className="pill bg-white/60 px-2.5 py-1 text-[11px] font-semibold text-body ring-1 ring-inset ring-[var(--text-ink)]/5 dark:bg-white/[0.03]">Test {e.breakdown.contributions.test.toFixed(2)}{e.breakdown.simulated ? " (est.)" : ""}</span>
         ) : null}
         {e.semesterFee !== null ? (
-          <span className="pill bg-white/60 px-2.5 py-1 text-[11px] font-semibold text-body ring-1 ring-inset ring-[#161A18]/5 dark:bg-white/[0.03]">{formatPkr(e.semesterFee)} / semester</span>
+          <span className="pill bg-white/60 px-2.5 py-1 text-[11px] font-semibold text-body ring-1 ring-inset ring-[var(--text-ink)]/5 dark:bg-white/[0.03]">{formatPkr(e.semesterFee)} / semester</span>
         ) : null}
       </div>
 
-      <button type="button" onClick={() => setOpenMath((v) => !v)} className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0E7C5B] hover:underline dark:text-[#34D399]">
+      <button type="button" onClick={() => setOpenMath((v) => !v)} className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--accent)] hover:underline dark:text-[#34D399]">
         Exact Merit Math <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", openMath && "rotate-180")} />
       </button>
       {openMath ? (
-        <div className="mt-2 rounded-[12px] border border-[#141716]/[0.08] bg-[#F7F8F6] p-3 text-[11px] leading-relaxed text-body dark:border-white/[0.08] dark:bg-[#121314]/60">
+        <div className="mt-2 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-[11px] leading-relaxed text-body dark:border-white/[0.08] dark:bg-[var(--bg-canvas)]/60">
           {e.mode === "COLLEGE" ? (
             <div className="space-y-1 font-mono tabular-nums">
               <p>FSc obtained: {e.breakdown.fscPercentageRaw.toFixed(2)}% raw</p>
@@ -249,7 +249,7 @@ export function MeritResultCard({ evaluation, highlight = false, compareSelected
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-[11px] font-medium text-body">{e.eligible ? "Eligible on published criteria." : "Not eligible — see reason above."}</p>
-        <a href={e.applyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-[#0E7C5B] transition-colors hover:text-[#095C43] dark:text-[#34D399]">
+        <a href={e.applyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent)] transition-colors hover:text-[var(--accent)] dark:text-[#34D399]">
           Apply on official portal
           <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.6} />
         </a>

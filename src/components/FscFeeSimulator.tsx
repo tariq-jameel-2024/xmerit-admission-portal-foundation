@@ -33,15 +33,15 @@ export function FscFeeSimulator({ group }: { group: FscGroup }) {
   }, [group, basis, percent]);
 
   return (
-    <div className="rounded-[20px] border border-[#161A18]/[0.08] bg-[#F2F3EF]/70 p-4 dark:border-[#2C3034] dark:bg-[#121314]/60 sm:p-5">
+    <div className="rounded-[20px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 p-4 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)]/60 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Interactive Scholarship Simulator</p>
           <p className="mt-1 text-xs leading-relaxed text-body">Test waivers using <span className="font-medium text-ink">Matric marks</span> (1st Year) or <span className="font-medium text-ink">1st Year Part-I marks</span> (2nd Year).</p>
         </div>
         <div className="flex gap-1.5">
-          <button type="button" onClick={() => switchBasis("MATRIC")} className={cn("rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all", basis === "MATRIC" ? "border-[#0E7C5B] bg-[#0E7C5B] text-white dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]" : "border-[#161A18]/[0.1] bg-white/80 text-body dark:border-[#2C3034] dark:bg-[#1A1C1E]")}>Matric % (1st Year)</button>
-          <button type="button" onClick={() => switchBasis("HSSC_PART_I")} className={cn("rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all", basis === "HSSC_PART_I" ? "border-[#0E7C5B] bg-[#0E7C5B] text-white dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]" : "border-[#161A18]/[0.1] bg-white/80 text-body dark:border-[#2C3034] dark:bg-[#1A1C1E]")}>Part-I % (2nd Year)</button>
+          <button type="button" onClick={() => switchBasis("MATRIC")} className={cn("rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all", basis === "MATRIC" ? "border-[var(--accent)] bg-[var(--accent)] text-white dark:border-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]" : "border-[var(--border-hairline)] bg-white/80 text-body dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]")}>Matric % (1st Year)</button>
+          <button type="button" onClick={() => switchBasis("HSSC_PART_I")} className={cn("rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all", basis === "HSSC_PART_I" ? "border-[var(--accent)] bg-[var(--accent)] text-white dark:border-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]" : "border-[var(--border-hairline)] bg-white/80 text-body dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]")}>Part-I % (2nd Year)</button>
         </div>
       </div>
 
@@ -49,12 +49,12 @@ export function FscFeeSimulator({ group }: { group: FscGroup }) {
         <div>
           <label className="field-label" htmlFor="fsc-sim-percent">{basis === "MATRIC" ? "Matric percentage" : "HSSC Part-I percentage"}</label>
           <div className="mt-2 flex items-center gap-3">
-            <input id="fsc-sim-percent" type="range" min={40} max={100} step={0.5} value={percent} onChange={(e) => setPercent(Number(e.target.value))} className="w-full accent-[#0E7C5B]" />
-            <span className="w-16 rounded-[10px] border border-[#161A18]/[0.1] bg-white/80 px-2 py-1.5 text-center font-mono text-sm font-bold text-ink tabular-nums dark:border-[#2C3034] dark:bg-[#1A1C1E]">{percent.toFixed(1)}%</span>
+            <input id="fsc-sim-percent" type="range" min={40} max={100} step={0.5} value={percent} onChange={(e) => setPercent(Number(e.target.value))} className="w-full accent-[var(--accent)]" />
+            <span className="w-16 rounded-[10px] border border-[var(--border-hairline)] bg-white/80 px-2 py-1.5 text-center font-mono text-sm font-bold text-ink tabular-nums dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">{percent.toFixed(1)}%</span>
           </div>
           <p className="mt-2 text-[11px] text-body">
             {result.best ? (
-              <>Best match: <span className="font-semibold text-[#0E7C5B] dark:text-[#15A374]">{result.best.label}</span> ({result.best.waiverPercent}% tuition waiver).</>
+              <>Best match: <span className="font-semibold text-[var(--accent)] dark:text-[var(--accent)]">{result.best.label}</span> ({result.best.waiverPercent}% tuition waiver).</>
             ) : (
               <>No automatic waiver matched at {percent.toFixed(1)}%. Try a higher percentage or check need-based concessions.</>
             )}
@@ -65,19 +65,19 @@ export function FscFeeSimulator({ group }: { group: FscGroup }) {
         </div>
 
         <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-[14px] border border-[#161A18]/[0.07] bg-white/80 p-3 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+          <div className="rounded-[14px] border border-[var(--border-hairline)] bg-white/80 p-3 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
             <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-body">1st Year Net</p>
             <p className="mt-1 font-mono text-sm font-bold text-ink tabular-nums">{formatPkr(result.year1Net)}</p>
-            <p className="mt-0.5 text-[10px] text-[#0E7C5B] dark:text-[#15A374]">{result.year1Discount > 0 ? `- ${formatPkr(result.year1Discount)}` : "No 1st-yr waiver"}</p>
+            <p className="mt-0.5 text-[10px] text-[var(--accent)] dark:text-[var(--accent)]">{result.year1Discount > 0 ? `- ${formatPkr(result.year1Discount)}` : "No 1st-yr waiver"}</p>
           </div>
-          <div className="rounded-[14px] border border-[#161A18]/[0.07] bg-white/80 p-3 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+          <div className="rounded-[14px] border border-[var(--border-hairline)] bg-white/80 p-3 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
             <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-body">2nd Year Net</p>
             <p className="mt-1 font-mono text-sm font-bold text-ink tabular-nums">{formatPkr(result.year2Net)}</p>
-            <p className="mt-0.5 text-[10px] text-[#0E7C5B] dark:text-[#15A374]">{result.year2Discount > 0 ? `- ${formatPkr(result.year2Discount)}` : "No 2nd-yr waiver"}</p>
+            <p className="mt-0.5 text-[10px] text-[var(--accent)] dark:text-[var(--accent)]">{result.year2Discount > 0 ? `- ${formatPkr(result.year2Discount)}` : "No 2nd-yr waiver"}</p>
           </div>
-          <div className="rounded-[14px] border border-[#109868]/20 bg-[#E4F1EC]/60 p-3 dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.08]">
+          <div className="rounded-[14px] border border-[var(--accent)]/20 bg-[var(--bg-surface)]/60 p-3 dark:border-[var(--accent)]/20 dark:bg-[var(--accent)]/[0.08]">
             <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-body">2-Year Net</p>
-            <p className="mt-1 font-mono text-sm font-bold text-[#0E7C5B] tabular-nums dark:text-[#15A374]">{formatPkr(result.twoYearNet)}</p>
+            <p className="mt-1 font-mono text-sm font-bold text-[var(--accent)] tabular-nums dark:text-[var(--accent)]">{formatPkr(result.twoYearNet)}</p>
             <p className="mt-0.5 text-[10px] text-body">After selected waiver</p>
           </div>
         </div>

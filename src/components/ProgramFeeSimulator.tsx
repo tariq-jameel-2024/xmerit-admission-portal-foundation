@@ -104,8 +104,8 @@ export function ProgramFeeSimulator({
             className={cn(
               "rounded-full px-3.5 py-2 text-[11px] font-semibold transition-colors",
               active === o.key
-                ? "bg-[#0E7C5B] text-white dark:bg-[#15A374] dark:text-[#121314]"
-                : "border border-[#141716]/[0.1] bg-transparent text-body hover:bg-[#141716]/[0.03] hover:text-ink dark:border-white/[0.12] dark:hover:bg-white/[0.04]",
+                ? "bg-[var(--accent)] text-white dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]"
+                : "border border-[var(--border-hairline)] bg-transparent text-body hover:bg-[var(--text-ink)]/[0.03] hover:text-ink dark:border-white/[0.12] dark:hover:bg-white/[0.04]",
             )}
           >
             {o.label}
@@ -114,17 +114,17 @@ export function ProgramFeeSimulator({
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-[14px] border border-[#141716]/[0.08] bg-[#F2F3EF]/70 p-4 dark:border-white/[0.09] dark:bg-[#121314]/60">
+        <div className="rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 p-4 dark:border-white/[0.09] dark:bg-[var(--bg-canvas)]/60">
           <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-body">Per-semester tuition</p>
           <p className="mt-1.5 font-mono text-xl font-bold tracking-[-0.02em] text-ink numeric">{formatPkr(discountedTuition)}</p>
-          {saving > 0 ? <p className="mt-1 text-[11px] text-[#0E7C5B] dark:text-[#15A374]">Save {formatPkr(saving)} / semester</p> : <p className="mt-1 text-[11px] text-body">Full tuition</p>}
+          {saving > 0 ? <p className="mt-1 text-[11px] text-[var(--accent)] dark:text-[var(--accent)]">Save {formatPkr(saving)} / semester</p> : <p className="mt-1 text-[11px] text-body">Full tuition</p>}
         </div>
-        <div className="rounded-[14px] border border-[#141716]/[0.08] bg-[#F2F3EF]/70 p-4 dark:border-white/[0.09] dark:bg-[#121314]/60">
+        <div className="rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 p-4 dark:border-white/[0.09] dark:bg-[var(--bg-canvas)]/60">
           <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-body">1st semester total</p>
           <p className="mt-1.5 font-mono text-xl font-bold tracking-[-0.02em] text-ink numeric">{formatPkr(firstSem)}</p>
           <p className="mt-1 text-[11px] text-body">Tuition + admission fee</p>
         </div>
-        <div className="rounded-[14px] border border-[#141716]/[0.08] bg-[#F2F3EF]/70 p-4 dark:border-white/[0.09] dark:bg-[#121314]/60">
+        <div className="rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 p-4 dark:border-white/[0.09] dark:bg-[var(--bg-canvas)]/60">
           <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-body">Waiver applied</p>
           <p className="mt-1.5 font-mono text-xl font-bold tracking-[-0.02em] text-ink numeric">{selected.waiverPct}%</p>
           <p className="mt-1 text-[11px] text-body">On tuition fee</p>

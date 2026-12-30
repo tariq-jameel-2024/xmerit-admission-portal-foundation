@@ -34,10 +34,10 @@ const PORTAL_SHORTCUTS = [
 function StatusBadge({ status, daysLeft }: { status: CycleStatus; daysLeft: number | null }) {
   const tone =
     status === "VERIFIED_OPEN"
-      ? "border-[#0E7C5B]/20 bg-[#0E7C5B]/[0.07] text-[#0E7C5B] dark:border-[#15A374]/25 dark:bg-[#15A374]/[0.1] dark:text-[#15A374]"
+      ? "border-[var(--accent)]/20 bg-[var(--accent)]/[0.07] text-[var(--accent)] dark:border-[var(--accent)]/25 dark:bg-[var(--accent)]/[0.1] dark:text-[var(--accent)]"
       : status === "VERIFIED_UPCOMING"
         ? "border-[#8F4912]/15 bg-[#F7E8D8]/70 text-[#8F4912] dark:border-[#F3E6C8]/15 dark:bg-[#2A2418] dark:text-[#F3E6C8]"
-        : "border-[#141716]/[0.1] bg-transparent text-body dark:border-white/[0.12]";
+        : "border-[var(--border-hairline)] bg-transparent text-body dark:border-white/[0.12]";
   return (
     <span className={cn("pill border px-2 py-1 text-[10px] font-semibold tracking-[0.01em]", tone)}>
       {statusLabel(status)}
@@ -176,34 +176,34 @@ function NotifyModal({
   }
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-[#121314]/35 p-3 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label="Notify me when admissions open">
-      <div className="w-full max-w-md rounded-[24px] border border-[#141716]/[0.1] bg-[#F7F8F5] p-5 shadow-[0_24px_60px_-24px_rgba(20,23,22,0.45)] dark:border-[#2C3034] dark:bg-[#181A1C]">
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-[var(--bg-canvas)]/35 p-3 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label="Notify me when admissions open">
+      <div className="w-full max-w-md rounded-[24px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-[0_24px_60px_-24px_rgba(20,23,22,0.45)] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0E7C5B] dark:text-[#15A374]">Deadline reminder</p>
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)] dark:text-[var(--accent)]">Deadline reminder</p>
             <h3 className="mt-1.5 text-lg font-bold tracking-[-0.02em] text-ink">Notify me when open</h3>
             <p className="mt-1 text-[12px] leading-relaxed text-body">
               <span className="font-medium text-ink">{cycle.instituteName}</span> · {cycle.intakeSession}
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#141716]/[0.1] text-body hover:text-ink dark:border-[#2C3034]">
+          <button type="button" onClick={onClose} aria-label="Close" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-hairline)] text-body hover:text-ink dark:border-[var(--border-hairline)]">
             <X className="h-4 w-4" strokeWidth={1.8} />
           </button>
         </div>
 
         {status === "success" ? (
-          <div className="mt-4 rounded-[16px] border border-[#109868]/20 bg-[#EAF6F1] p-4 dark:border-[#15A374]/20 dark:bg-[#12201B]">
-            <p className="text-sm font-semibold text-[#0E7C5B] dark:text-[#15A374]">{message}</p>
+          <div className="mt-4 rounded-[16px] border border-[var(--accent)]/20 bg-[var(--bg-surface)] p-4 dark:border-[var(--accent)]/20 dark:bg-[var(--bg-surface)]">
+            <p className="text-sm font-semibold text-[var(--accent)] dark:text-[var(--accent)]">{message}</p>
             <p className="mt-1 text-[12px] text-body">You can also add the test date to your phone calendar from the entrance-tests section.</p>
-            <button type="button" onClick={onClose} className="mt-4 inline-flex rounded-full bg-[#0E7C5B] px-4 py-2 text-[12px] font-semibold text-white dark:bg-[#15A374] dark:text-[#121314]">Done</button>
+            <button type="button" onClick={onClose} className="mt-4 inline-flex rounded-full bg-[var(--accent)] px-4 py-2 text-[12px] font-semibold text-white dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]">Done</button>
           </div>
         ) : (
           <form onSubmit={submit} className="mt-4 space-y-3">
             <div className="flex gap-2">
-              <button type="button" onClick={() => setContactType("EMAIL")} className={cn("inline-flex flex-1 items-center justify-center gap-2 rounded-full border px-3 py-2.5 text-[12px] font-semibold transition-colors", contactType === "EMAIL" ? "border-[#0E7C5B] bg-[#0E7C5B] text-white dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]" : "border-[#141716]/[0.1] bg-white/70 text-body dark:border-[#2C3034] dark:bg-[#1A1C1E]")}>
+              <button type="button" onClick={() => setContactType("EMAIL")} className={cn("inline-flex flex-1 items-center justify-center gap-2 rounded-full border px-3 py-2.5 text-[12px] font-semibold transition-colors", contactType === "EMAIL" ? "border-[var(--accent)] bg-[var(--accent)] text-white dark:border-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]" : "border-[var(--border-hairline)] bg-white/70 text-body dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]")}>
                 <Mail className="h-3.5 w-3.5" strokeWidth={1.8} /> Email
               </button>
-              <button type="button" onClick={() => setContactType("WHATSAPP")} className={cn("inline-flex flex-1 items-center justify-center gap-2 rounded-full border px-3 py-2.5 text-[12px] font-semibold transition-colors", contactType === "WHATSAPP" ? "border-[#0E7C5B] bg-[#0E7C5B] text-white dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]" : "border-[#141716]/[0.1] bg-white/70 text-body dark:border-[#2C3034] dark:bg-[#1A1C1E]")}>
+              <button type="button" onClick={() => setContactType("WHATSAPP")} className={cn("inline-flex flex-1 items-center justify-center gap-2 rounded-full border px-3 py-2.5 text-[12px] font-semibold transition-colors", contactType === "WHATSAPP" ? "border-[var(--accent)] bg-[var(--accent)] text-white dark:border-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]" : "border-[var(--border-hairline)] bg-white/70 text-body dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]")}>
                 <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.8} /> WhatsApp
               </button>
             </div>
@@ -216,7 +216,7 @@ function NotifyModal({
                 inputMode={contactType === "EMAIL" ? "email" : "tel"}
                 placeholder={contactType === "EMAIL" ? "you@example.com" : "+923001234567"}
                 required
-                className="w-full rounded-[14px] border border-[#141716]/[0.1] bg-white/80 px-3.5 py-3 text-sm text-ink outline-none transition placeholder:text-body/60 focus:border-[#0E7C5B]/45 focus:ring-2 focus:ring-[#0E7C5B]/10 dark:border-[#2C3034] dark:bg-[#121314] dark:focus:border-[#15A374]/45 dark:focus:ring-[#15A374]/10"
+                className="w-full rounded-[14px] border border-[var(--border-hairline)] bg-white/80 px-3.5 py-3 text-sm text-ink outline-none transition placeholder:text-body/60 focus:border-[var(--accent)]/45 focus:ring-2 focus:ring-[var(--accent)]/10 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:focus:border-[var(--accent)]/45 dark:focus:ring-[var(--accent)]/10"
               />
               <span className="mt-1.5 block text-[10px] text-body/80">
                 {contactType === "WHATSAPP" ? "Pakistani format: +92 followed by 10 digits." : "We’ll only use this for this intake reminder."}
@@ -228,7 +228,7 @@ function NotifyModal({
             <button
               type="submit"
               disabled={status === "loading"}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B6349] disabled:opacity-60 dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#129067]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent)] disabled:opacity-60 dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)] dark:hover:bg-[var(--accent)]"
             >
               <Bell className="h-4 w-4" strokeWidth={1.8} />
               {status === "loading" ? "Saving..." : "Save reminder"}
@@ -283,7 +283,7 @@ export function DeadlinesClient({
         title={
           <>
             Verified KPK{" "}
-            <span className="text-[#0E7C5B] dark:text-[#15A374]">deadlines &amp; test windows</span>
+            <span className="text-[var(--accent)] dark:text-[var(--accent)]">deadlines &amp; test windows</span>
           </>
         }
         description="Live status for KPK entrance tests and BS admission cycles. Exact dates are shown only when verified from an official notice—otherwise you see the grounded annual window and direct portal link."
@@ -300,8 +300,8 @@ export function DeadlinesClient({
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap transition-all",
                     active
-                      ? "border-[#0E7C5B] bg-[#0E7C5B] text-white shadow-sm dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]"
-                      : "border-[#161A18]/[0.1] bg-[#F2F3EF]/85 text-body hover:border-[#109868]/50 hover:text-ink dark:border-[#2C3034] dark:bg-[#222528] dark:text-[#9CA3AF] dark:hover:border-[#15A374]/50 dark:hover:text-[#F3F4F6]",
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-white shadow-sm dark:border-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]"
+                      : "border-[var(--border-hairline)] bg-[var(--bg-canvas)]/85 text-body hover:border-[var(--accent)]/50 hover:text-ink dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] dark:text-[var(--text-muted)] dark:hover:border-[var(--accent)]/50 dark:hover:text-[var(--text-ink)]",
                   )}
                 >
                   {f.label}
@@ -322,7 +322,7 @@ export function DeadlinesClient({
         meta={
           <>
             <p className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#0E7C5B] dark:text-[#15A374]" strokeWidth={1.7} />
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)] dark:text-[var(--accent)]" strokeWidth={1.7} />
               Computed in Asia/Karachi
             </p>
             <p>
@@ -331,7 +331,7 @@ export function DeadlinesClient({
           </>
         }
         rightWidget={
-          <div className="flex h-full flex-col justify-between rounded-[20px] border border-[#161A18]/[0.08] bg-[#F2F3EF]/80 p-4 dark:border-[#2C3034] dark:bg-[#121314]/85 sm:p-5">
+          <div className="flex h-full flex-col justify-between rounded-[20px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/80 p-4 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)]/85 sm:p-5">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">
@@ -341,14 +341,14 @@ export function DeadlinesClient({
                   Spring / Fall 2027 Tracking
                 </h2>
               </div>
-              <span className="rounded-full border border-[#109868]/25 bg-[#0E7C5B]/[0.08] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#0E7C5B] tabular-nums dark:border-[#15A374]/25 dark:bg-[#15A374]/15 dark:text-[#34D399]">
+              <span className="rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/[0.08] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--accent)] tabular-nums dark:border-[var(--accent)]/25 dark:bg-[var(--accent)]/15 dark:text-[#34D399]">
                 {openCount > 0 ? `${openCount} Verified Open` : "Awaiting Official Notices"}
               </span>
             </div>
 
-            <div className="mt-3.5 rounded-[14px] border border-[#161A18]/[0.07] bg-white/80 p-3 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+            <div className="mt-3.5 rounded-[14px] border border-[var(--border-hairline)] bg-white/80 p-3 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-[#109868]" />
+                <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
                 <p className="font-mono text-[11px] font-semibold text-ink">
                   Zero-Guessed-Dates Policy
                 </p>
@@ -358,7 +358,7 @@ export function DeadlinesClient({
               </p>
             </div>
 
-            <div className="mt-3.5 space-y-2 border-t border-[#161A18]/[0.07] pt-3 dark:border-[#2C3034]">
+            <div className="mt-3.5 space-y-2 border-t border-[var(--border-hairline)] pt-3 dark:border-[var(--border-hairline)]">
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
                 Official portal quick-jump
               </p>
@@ -369,7 +369,7 @@ export function DeadlinesClient({
                     href={p.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex cursor-pointer items-center justify-between gap-1 rounded-[10px] border border-[#161A18]/[0.09] bg-white/85 px-2.5 py-2 font-mono text-[11px] font-semibold text-ink transition-colors hover:border-[#109868]/50 hover:text-[#0E7C5B] dark:border-[#2C3034] dark:bg-[#1A1C1E] dark:hover:border-[#15A374]/50 dark:hover:text-[#15A374]"
+                    className="inline-flex cursor-pointer items-center justify-between gap-1 rounded-[10px] border border-[var(--border-hairline)] bg-white/85 px-2.5 py-2 font-mono text-[11px] font-semibold text-ink transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent)] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] dark:hover:border-[var(--accent)]/50 dark:hover:text-[var(--accent)]"
                   >
                     {p.label}
                     <ArrowUpRight className="h-3 w-3 shrink-0 opacity-70" strokeWidth={1.8} />
@@ -411,23 +411,23 @@ export function DeadlinesClient({
                 </div>
 
                 <dl className="mt-4 space-y-2 text-xs">
-                  <div className="flex justify-between gap-3 border-b border-[#141716]/[0.06] pb-2 dark:border-white/[0.07]">
+                  <div className="flex justify-between gap-3 border-b border-[var(--border-hairline)] pb-2 dark:border-white/[0.07]">
                     <dt className="text-body">Session</dt>
                     <dd className="font-medium text-ink">{t.sessionLabel}</dd>
                   </div>
-                  <div className="flex justify-between gap-3 border-b border-[#141716]/[0.06] pb-2 dark:border-white/[0.07]">
+                  <div className="flex justify-between gap-3 border-b border-[var(--border-hairline)] pb-2 dark:border-white/[0.07]">
                     <dt className="text-body">Registration closes</dt>
                     <dd className="mono text-ink">
                       {t.registrationClosesAt ? formatPktDate(t.registrationClosesAt) : <span className="font-sans text-body">Not announced</span>}
                     </dd>
                   </div>
-                  <div className="flex justify-between gap-3 border-b border-[#141716]/[0.06] pb-2 dark:border-white/[0.07]">
+                  <div className="flex justify-between gap-3 border-b border-[var(--border-hairline)] pb-2 dark:border-white/[0.07]">
                     <dt className="text-body">Test date</dt>
                     <dd className="mono text-ink">
                       {t.testDate ? formatPktDate(t.testDate) : <span className="font-sans text-body">Not announced</span>}
                     </dd>
                   </div>
-                  <div className="flex justify-between gap-3 border-b border-[#141716]/[0.06] pb-2 dark:border-white/[0.07]">
+                  <div className="flex justify-between gap-3 border-b border-[var(--border-hairline)] pb-2 dark:border-white/[0.07]">
                     <dt className="text-body">Typical window</dt>
                     <dd className="text-right text-ink">{t.typicalScheduleWindow}</dd>
                   </div>
@@ -457,7 +457,7 @@ export function DeadlinesClient({
                       const { filename, content } = buildTestIcs(t);
                       downloadIcs(filename, content);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:border-[#109868]/45 hover:text-[#0E7C5B] dark:border-[#2C3034] dark:bg-[#1A1C1E] dark:hover:border-[#15A374]/45 dark:hover:text-[#15A374]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-ink transition-colors hover:border-[var(--accent)]/45 hover:text-[var(--accent)] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] dark:hover:border-[var(--accent)]/45 dark:hover:text-[var(--accent)]"
                     title="Download .ics calendar reminder"
                   >
                     <CalendarPlus className="h-3.5 w-3.5" strokeWidth={1.7} />
@@ -500,8 +500,8 @@ export function DeadlinesClient({
                     className={cn(
                       "pill cursor-pointer border px-3 py-1.5 text-[11px] font-semibold transition-colors",
                       filter === f.id
-                        ? "border-[#0E7C5B]/30 bg-[#0E7C5B]/[0.07] text-[#0E7C5B] dark:border-[#15A374]/25 dark:bg-[#15A374]/[0.1] dark:text-[#15A374]"
-                        : "border-[#141716]/[0.08] bg-transparent text-body hover:bg-[#141716]/[0.03] dark:border-white/[0.09] dark:hover:bg-white/[0.04]",
+                        ? "border-[var(--accent)]/30 bg-[var(--accent)]/[0.07] text-[var(--accent)] dark:border-[var(--accent)]/25 dark:bg-[var(--accent)]/[0.1] dark:text-[var(--accent)]"
+                        : "border-[var(--border-hairline)] bg-transparent text-body hover:bg-[var(--text-ink)]/[0.03] dark:border-white/[0.09] dark:hover:bg-white/[0.04]",
                     )}
                   >
                     {f.label}
@@ -515,7 +515,7 @@ export function DeadlinesClient({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search institute or district"
-                  className="w-full rounded-full border border-[#141716]/[0.1] bg-white/70 py-2.5 pl-9 pr-3 text-xs font-medium text-ink outline-none transition placeholder:text-body/70 focus:border-[#0E7C5B]/45 focus:ring-2 focus:ring-[#0E7C5B]/10 dark:border-white/[0.12] dark:bg-white/[0.03] dark:focus:border-[#15A374]/45 dark:focus:ring-[#15A374]/10"
+                  className="w-full rounded-full border border-[var(--border-hairline)] bg-white/70 py-2.5 pl-9 pr-3 text-xs font-medium text-ink outline-none transition placeholder:text-body/70 focus:border-[var(--accent)]/45 focus:ring-2 focus:ring-[var(--accent)]/10 dark:border-white/[0.12] dark:bg-white/[0.03] dark:focus:border-[var(--accent)]/45 dark:focus:ring-[var(--accent)]/10"
                 />
               </label>
             </div>
@@ -529,41 +529,41 @@ export function DeadlinesClient({
               <table className="w-full min-w-[980px] border-separate border-spacing-0 text-left">
                 <thead>
                   <tr className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
-                    <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-white/[0.09]">Institute</th>
-                    <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-white/[0.09]">Intake pattern</th>
-                    <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-white/[0.09]">Current status</th>
-                    <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-white/[0.09]">Deadline / typical window</th>
-                    <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-white/[0.09]">Required test</th>
-                    <th className="border-b border-[#141716]/[0.08] px-4 py-3 text-right dark:border-white/[0.09]">Official page</th>
+                    <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-white/[0.09]">Institute</th>
+                    <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-white/[0.09]">Intake pattern</th>
+                    <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-white/[0.09]">Current status</th>
+                    <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-white/[0.09]">Deadline / typical window</th>
+                    <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-white/[0.09]">Required test</th>
+                    <th className="border-b border-[var(--border-hairline)] px-4 py-3 text-right dark:border-white/[0.09]">Official page</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.map((c) => {
                     const canNotify = c.status === "AWAITING_OFFICIAL_NOTICE" || c.status === "VERIFIED_UPCOMING";
                     return (
-                      <tr key={c.id} className="text-xs text-ink transition-colors hover:bg-[#141716]/[0.02] dark:hover:bg-white/[0.02]">
-                        <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-white/[0.07]">
+                      <tr key={c.id} className="text-xs text-ink transition-colors hover:bg-[var(--text-ink)]/[0.02] dark:hover:bg-white/[0.02]">
+                        <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-white/[0.07]">
                           <span className="block font-semibold">{c.instituteName}</span>
                           <span className="mt-0.5 block text-[11px] text-body">{c.instituteDistrict} · {c.instituteType === "COLLEGE" ? "HED college" : "University"}</span>
                         </td>
-                        <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top text-body dark:border-white/[0.07]">
+                        <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top text-body dark:border-white/[0.07]">
                           {c.offersSpringIntake ? "Spring + Fall" : "Fall only"}
                         </td>
-                        <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-white/[0.07]">
+                        <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-white/[0.07]">
                           <StatusBadge status={c.status} daysLeft={c.daysLeft} />
                           <div className="mt-1 text-[10px] text-body">Session: {c.intakeSession}</div>
                           {canNotify ? (
                             <button
                               type="button"
                               onClick={() => setNotifyCycleId(c.id)}
-                              className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#109868]/30 bg-[#0E7C5B]/[0.05] px-2.5 py-1.5 text-[10px] font-semibold text-[#0E7C5B] transition-colors hover:bg-[#0E7C5B]/[0.1] dark:border-[#15A374]/25 dark:bg-[#15A374]/[0.08] dark:text-[#15A374]"
+                              className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/[0.05] px-2.5 py-1.5 text-[10px] font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--accent)]/[0.1] dark:border-[var(--accent)]/25 dark:bg-[var(--accent)]/[0.08] dark:text-[var(--accent)]"
                             >
                               <Bell className="h-3 w-3" strokeWidth={1.8} />
                               Notify me when open
                             </button>
                           ) : null}
                         </td>
-                        <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-white/[0.07]">
+                        <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-white/[0.07]">
                           {c.status === "VERIFIED_OPEN" || c.status === "VERIFIED_UPCOMING" || (c.status === "CLOSED" && c.closesAt) ? (
                             <div>
                               <div className="mono text-[11px] text-ink">
@@ -578,10 +578,10 @@ export function DeadlinesClient({
                             </div>
                           )}
                         </td>
-                        <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top text-[11px] text-body dark:border-white/[0.07]">
+                        <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top text-[11px] text-body dark:border-white/[0.07]">
                           {c.requiredTest}
                         </td>
-                        <td className="border-b border-[#141716]/[0.06] px-4 py-3 text-right align-top dark:border-white/[0.07]">
+                        <td className="border-b border-[var(--border-hairline)] px-4 py-3 text-right align-top dark:border-white/[0.07]">
                           <a
                             href={c.officialPortalUrl}
                             target="_blank"

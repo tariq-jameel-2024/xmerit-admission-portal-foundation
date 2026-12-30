@@ -61,10 +61,10 @@ export function ThemeToggle({ className }: { className?: string }) {
       onClick={toggle}
       className={cn(
         "inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors duration-200",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E7C5B]",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]",
         themeIsDark
-          ? "border-[#2C3034] bg-[#222528] text-[#F3F4F6] hover:border-[#15A374]/50 hover:bg-[#2A2E33]"
-          : "border-[#161A18]/10 bg-[#F4F5F2] text-[#D97706] hover:border-[#109868]/45 hover:bg-[#E8ECE9] hover:text-[#0E7C5B]",
+          ? "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-ink)] hover:border-[var(--accent)]/50 hover:bg-[var(--bg-surface)]"
+          : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[#D97706] hover:border-[var(--accent)]/45 hover:bg-[var(--bg-surface)] hover:text-[var(--accent)]",
         className,
       )}
     >

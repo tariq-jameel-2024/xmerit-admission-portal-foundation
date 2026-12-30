@@ -481,7 +481,7 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
         title={
           <>
             Calculate your BS{" "}
-            <span className="text-[#0E7C5B] dark:text-[#15A374]">admission aggregate</span>
+            <span className="text-[var(--accent)] dark:text-[var(--accent)]">admission aggregate</span>
           </>
         }
         description={
@@ -505,8 +505,8 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
                   className={cn(
                     "inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap transition-all",
                     active
-                      ? "border-[#0E7C5B] bg-[#0E7C5B] text-white shadow-sm dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]"
-                      : "border-[#161A18]/[0.1] bg-[#F2F3EF]/85 text-body hover:border-[#109868]/50 hover:text-ink dark:border-[#2C3034] dark:bg-[#222528] dark:text-[#9CA3AF] dark:hover:border-[#15A374]/50 dark:hover:text-[#F3F4F6]",
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-white shadow-sm dark:border-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]"
+                      : "border-[var(--border-hairline)] bg-[var(--bg-canvas)]/85 text-body hover:border-[var(--accent)]/50 hover:text-ink dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] dark:text-[var(--text-muted)] dark:hover:border-[var(--accent)]/50 dark:hover:text-[var(--text-ink)]",
                   )}
                 >
                   {route.label}
@@ -528,8 +528,8 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
               className={cn(
                 "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap transition-all",
                 activeHero === "ALL"
-                  ? "border-[#0E7C5B]/35 bg-[#E4F1EC] text-[#0E7C5B] dark:border-[#15A374]/35 dark:bg-[#15A374]/15 dark:text-[#34D399]"
-                  : "border-[#161A18]/[0.1] bg-transparent text-body hover:border-[#109868]/40 hover:text-ink dark:border-[#2C3034] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]",
+                  ? "border-[var(--accent)]/35 bg-[var(--bg-surface)] text-[var(--accent)] dark:border-[var(--accent)]/35 dark:bg-[var(--accent)]/15 dark:text-[#34D399]"
+                  : "border-[var(--border-hairline)] bg-transparent text-body hover:border-[var(--accent)]/40 hover:text-ink dark:border-[var(--border-hairline)] dark:text-[var(--text-muted)] dark:hover:text-[var(--text-ink)]",
               )}
             >
               All Routes
@@ -540,17 +540,17 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
         meta={
           <>
             <p className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#0E7C5B] dark:text-[#15A374]" strokeWidth={1.7} />
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)] dark:text-[var(--accent)]" strokeWidth={1.7} />
               Server-validated Zod scoring
             </p>
             <p className="flex items-center gap-1.5">
-              <Database className="h-3.5 w-3.5 text-[#0E7C5B] dark:text-[#15A374]" strokeWidth={1.7} />
+              <Database className="h-3.5 w-3.5 text-[var(--accent)] dark:text-[var(--accent)]" strokeWidth={1.7} />
               Source: {source === "database" ? "live PostgreSQL" : "bundled KPK snapshot"}
             </p>
           </>
         }
         rightWidget={
-          <div className="flex h-full flex-col justify-between rounded-[20px] border border-[#161A18]/[0.08] bg-[#F2F3EF]/80 p-4 dark:border-[#2C3034] dark:bg-[#121314]/85 sm:p-5">
+          <div className="flex h-full flex-col justify-between rounded-[20px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/80 p-4 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)]/85 sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">
@@ -560,7 +560,7 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
                   {activeRouteMeta.label}
                 </h2>
               </div>
-              <span className="rounded-full border border-[#109868]/25 bg-[#0E7C5B]/[0.08] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#0E7C5B] tabular-nums dark:border-[#15A374]/25 dark:bg-[#15A374]/15 dark:text-[#34D399]">
+              <span className="rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/[0.08] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--accent)] tabular-nums dark:border-[var(--accent)]/25 dark:bg-[var(--accent)]/15 dark:text-[#34D399]">
                 {activeRouteMeta.count} programmes
               </span>
             </div>
@@ -570,7 +570,7 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
                 <span>Published aggregate split</span>
                 <span className="font-mono text-ink tabular-nums">{activeRouteMeta.formulaLabel}</span>
               </div>
-              <div className="mt-2 flex h-3 w-full overflow-hidden rounded-full bg-[#161A18]/[0.08] dark:bg-[#2C3034]">
+              <div className="mt-2 flex h-3 w-full overflow-hidden rounded-full bg-[var(--text-ink)]/[0.08] dark:bg-[var(--border-hairline)]">
                 {activeRouteMeta.weights.ssc > 0 ? (
                   <div
                     className="h-full bg-[#8F4912]/70 transition-all duration-300 dark:bg-[#D98836]"
@@ -580,36 +580,36 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
                 ) : null}
                 {activeRouteMeta.weights.hssc > 0 ? (
                   <div
-                    className="h-full bg-[#0E7C5B] transition-all duration-300 dark:bg-[#15A374]"
+                    className="h-full bg-[var(--accent)] transition-all duration-300 dark:bg-[var(--accent)]"
                     style={{ width: `${activeRouteMeta.weights.hssc}%` }}
                     title={`FSc ${activeRouteMeta.weights.hssc}%`}
                   />
                 ) : null}
                 {activeRouteMeta.weights.test > 0 ? (
                   <div
-                    className="h-full bg-[#141716]/45 transition-all duration-300 dark:bg-[#9CA3AF]/60"
+                    className="h-full bg-[var(--text-ink)]/45 transition-all duration-300 dark:bg-[var(--text-muted)]/60"
                     style={{ width: `${activeRouteMeta.weights.test}%` }}
                     title={`Test ${activeRouteMeta.weights.test}%`}
                   />
                 ) : null}
               </div>
               <div className="mt-2.5 grid grid-cols-3 gap-2 font-mono text-[11px] tabular-nums">
-                <div className="rounded-[10px] border border-[#161A18]/[0.07] bg-white/75 px-2.5 py-2 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+                <div className="rounded-[10px] border border-[var(--border-hairline)] bg-white/75 px-2.5 py-2 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
                   <span className="block text-[9px] uppercase tracking-[0.08em] text-body">SSC / Matric</span>
                   <span className="mt-0.5 block font-bold text-ink">{activeRouteMeta.weights.ssc}%</span>
                 </div>
-                <div className="rounded-[10px] border border-[#161A18]/[0.07] bg-white/75 px-2.5 py-2 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+                <div className="rounded-[10px] border border-[var(--border-hairline)] bg-white/75 px-2.5 py-2 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
                   <span className="block text-[9px] uppercase tracking-[0.08em] text-body">HSSC / FSc</span>
-                  <span className="mt-0.5 block font-bold text-[#0E7C5B] dark:text-[#15A374]">{activeRouteMeta.weights.hssc}%</span>
+                  <span className="mt-0.5 block font-bold text-[var(--accent)] dark:text-[var(--accent)]">{activeRouteMeta.weights.hssc}%</span>
                 </div>
-                <div className="rounded-[10px] border border-[#161A18]/[0.07] bg-white/75 px-2.5 py-2 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+                <div className="rounded-[10px] border border-[var(--border-hairline)] bg-white/75 px-2.5 py-2 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
                   <span className="block text-[9px] uppercase tracking-[0.08em] text-body">Entry Test</span>
                   <span className="mt-0.5 block font-bold text-ink">{activeRouteMeta.weights.test}%</span>
                 </div>
               </div>
             </div>
 
-            <dl className="mt-4 grid grid-cols-2 gap-2 border-t border-[#161A18]/[0.07] pt-3 text-[11px] dark:border-[#2C3034]">
+            <dl className="mt-4 grid grid-cols-2 gap-2 border-t border-[var(--border-hairline)] pt-3 text-[11px] dark:border-[var(--border-hairline)]">
               <div>
                 <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-body">Conducting body</dt>
                 <dd className="mt-0.5 font-medium text-ink">{activeRouteMeta.conductingBody}</dd>
@@ -638,8 +638,8 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
               <button key={id} type="button" onClick={() => setTrack(id)}
                 className={cn("inline-flex cursor-pointer items-center rounded-full border px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap transition-all",
                   track === id
-                    ? "border-[#0E7C5B] bg-[#0E7C5B] text-white shadow-sm dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]"
-                    : "border-[#161A18]/[0.1] bg-[#F2F3EF]/85 text-body hover:border-[#109868]/50 hover:text-ink dark:border-[#2C3034] dark:bg-[#222528] dark:text-[#9CA3AF]")}>
+                    ? "border-[var(--accent)] bg-[var(--accent)] text-white shadow-sm dark:border-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]"
+                    : "border-[var(--border-hairline)] bg-[var(--bg-canvas)]/85 text-body hover:border-[var(--accent)]/50 hover:text-ink dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] dark:text-[var(--text-muted)]")}>
                 {label}
               </button>
             ))}
@@ -682,7 +682,7 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
       <form onSubmit={handleSubmit} noValidate className="bento-card h-fit p-5 sm:p-6 lg:col-span-5 lg:sticky lg:top-28">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <span className="pill bg-[#E4F1EC] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#0E7C5B]">Merit inputs</span>
+            <span className="pill bg-[var(--bg-surface)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--accent)]">Merit inputs</span>
             <h2 className="mt-2 text-xl font-bold tracking-[-0.02em] text-ink">Your academic profile</h2>
             <p className="mt-1 text-sm leading-relaxed text-body">Enter obtained/total marks. Test scores auto-convert to % (no manual percentage math).</p>
           </div>
@@ -691,13 +691,13 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
         <div className="mt-4 flex flex-wrap gap-1.5">
           {PRESETS.map((preset) => (
             <button key={preset.id} type="button" onClick={() => { update(preset.patch); setExtraTests(preset.extraTests ?? []); setMultiTests(Boolean(preset.multi)); }}
-              className="pill border border-[#141716]/[0.08] bg-transparent px-3 py-1.5 text-[11px] font-medium text-body transition-colors hover:bg-[#141716]/[0.03] hover:text-ink dark:border-white/[0.09] dark:hover:bg-white/[0.04]">
+              className="pill border border-[var(--border-hairline)] bg-transparent px-3 py-1.5 text-[11px] font-medium text-body transition-colors hover:bg-[var(--text-ink)]/[0.03] hover:text-ink dark:border-white/[0.09] dark:hover:bg-white/[0.04]">
               <span className="font-mono text-[10px] text-body/70">Preset</span>{preset.label}
             </button>
           ))}
         </div>
 
-        <div className="mt-5 rounded-[14px] border border-[#141716]/[0.08] bg-[#F2F3EF]/70 p-3 dark:border-white/[0.08] dark:bg-[#121314]/50">
+        <div className="mt-5 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 p-3 dark:border-white/[0.08] dark:bg-[var(--bg-canvas)]/50">
           <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">FSc marks mode (BS merit)</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={() => {
@@ -709,7 +709,7 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
               } else {
                 update({ fscTotal: form.fscTotal === "1200" ? "1200" : "1100" });
               }
-            }} className={cn("rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all", bsFscMode === "COMPLETE" ? "border-[#0E7C5B] bg-[#0E7C5B] text-white dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]" : "border-[#161A18]/[0.1] bg-white/80 text-body dark:border-[#2C3034] dark:bg-[#1A1C1E]")}>
+            }} className={cn("rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all", bsFscMode === "COMPLETE" ? "border-[var(--accent)] bg-[var(--accent)] text-white dark:border-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]" : "border-[var(--border-hairline)] bg-white/80 text-body dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]")}>
               Complete FSc (1100/1200)
             </button>
             <button type="button" onClick={() => {
@@ -721,7 +721,7 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
               } else {
                 update({ fscTotal: form.fscTotal === "600" ? "600" : "550" });
               }
-            }} className={cn("rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all", bsFscMode === "PART1" ? "border-[#0E7C5B] bg-[#0E7C5B] text-white dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]" : "border-[#161A18]/[0.1] bg-white/80 text-body dark:border-[#2C3034] dark:bg-[#1A1C1E]")}>
+            }} className={cn("rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all", bsFscMode === "PART1" ? "border-[var(--accent)] bg-[var(--accent)] text-white dark:border-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]" : "border-[var(--border-hairline)] bg-white/80 text-body dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]")}>
               1st Year Only / 2nd Year Appearing (550/600)
             </button>
           </div>
@@ -777,9 +777,9 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
           </div>
           <div>
             <span className="field-label">Gender</span>
-            <div className="mt-1.5 grid grid-cols-2 gap-1 rounded-[12px] border border-[#141716]/[0.1] bg-white/60 p-1 dark:border-[#2C3034] dark:bg-[#222528]">
+            <div className="mt-1.5 grid grid-cols-2 gap-1 rounded-[12px] border border-[var(--border-hairline)] bg-white/60 p-1 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
               {(["MALE","FEMALE"] as Gender[]).map((g) => (
-                <button key={g} type="button" onClick={() => update({ gender: g })} className={cn("rounded-[9px] px-3 py-2 text-[12px] font-semibold transition-colors", form.gender === g ? "bg-[#0E7C5B] text-white dark:bg-[#15A374] dark:text-[#121314]" : "text-body hover:text-ink")}>
+                <button key={g} type="button" onClick={() => update({ gender: g })} className={cn("rounded-[9px] px-3 py-2 text-[12px] font-semibold transition-colors", form.gender === g ? "bg-[var(--accent)] text-white dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]" : "text-body hover:text-ink")}>
                   {g === "MALE" ? "Male" : "Female"}
                 </button>
               ))}
@@ -787,13 +787,13 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
           </div>
         </div>
 
-        <div className="mt-4 rounded-[14px] border border-[#141716]/[0.08] bg-[#F2F3EF]/70 p-3 dark:border-white/[0.08] dark:bg-[#121314]/50">
+        <div className="mt-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 p-3 dark:border-white/[0.08] dark:bg-[var(--bg-canvas)]/50">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-[12px] font-semibold text-ink">Entry test (obtained / total)</p>
               <p className="text-[11px] text-body">Auto-converts to % for aggregate formula.</p>
             </div>
-            <button type="button" onClick={() => setMultiTests((v) => !v)} className={cn("rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors", multiTests ? "border-[#0E7C5B] bg-[#E4F1EC] text-[#0E7C5B] dark:border-[#15A374] dark:bg-[#153B30] dark:text-[#34D399]" : "border-[#141716]/[0.1] text-body dark:border-[#2C3034]")}>
+            <button type="button" onClick={() => setMultiTests((v) => !v)} className={cn("rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors", multiTests ? "border-[var(--accent)] bg-[var(--bg-surface)] text-[var(--accent)] dark:border-[var(--accent)] dark:bg-[var(--bg-surface)] dark:text-[#34D399]" : "border-[var(--border-hairline)] text-body dark:border-[var(--border-hairline)]")}>
               {multiTests ? "Multiple tests: ON" : "Add multiple test scores"}
             </button>
           </div>
@@ -828,7 +828,7 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
           ) : null}
 
           {multiTests ? (
-            <div className="mt-3 space-y-3 border-t border-[#141716]/[0.08] pt-3 dark:border-white/[0.08]">
+            <div className="mt-3 space-y-3 border-t border-[var(--border-hairline)] pt-3 dark:border-white/[0.08]">
               {extraTests.map((t, idx) => (
                 <div key={idx} className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_90px_90px_auto] sm:items-end">
                   <div className="col-span-2 sm:col-span-1">
@@ -845,10 +845,10 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
                     <label className="field-label">Total</label>
                     <input type="number" inputMode="numeric" value={t.total} onChange={(e)=>{const v=[...extraTests]; v[idx]={...v[idx], total:e.target.value}; setExtraTests(v);}} className="field-input mt-1.5" />
                   </div>
-                  <button type="button" onClick={()=>setExtraTests(extraTests.filter((_,i)=>i!==idx))} className="col-span-2 mb-1 rounded-md px-2 py-2 text-[11px] text-body hover:bg-[#141716]/[0.05] dark:hover:bg-white/[0.05] sm:col-span-1">Remove</button>
+                  <button type="button" onClick={()=>setExtraTests(extraTests.filter((_,i)=>i!==idx))} className="col-span-2 mb-1 rounded-md px-2 py-2 text-[11px] text-body hover:bg-[var(--text-ink)]/[0.05] dark:hover:bg-white/[0.05] sm:col-span-1">Remove</button>
                 </div>
               ))}
-              <button type="button" onClick={()=>setExtraTests([...extraTests,{testType:"NTS_NAT",obtained:"",total:"100"}])} className="text-[11px] font-semibold text-[#0E7C5B] hover:underline dark:text-[#34D399]">+ Add another test score</button>
+              <button type="button" onClick={()=>setExtraTests([...extraTests,{testType:"NTS_NAT",obtained:"",total:"100"}])} className="text-[11px] font-semibold text-[var(--accent)] hover:underline dark:text-[#34D399]">+ Add another test score</button>
               <p className="text-[11px] text-body">The engine picks the matching test required by each programme (e.g. MDCAT or KMU-CAT; ETEA or NTS).</p>
             </div>
           ) : null}
@@ -873,7 +873,7 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-[12px] border border-[#141716]/[0.08] bg-[#F2F3EF]/70 p-3 dark:border-white/[0.08] dark:bg-[#121314]/50">
+          <div className="rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 p-3 dark:border-white/[0.08] dark:bg-[var(--bg-canvas)]/50">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-[12px] font-semibold text-ink">Hafiz-e-Quran</p>
@@ -912,13 +912,13 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
           <button type="submit" className="btn-primary flex-1 py-3 disabled:opacity-65" disabled={pending}>
             {pending ? <><Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.8} />Calculating…</> : <><Calculator className="h-4 w-4" strokeWidth={1.8} />Calculate aggregate</>}
           </button>
-          <button type="button" onClick={reset} className="inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] px-4 py-3 text-[13px] font-medium text-body transition-colors hover:bg-[#141716]/[0.03] hover:text-ink dark:border-white/10 dark:hover:bg-white/[0.04]">
+          <button type="button" onClick={reset} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-4 py-3 text-[13px] font-medium text-body transition-colors hover:bg-[var(--text-ink)]/[0.03] hover:text-ink dark:border-white/10 dark:hover:bg-white/[0.04]">
             <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.8} /> Reset
           </button>
         </div>
 
         <p className="mt-4 flex items-center gap-1.5 text-[11px] leading-relaxed text-body">
-          <Database className="h-3.5 w-3.5 shrink-0 text-[#0E7C5B]" strokeWidth={1.6} />
+          <Database className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" strokeWidth={1.6} />
           {verified ? <span>Verified from the live PostgreSQL dataset ({serverResult?.source}).</span> : <span>Live preview — click Calculate to verify against PostgreSQL ({source}).</span>}
         </p>
       </form>
@@ -930,9 +930,9 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
             <p className="mt-1 font-mono text-2xl font-bold tracking-tight text-ink tabular-nums">{analysis ? formatPercent(analysis.evaluations[0]?.aggregate ?? analysis.fscPercentage) : "—"}</p>
             <p className="mt-0.5 text-[11px] text-body">{analysis ? "Based on top matched formula" : "Enter marks to compute"}</p>
           </div>
-          <button type="button" onClick={()=>setChanceFilter(chanceFilter==="SAFE_MATCH"?"ALL":"SAFE_MATCH")} className={cn("bento-card min-w-[148px] shrink-0 p-4 text-left transition-all sm:min-w-0", chanceFilter==="SAFE_MATCH" && "ring-2 ring-[#0E7C5B]")}>
+          <button type="button" onClick={()=>setChanceFilter(chanceFilter==="SAFE_MATCH"?"ALL":"SAFE_MATCH")} className={cn("bento-card min-w-[148px] shrink-0 p-4 text-left transition-all sm:min-w-0", chanceFilter==="SAFE_MATCH" && "ring-2 ring-[var(--accent)]")}>
             <p className="text-[11px] font-medium text-body">High-chance</p>
-            <p className="mt-1 font-mono text-2xl font-bold tracking-tight text-[#0E7C5B] tabular-nums">{displayStats.safeMatches}</p>
+            <p className="mt-1 font-mono text-2xl font-bold tracking-tight text-[var(--accent)] tabular-nums">{displayStats.safeMatches}</p>
             <p className="mt-0.5 text-[11px] text-body">Click to filter</p>
           </button>
           <button type="button" onClick={()=>setChanceFilter(chanceFilter==="COMPETITIVE"?"ALL":"COMPETITIVE")} className={cn("bento-card min-w-[148px] shrink-0 p-4 text-left transition-all sm:min-w-0", chanceFilter==="COMPETITIVE" && "ring-2 ring-[#A16207]")}>
@@ -940,7 +940,7 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
             <p className="mt-1 font-mono text-2xl font-bold tracking-tight text-[#A16207] tabular-nums dark:text-[#F3E6C8]">{displayStats.competitive}</p>
             <p className="mt-0.5 text-[11px] text-body">Click to filter</p>
           </button>
-          <button type="button" onClick={()=>setChanceFilter(chanceFilter==="ELIGIBLE"?"ALL":"ELIGIBLE")} className={cn("bento-card min-w-[148px] shrink-0 p-4 text-left transition-all sm:min-w-0", chanceFilter==="ELIGIBLE" && "ring-2 ring-[#109868]")}>
+          <button type="button" onClick={()=>setChanceFilter(chanceFilter==="ELIGIBLE"?"ALL":"ELIGIBLE")} className={cn("bento-card min-w-[148px] shrink-0 p-4 text-left transition-all sm:min-w-0", chanceFilter==="ELIGIBLE" && "ring-2 ring-[var(--accent)]")}>
             <p className="text-[11px] font-medium text-body">Eligible</p>
             <p className="mt-1 font-mono text-2xl font-bold tracking-tight text-ink tabular-nums">{displayStats.eligible}<span className="text-sm font-medium text-body">/{displayStats.total}</span></p>
             <p className="mt-0.5 text-[11px] text-body">Scholarships: {displayStats.scholarshipsMatched}</p>
@@ -958,7 +958,7 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
           ] as const).map(([key,label]) => (
             <button key={key} type="button" onClick={()=>setChanceFilter(key)}
               className={cn("rounded-full border px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors",
-                chanceFilter===key ? "border-[#0E7C5B] bg-[#E4F1EC] text-[#0E7C5B] dark:border-[#15A374] dark:bg-[#153B30] dark:text-[#34D399]" : "border-[#141716]/[0.1] text-body hover:text-ink dark:border-[#2C3034]")}>
+                chanceFilter===key ? "border-[var(--accent)] bg-[var(--bg-surface)] text-[var(--accent)] dark:border-[var(--accent)] dark:bg-[var(--bg-surface)] dark:text-[#34D399]" : "border-[var(--border-hairline)] text-body hover:text-ink dark:border-[var(--border-hairline)]")}>
               {label}
             </button>
           ))}
@@ -986,15 +986,15 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {(["ALL","UNIVERSITY","COLLEGE"] as ModeFilter[]).map((m)=> (
-              <button key={m} type="button" onClick={()=>setModeFilter(m)} className={cn("rounded-full px-3 py-1.5 text-[11px] font-semibold", modeFilter===m?"bg-[#141716]/[0.06] text-ink dark:bg-white/[0.08]":"text-body hover:text-ink")}>
+              <button key={m} type="button" onClick={()=>setModeFilter(m)} className={cn("rounded-full px-3 py-1.5 text-[11px] font-semibold", modeFilter===m?"bg-[var(--text-ink)]/[0.06] text-ink dark:bg-white/[0.08]":"text-body hover:text-ink")}>
                 {m==="ALL"?"All institutes":m==="UNIVERSITY"?"Universities":"BS Colleges"}
               </button>
             ))}
-            <button type="button" onClick={copyShareLink} className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] px-3 py-1.5 text-[11px] font-semibold text-body hover:text-ink dark:border-[#2C3034]">
+            <button type="button" onClick={copyShareLink} className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-3 py-1.5 text-[11px] font-semibold text-body hover:text-ink dark:border-[var(--border-hairline)]">
               {copied ? "Link copied" : "Copy shareable result link"}
             </button>
             {compareUrl ? (
-              <Link href={compareUrl} className="inline-flex items-center gap-1.5 rounded-full bg-[#0E7C5B] px-3.5 py-1.5 text-[11px] font-semibold text-white dark:bg-[#15A374] dark:text-[#121314]">
+              <Link href={compareUrl} className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-[11px] font-semibold text-white dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]">
                 Compare selected ({compareIds.length}) <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             ) : <span className="text-[11px] text-body">Select 2–3 to compare.</span>}
@@ -1017,20 +1017,20 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
               <div className="bento-card p-8 text-center">
                 <p className="text-sm font-medium text-ink">No programmes match these filters.</p>
                 <p className="mt-1 text-sm text-body">Try clearing filters or showing ineligible programmes to see exact reasons.</p>
-                <button type="button" onClick={()=>{setChanceFilter("ALL"); setCategoryFilter("ALL"); setDistrictFilter("ALL"); setQuery(""); setOnlyScholarship(false);}} className="mt-3 text-[12px] font-semibold text-[#0E7C5B] hover:underline dark:text-[#34D399]">Clear filters</button>
+                <button type="button" onClick={()=>{setChanceFilter("ALL"); setCategoryFilter("ALL"); setDistrictFilter("ALL"); setQuery(""); setOnlyScholarship(false);}} className="mt-3 text-[12px] font-semibold text-[var(--accent)] hover:underline dark:text-[#34D399]">Clear filters</button>
               </div>
             ) : null}
           </div>
         ) : (
           <div className="bento-card flex flex-col items-center justify-center p-10 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#141716]/[0.04] dark:bg-white/[0.04]"><SlidersHorizontal className="h-5 w-5 text-body" strokeWidth={1.5} /></div>
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--text-ink)]/[0.04] dark:bg-white/[0.04]"><SlidersHorizontal className="h-5 w-5 text-body" strokeWidth={1.5} /></div>
             <p className="mt-4 text-sm font-medium text-ink">Enter your marks to see matches</p>
             <p className="mt-1 max-w-xs text-sm leading-relaxed text-body">Results appear instantly as you type and can be verified against PostgreSQL.</p>
           </div>
         )}
 
         {evaluations.length > 8 ? (
-          <button type="button" onClick={()=>setShowAll((v)=>!v)} className="inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] bg-white/70 px-4 py-2 text-[12px] font-semibold text-ink hover:bg-white dark:border-[#2C3034] dark:bg-[#222528]">
+          <button type="button" onClick={()=>setShowAll((v)=>!v)} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-white/70 px-4 py-2 text-[12px] font-semibold text-ink hover:bg-white dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
             {showAll ? "Show fewer" : `Show all ${evaluations.length} results`} <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", showAll && "rotate-180")} />
           </button>
         ) : null}
@@ -1082,7 +1082,7 @@ function FscYear1Panel(props: {
   return (
     <div className="grid gap-5 lg:grid-cols-12">
       <div className="bento-card h-fit p-5 sm:p-6 lg:col-span-5">
-        <span className="pill bg-[#E4F1EC] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#0E7C5B]">FSc 1st Year Admission</span>
+        <span className="pill bg-[var(--bg-surface)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--accent)]">FSc 1st Year Admission</span>
         <h2 className="mt-2 text-xl font-bold tracking-[-0.02em] text-ink">Matric-based college ranking</h2>
         <p className="mt-1 text-sm leading-relaxed text-body">Enter Matric marks to rank KPK FSc colleges (Morning vs 2nd shift) and see Matric-based scholarship waivers.</p>
         <div className="mt-5 grid grid-cols-2 gap-3">
@@ -1110,23 +1110,23 @@ function FscYear1Panel(props: {
             </select>
           </div>
         </div>
-        <div className="mt-4 rounded-[14px] border border-[#109868]/20 bg-[#E4F1EC]/50 p-4 dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.06]">
+        <div className="mt-4 rounded-[14px] border border-[var(--accent)]/20 bg-[var(--bg-surface)]/50 p-4 dark:border-[var(--accent)]/20 dark:bg-[var(--accent)]/[0.06]">
           <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">Your Matric Percentage</p>
-          <p className="mt-1 font-mono text-2xl font-bold text-[#0E7C5B] tabular-nums dark:text-[#15A374]">{pct.toFixed(2)}%</p>
+          <p className="mt-1 font-mono text-2xl font-bold text-[var(--accent)] tabular-nums dark:text-[var(--accent)]">{pct.toFixed(2)}%</p>
           <p className="mt-1 text-[11px] text-body">Used for 1st-year open merit and Matric-based scholarships.</p>
         </div>
       </div>
       <div className="space-y-3 lg:col-span-7">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm font-semibold text-ink">Ranked FSc 1st Year options <span className="font-mono text-body tabular-nums">({rows.length})</span></p>
-          <Link href="/fsc-colleges" className="text-[12px] font-semibold text-[#0E7C5B] hover:underline dark:text-[#15A374]">Open full FSc directory →</Link>
+          <Link href="/fsc-colleges" className="text-[12px] font-semibold text-[var(--accent)] hover:underline dark:text-[var(--accent)]">Open full FSc directory →</Link>
         </div>
         {rows.map(({college, group, diff, status, bestScholarship, waiver, netYear1, closing}) => (
-          <Link key={`${college.slug}-${group.slug}`} href={`/fsc-colleges/${college.slug}/${group.slug}`} className="bento-card block p-4 transition-colors hover:border-[#109868]/30 dark:hover:border-[#15A374]/30">
+          <Link key={`${college.slug}-${group.slug}`} href={`/fsc-colleges/${college.slug}/${group.slug}`} className="bento-card block p-4 transition-colors hover:border-[var(--accent)]/30 dark:hover:border-[var(--accent)]/30">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className={cn("rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.06em]", status==="SAFE_MATCH"?"bg-[#E4F1EC] text-[#0E7C5B] dark:bg-[#15A374]/[0.12] dark:text-[#15A374]": status==="COMPETITIVE"?"bg-[#FEF3C7] text-[#A16207] dark:bg-[#3A2E12] dark:text-[#FCD34D]":"bg-[#F3F4F6] text-[#6B7280] dark:bg-[#222528] dark:text-[#9CA3AF]")}>{status==="SAFE_MATCH"?"High Chance":status==="COMPETITIVE"?"Competitive":"Low Chance"}</span>
+                  <span className={cn("rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.06em]", status==="SAFE_MATCH"?"bg-[var(--bg-surface)] text-[var(--accent)] dark:bg-[var(--accent)]/[0.12] dark:text-[var(--accent)]": status==="COMPETITIVE"?"bg-[#FEF3C7] text-[#A16207] dark:bg-[#3A2E12] dark:text-[#FCD34D]":"bg-[var(--text-ink)] text-[var(--text-muted)] dark:bg-[var(--bg-surface)] dark:text-[var(--text-muted)]")}>{status==="SAFE_MATCH"?"High Chance":status==="COMPETITIVE"?"Competitive":"Low Chance"}</span>
                   <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-body">{college.biseBoard}</span>
                 </div>
                 <p className="mt-2 text-sm font-bold text-ink">{group.name} — {college.shortName}</p>
@@ -1138,9 +1138,9 @@ function FscYear1Panel(props: {
               </div>
             </div>
             <div className="mt-3 flex flex-wrap gap-2 text-[10px] text-body">
-              <span className="rounded-full border border-[#141716]/[0.08] px-2 py-1 dark:border-[#2C3034]">1st Yr {formatPkr(group.firstYearFee.totalForYear)}</span>
-              <span className="rounded-full border border-[#141716]/[0.08] px-2 py-1 dark:border-[#2C3034]">2nd Yr {formatPkr(group.secondYearFee.totalForYear)}</span>
-              {bestScholarship ? <span className="rounded-full border border-[#109868]/20 bg-[#E4F1EC]/60 px-2 py-1 text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.08] dark:text-[#15A374]">{bestScholarship.label} ({waiver}%)</span> : <span className="rounded-full border border-[#141716]/[0.08] px-2 py-1 dark:border-[#2C3034]">No auto matric waiver at {pct.toFixed(1)}%</span>}
+              <span className="rounded-full border border-[var(--border-hairline)] px-2 py-1 dark:border-[var(--border-hairline)]">1st Yr {formatPkr(group.firstYearFee.totalForYear)}</span>
+              <span className="rounded-full border border-[var(--border-hairline)] px-2 py-1 dark:border-[var(--border-hairline)]">2nd Yr {formatPkr(group.secondYearFee.totalForYear)}</span>
+              {bestScholarship ? <span className="rounded-full border border-[var(--accent)]/20 bg-[var(--bg-surface)]/60 px-2 py-1 text-[var(--accent)] dark:border-[var(--accent)]/20 dark:bg-[var(--accent)]/[0.08] dark:text-[var(--accent)]">{bestScholarship.label} ({waiver}%)</span> : <span className="rounded-full border border-[var(--border-hairline)] px-2 py-1 dark:border-[var(--border-hairline)]">No auto matric waiver at {pct.toFixed(1)}%</span>}
             </div>
           </Link>
         ))}
@@ -1185,7 +1185,7 @@ function FscYear2Panel(props: {
   return (
     <div className="grid gap-5 lg:grid-cols-12">
       <div className="bento-card h-fit p-5 sm:p-6 lg:col-span-5">
-        <span className="pill bg-[#E4F1EC] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#0E7C5B]">FSc 2nd Year Migration & Part-I Scholarship</span>
+        <span className="pill bg-[var(--bg-surface)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--accent)]">FSc 2nd Year Migration & Part-I Scholarship</span>
         <h2 className="mt-2 text-xl font-bold tracking-[-0.02em] text-ink">Use your 1st Year marks</h2>
         <p className="mt-1 text-sm leading-relaxed text-body">Check 2nd-year lateral transfer options, Part-I based tuition waivers, and preview your BS provisional-merit signal.</p>
         <div className="mt-5 grid grid-cols-2 gap-3">
@@ -1216,9 +1216,9 @@ function FscYear2Panel(props: {
           </div>
         </div>
 
-        <div className="mt-4 rounded-[14px] border border-[#109868]/20 bg-[#E4F1EC]/50 p-4 dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.06]">
+        <div className="mt-4 rounded-[14px] border border-[var(--accent)]/20 bg-[var(--bg-surface)]/50 p-4 dark:border-[var(--accent)]/20 dark:bg-[var(--accent)]/[0.06]">
           <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">Part-I Percentage / BS Provisional Signal</p>
-          <p className="mt-1 font-mono text-2xl font-bold text-[#0E7C5B] tabular-nums dark:text-[#15A374]">{pct.toFixed(2)}%</p>
+          <p className="mt-1 font-mono text-2xl font-bold text-[var(--accent)] tabular-nums dark:text-[var(--accent)]">{pct.toFixed(2)}%</p>
           <p className="mt-1 text-[11px] text-body">Most KPK universities (UET, FAST, GIKI, CECOS, COMSATS, IMSciences) can evaluate provisional merit using 1st-year marks while Part-II result is awaited.</p>
         </div>
 
@@ -1228,12 +1228,12 @@ function FscYear2Panel(props: {
             {bsTargets.map((t) => {
               const ok = pct >= t.min;
               return (
-                <div key={t.name} className="flex items-start justify-between gap-3 rounded-[12px] border border-[#161A18]/[0.08] bg-white/60 px-3 py-2 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+                <div key={t.name} className="flex items-start justify-between gap-3 rounded-[12px] border border-[var(--border-hairline)] bg-white/60 px-3 py-2 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
                   <div>
                     <p className="text-[12px] font-medium text-ink">{t.name}</p>
                     <p className="text-[10px] text-body">{t.note}</p>
                   </div>
-                  <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold", ok ? "bg-[#E4F1EC] text-[#0E7C5B] dark:bg-[#15A374]/[0.12] dark:text-[#15A374]" : "bg-[#F3F4F6] text-[#6B7280] dark:bg-[#222528] dark:text-[#9CA3AF]")}>{ok ? "On track" : `Needs ${t.min}%+`}</span>
+                  <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold", ok ? "bg-[var(--bg-surface)] text-[var(--accent)] dark:bg-[var(--accent)]/[0.12] dark:text-[var(--accent)]" : "bg-[var(--text-ink)] text-[var(--text-muted)] dark:bg-[var(--bg-surface)] dark:text-[var(--text-muted)]")}>{ok ? "On track" : `Needs ${t.min}%+`}</span>
                 </div>
               );
             })}
@@ -1244,14 +1244,14 @@ function FscYear2Panel(props: {
       <div className="space-y-3 lg:col-span-7">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm font-semibold text-ink">2nd Year migration & scholarship options <span className="font-mono text-body tabular-nums">({rows.length})</span></p>
-          <Link href="/fsc-colleges" className="text-[12px] font-semibold text-[#0E7C5B] hover:underline dark:text-[#15A374]">Open full FSc directory →</Link>
+          <Link href="/fsc-colleges" className="text-[12px] font-semibold text-[var(--accent)] hover:underline dark:text-[var(--accent)]">Open full FSc directory →</Link>
         </div>
         {rows.map(({college, group, best, waiver, netYear2, acceptsMigration}) => (
-          <Link key={`${college.slug}-${group.slug}`} href={`/fsc-colleges/${college.slug}/${group.slug}`} className="bento-card block p-4 transition-colors hover:border-[#109868]/30 dark:hover:border-[#15A374]/30">
+          <Link key={`${college.slug}-${group.slug}`} href={`/fsc-colleges/${college.slug}/${group.slug}`} className="bento-card block p-4 transition-colors hover:border-[var(--accent)]/30 dark:hover:border-[var(--accent)]/30">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className={cn("rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.06em]", acceptsMigration ? "bg-[#E4F1EC] text-[#0E7C5B] dark:bg-[#15A374]/[0.12] dark:text-[#15A374]" : "bg-[#F3F4F6] text-[#6B7280] dark:bg-[#222528] dark:text-[#9CA3AF]")}>{acceptsMigration ? "Migration Open" : "Continuation"}</span>
+                  <span className={cn("rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.06em]", acceptsMigration ? "bg-[var(--bg-surface)] text-[var(--accent)] dark:bg-[var(--accent)]/[0.12] dark:text-[var(--accent)]" : "bg-[var(--text-ink)] text-[var(--text-muted)] dark:bg-[var(--bg-surface)] dark:text-[var(--text-muted)]")}>{acceptsMigration ? "Migration Open" : "Continuation"}</span>
                   {waiver > 0 ? <span className="rounded-full bg-[#FEF3C7] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.06em] text-[#A16207] dark:bg-[#3A2E12] dark:text-[#FCD34D]">{waiver}% Part-I Waiver</span> : null}
                 </div>
                 <p className="mt-2 text-sm font-bold text-ink">{group.name} — {college.shortName}</p>
@@ -1263,9 +1263,9 @@ function FscYear2Panel(props: {
               </div>
             </div>
             <div className="mt-3 flex flex-wrap gap-2 text-[10px] text-body">
-              <span className="rounded-full border border-[#141716]/[0.08] px-2 py-1 dark:border-[#2C3034]">Part-I {pct.toFixed(1)}%</span>
-              {best ? <span className="rounded-full border border-[#109868]/20 bg-[#E4F1EC]/60 px-2 py-1 text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.08] dark:text-[#15A374]">{best.label}</span> : <span className="rounded-full border border-[#141716]/[0.08] px-2 py-1 dark:border-[#2C3034]">No auto Part-I waiver at this %</span>}
-              <span className="rounded-full border border-[#141716]/[0.08] px-2 py-1 dark:border-[#2C3034]">BISE migration ~PKR 2,500–4,000</span>
+              <span className="rounded-full border border-[var(--border-hairline)] px-2 py-1 dark:border-[var(--border-hairline)]">Part-I {pct.toFixed(1)}%</span>
+              {best ? <span className="rounded-full border border-[var(--accent)]/20 bg-[var(--bg-surface)]/60 px-2 py-1 text-[var(--accent)] dark:border-[var(--accent)]/20 dark:bg-[var(--accent)]/[0.08] dark:text-[var(--accent)]">{best.label}</span> : <span className="rounded-full border border-[var(--border-hairline)] px-2 py-1 dark:border-[var(--border-hairline)]">No auto Part-I waiver at this %</span>}
+              <span className="rounded-full border border-[var(--border-hairline)] px-2 py-1 dark:border-[var(--border-hairline)]">BISE migration ~PKR 2,500–4,000</span>
             </div>
           </Link>
         ))}

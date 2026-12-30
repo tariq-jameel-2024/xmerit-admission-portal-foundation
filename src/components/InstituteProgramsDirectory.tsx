@@ -48,8 +48,8 @@ export function InstituteProgramsDirectory({
             className={cn(
               "rounded-full px-3.5 py-2 text-[11px] font-semibold transition-colors",
               tab === t
-                ? "bg-[#0E7C5B] text-white dark:bg-[#15A374] dark:text-[#121314]"
-                : "border border-[#141716]/[0.1] bg-transparent text-body hover:bg-[#141716]/[0.03] hover:text-ink dark:border-white/[0.12] dark:hover:bg-white/[0.04]",
+                ? "bg-[var(--accent)] text-white dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]"
+                : "border border-[var(--border-hairline)] bg-transparent text-body hover:bg-[var(--text-ink)]/[0.03] hover:text-ink dark:border-white/[0.12] dark:hover:bg-white/[0.04]",
             )}
           >
             {t}
@@ -70,10 +70,10 @@ export function InstituteProgramsDirectory({
               href={`/institutes/${institute.slug}/programs/${slugifyProgram(program.name)}`}
               className="block h-full"
             >
-              <article className="bento-card flex h-full flex-col p-5 transition-colors duration-150 hover:border-[#0E7C5B]/35 dark:hover:border-[#15A374]/35 sm:p-6">
+              <article className="bento-card flex h-full flex-col p-5 transition-colors duration-150 hover:border-[var(--accent)]/35 dark:hover:border-[var(--accent)]/35 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <span className="pill bg-white/60 dark:bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-body ring-1 ring-inset ring-[#141716]/[0.06] dark:ring-white/[0.08]">
+                    <span className="pill bg-white/60 dark:bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-body ring-1 ring-inset ring-[var(--text-ink)]/[0.06] dark:ring-white/[0.08]">
                       {program.category}
                     </span>
                     <h3 className="mt-2 text-lg font-bold leading-tight tracking-[-0.02em] text-ink">{program.name}</h3>
@@ -84,7 +84,7 @@ export function InstituteProgramsDirectory({
                   </div>
                   <div className="text-right">
                     <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-body">Last closing</p>
-                    <p className={cn("mt-1 font-mono text-[24px] font-extrabold leading-none tracking-[-0.04em] numeric", institute.type === "COLLEGE" ? "text-[#9A4D14] dark:text-[#F3E6C8]" : "text-[#0E7C5B] dark:text-[#15A374]")}>
+                    <p className={cn("mt-1 font-mono text-[24px] font-extrabold leading-none tracking-[-0.04em] numeric", institute.type === "COLLEGE" ? "text-[#9A4D14] dark:text-[#F3E6C8]" : "text-[var(--accent)] dark:text-[var(--accent)]")}>
                       {program.latestMerit ? `${program.latestMerit.closingAggregate.toFixed(2)}%` : "—"}
                     </p>
                     {program.latestMerit ? (
@@ -94,19 +94,19 @@ export function InstituteProgramsDirectory({
                 </div>
 
                 <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  <div className="rounded-2xl bg-white/60 dark:bg-white/[0.03] p-3 ring-1 ring-inset ring-[#141716]/[0.06] dark:ring-white/[0.08]">
+                  <div className="rounded-2xl bg-white/60 dark:bg-white/[0.03] p-3 ring-1 ring-inset ring-[var(--text-ink)]/[0.06] dark:ring-white/[0.08]">
                     <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-body">Per semester</p>
                     <p className="mt-1 font-mono text-sm font-bold text-ink numeric">{program.semesterFee != null ? formatPkr(program.semesterFee) : "—"}</p>
                   </div>
-                  <div className="rounded-2xl bg-white/60 dark:bg-white/[0.03] p-3 ring-1 ring-inset ring-[#141716]/[0.06] dark:ring-white/[0.08]">
+                  <div className="rounded-2xl bg-white/60 dark:bg-white/[0.03] p-3 ring-1 ring-inset ring-[var(--text-ink)]/[0.06] dark:ring-white/[0.08]">
                     <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-body">1st semester</p>
                     <p className="mt-1 font-mono text-sm font-bold text-ink numeric">{firstSem != null ? formatPkr(firstSem) : "—"}</p>
                   </div>
-                  <div className="rounded-2xl bg-white/60 dark:bg-white/[0.03] p-3 ring-1 ring-inset ring-[#141716]/[0.06] dark:ring-white/[0.08]">
+                  <div className="rounded-2xl bg-white/60 dark:bg-white/[0.03] p-3 ring-1 ring-inset ring-[var(--text-ink)]/[0.06] dark:ring-white/[0.08]">
                     <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-body">Entry test</p>
                     <p className="mt-1 text-[11px] font-semibold leading-snug text-ink">{program.acceptedTests[0] ?? "—"}</p>
                   </div>
-                  <div className="rounded-2xl bg-white/60 dark:bg-white/[0.03] p-3 ring-1 ring-inset ring-[#141716]/[0.06] dark:ring-white/[0.08]">
+                  <div className="rounded-2xl bg-white/60 dark:bg-white/[0.03] p-3 ring-1 ring-inset ring-[var(--text-ink)]/[0.06] dark:ring-white/[0.08]">
                     <p className="text-[9px] font-bold uppercase tracking-[0.08em] text-body">Weightage</p>
                     <p className="mt-1 font-mono text-[11px] font-semibold text-ink numeric">{Math.round(program.matricWeight)}/{Math.round(program.interWeight)}/{Math.round(program.testWeight)}</p>
                   </div>

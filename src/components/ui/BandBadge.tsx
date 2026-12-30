@@ -6,7 +6,7 @@ import { BAND_META, type MeritBand } from "@/lib/merit-engine";
 
 const TONES: Record<MeritBand, { pill: string; icon: LucideIcon }> = {
   SAFE_MATCH: {
-    pill: "border border-[#0E7C5B]/20 bg-[#0E7C5B]/[0.08] text-[#0E7C5B] dark:border-[#15A374]/25 dark:bg-[#15A374]/[0.1] dark:text-[#15A374]",
+    pill: "border border-[var(--accent)]/20 bg-[var(--accent)]/[0.08] text-[var(--accent)] dark:border-[var(--accent)]/25 dark:bg-[var(--accent)]/[0.1] dark:text-[var(--accent)]",
     icon: CircleCheck,
   },
   COMPETITIVE: {
@@ -14,7 +14,7 @@ const TONES: Record<MeritBand, { pill: string; icon: LucideIcon }> = {
     icon: Target,
   },
   LOW_CHANCE: {
-    pill: "border border-[#141716]/[0.1] bg-transparent text-body dark:border-white/[0.12]",
+    pill: "border border-[var(--border-hairline)] bg-transparent text-body dark:border-white/[0.12]",
     icon: TriangleAlert,
   },
 };

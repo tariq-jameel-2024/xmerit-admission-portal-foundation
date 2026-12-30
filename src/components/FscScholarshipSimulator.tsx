@@ -47,14 +47,14 @@ export function FscScholarshipSimulator({ group }: { group: FscGroup }) {
           <h2 className="mt-2 text-xl font-bold tracking-[-0.02em] text-ink">Estimate your waiver</h2>
           <p className="mt-1 text-sm text-body">Test waivers using Matric (1st Year) or Part-I marks (2nd Year migration/continuation).</p>
         </div>
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#109868]/20 bg-[#EAF6F1] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#12201B] dark:text-[#15A374]">
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent)]/20 bg-[var(--bg-surface)] text-[var(--accent)] dark:border-[var(--accent)]/20 dark:bg-[var(--bg-surface)] dark:text-[var(--accent)]">
           <Calculator className="h-4 w-4" strokeWidth={1.8} />
         </span>
       </div>
 
-      <div className="mt-4 inline-flex w-full rounded-full border border-[#161A18]/[0.08] bg-[#F2F3EF]/80 p-1 dark:border-[#2C3034] dark:bg-[#121314]/70">
-        <button type="button" onClick={() => switchMode("MATRIC_FOR_1ST_YEAR")} className={cn("flex-1 rounded-full px-3 py-2 text-[11px] font-semibold transition-colors", mode === "MATRIC_FOR_1ST_YEAR" ? "bg-[#0E7C5B] text-white dark:bg-[#15A374] dark:text-[#121314]" : "text-body hover:text-ink")}>Matric → 1st Year</button>
-        <button type="button" onClick={() => switchMode("PART1_FOR_2ND_YEAR")} className={cn("flex-1 rounded-full px-3 py-2 text-[11px] font-semibold transition-colors", mode === "PART1_FOR_2ND_YEAR" ? "bg-[#0E7C5B] text-white dark:bg-[#15A374] dark:text-[#121314]" : "text-body hover:text-ink")}>Part-I → 2nd Year</button>
+      <div className="mt-4 inline-flex w-full rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/80 p-1 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)]/70">
+        <button type="button" onClick={() => switchMode("MATRIC_FOR_1ST_YEAR")} className={cn("flex-1 rounded-full px-3 py-2 text-[11px] font-semibold transition-colors", mode === "MATRIC_FOR_1ST_YEAR" ? "bg-[var(--accent)] text-white dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]" : "text-body hover:text-ink")}>Matric → 1st Year</button>
+        <button type="button" onClick={() => switchMode("PART1_FOR_2ND_YEAR")} className={cn("flex-1 rounded-full px-3 py-2 text-[11px] font-semibold transition-colors", mode === "PART1_FOR_2ND_YEAR" ? "bg-[var(--accent)] text-white dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]" : "text-body hover:text-ink")}>Part-I → 2nd Year</button>
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3">
@@ -80,7 +80,7 @@ export function FscScholarshipSimulator({ group }: { group: FscGroup }) {
         </label>
       </div>
 
-      <div className="mt-4 rounded-[16px] border border-[#161A18]/[0.08] bg-[#F2F3EF]/70 p-4 dark:border-[#2C3034] dark:bg-[#121314]/60">
+      <div className="mt-4 rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 p-4 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)]/60">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[11px] text-body">Your percentage</p>
@@ -88,16 +88,16 @@ export function FscScholarshipSimulator({ group }: { group: FscGroup }) {
           </div>
           <div className="text-right">
             <p className="text-[11px] text-body">Best matched waiver</p>
-            <p className={cn("mt-1 font-mono text-2xl font-bold tabular-nums", result.best ? "text-[#0E7C5B] dark:text-[#15A374]" : "text-ink")}>{result.best ? `${result.best.waiverPercent}%` : "0%"}</p>
+            <p className={cn("mt-1 font-mono text-2xl font-bold tabular-nums", result.best ? "text-[var(--accent)] dark:text-[var(--accent)]" : "text-ink")}>{result.best ? `${result.best.waiverPercent}%` : "0%"}</p>
           </div>
         </div>
-        <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#161A18]/[0.07] pt-3 dark:border-[#2C3034]">
+        <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[var(--border-hairline)] pt-3 dark:border-[var(--border-hairline)]">
           <div><p className="text-[10px] uppercase tracking-[0.08em] text-body">Base fee</p><p className="mt-1 font-mono text-sm font-semibold text-ink tabular-nums">{formatPkr(result.base)}</p></div>
-          <div><p className="text-[10px] uppercase tracking-[0.08em] text-body">Waiver</p><p className="mt-1 font-mono text-sm font-semibold text-[#0E7C5B] tabular-nums dark:text-[#15A374]">-{formatPkr(result.waiverAmount)}</p></div>
+          <div><p className="text-[10px] uppercase tracking-[0.08em] text-body">Waiver</p><p className="mt-1 font-mono text-sm font-semibold text-[var(--accent)] tabular-nums dark:text-[var(--accent)]">-{formatPkr(result.waiverAmount)}</p></div>
           <div><p className="text-[10px] uppercase tracking-[0.08em] text-body">Payable</p><p className="mt-1 font-mono text-sm font-semibold text-ink tabular-nums">{formatPkr(result.payable)}</p></div>
         </div>
         {result.best ? (
-          <p className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-body"><Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0E7C5B] dark:text-[#15A374]" strokeWidth={1.8} /><span><span className="font-semibold text-ink">{result.best.label}:</span> {result.best.note ?? "Waiver applies as per college policy and seat availability."}</span></p>
+          <p className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-body"><Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)] dark:text-[var(--accent)]" strokeWidth={1.8} /><span><span className="font-semibold text-ink">{result.best.label}:</span> {result.best.note ?? "Waiver applies as per college policy and seat availability."}</span></p>
         ) : (
           <p className="mt-3 text-[11px] leading-relaxed text-body">No listed waiver tier matched. You can still apply on open merit/self-finance where available.</p>
         )}
@@ -109,7 +109,7 @@ export function FscScholarshipSimulator({ group }: { group: FscGroup }) {
           {result.tiers.map((tier) => {
             const active = result.pct != null && result.pct >= tier.minPercent && result.best?.label === tier.label && result.best?.waiverPercent === tier.waiverPercent;
             return (
-              <div key={`${tier.label}-${tier.minPercent}-${tier.waiverPercent}`} className={cn("flex items-center justify-between gap-3 rounded-[10px] border px-3 py-2 text-[11px]", active ? "border-[#109868]/25 bg-[#EAF6F1] dark:border-[#15A374]/20 dark:bg-[#12201B]" : "border-[#161A18]/[0.07] bg-white/60 dark:border-[#2C3034] dark:bg-[#1A1C1E]")}>
+              <div key={`${tier.label}-${tier.minPercent}-${tier.waiverPercent}`} className={cn("flex items-center justify-between gap-3 rounded-[10px] border px-3 py-2 text-[11px]", active ? "border-[var(--accent)]/25 bg-[var(--bg-surface)] dark:border-[var(--accent)]/20 dark:bg-[var(--bg-surface)]" : "border-[var(--border-hairline)] bg-white/60 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]")}>
                 <span className="text-body"><span className="font-medium text-ink">{tier.label}</span> <span className="text-body/80">({tier.minPercent}%+)</span></span>
                 <span className="font-mono font-semibold text-ink tabular-nums">{tier.waiverPercent}%</span>
               </div>

@@ -113,10 +113,10 @@ function StatusPill({ ok, label }: { ok: boolean; label: string }) {
     <span className={cn(
       "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold",
       ok
-        ? "border-[#109868]/25 bg-[#0E7C5B]/[0.07] text-[#0E7C5B] dark:border-[#15A374]/25 dark:bg-[#15A374]/[0.1] dark:text-[#15A374]"
-        : "border-[#141716]/[0.1] bg-transparent text-body dark:border-white/[0.12]"
+        ? "border-[var(--accent)]/25 bg-[var(--accent)]/[0.07] text-[var(--accent)] dark:border-[var(--accent)]/25 dark:bg-[var(--accent)]/[0.1] dark:text-[var(--accent)]"
+        : "border-[var(--border-hairline)] bg-transparent text-body dark:border-white/[0.12]"
     )}>
-      <span className={cn("h-1.5 w-1.5 rounded-full", ok ? "bg-[#109868]" : "bg-[#9CA3AF]")} />
+      <span className={cn("h-1.5 w-1.5 rounded-full", ok ? "bg-[var(--accent)]" : "bg-[var(--text-muted)]")} />
       {label}
     </span>
   );
@@ -134,12 +134,12 @@ export function AdminConsole(props: {
   const [tab, setTab] = useState<TabId>("programmes");
 
   return (
-    <div className="min-h-screen bg-[#F2F3EF] text-ink dark:bg-[#121314]">
-      <header className="sticky top-0 z-40 border-b border-[#141716]/[0.08] bg-[#F2F3EF]/92 backdrop-blur-md dark:border-[#2C3034] dark:bg-[#121314]/92">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-ink dark:bg-[var(--bg-canvas)]">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/92 backdrop-blur-md dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)]/92">
         <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-[#109868]/20 bg-[#0E7C5B]/[0.08] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.1] dark:text-[#15A374]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-[var(--accent)]/20 bg-[var(--accent)]/[0.08] text-[var(--accent)] dark:border-[var(--accent)]/20 dark:bg-[var(--accent)]/[0.1] dark:text-[var(--accent)]">
                 <ShieldCheck className="h-5 w-5" strokeWidth={1.8} />
               </div>
               <div>
@@ -149,7 +149,7 @@ export function AdminConsole(props: {
               <span className={cn(
                 "ml-1 hidden rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold sm:inline-flex",
                 props.dbStatus === "connected"
-                  ? "border-[#109868]/25 bg-[#0E7C5B]/[0.07] text-[#0E7C5B] dark:border-[#15A374]/25 dark:bg-[#15A374]/[0.1] dark:text-[#15A374]"
+                  ? "border-[var(--accent)]/25 bg-[var(--accent)]/[0.07] text-[var(--accent)] dark:border-[var(--accent)]/25 dark:bg-[var(--accent)]/[0.1] dark:text-[var(--accent)]"
                   : "border-[#8F4912]/20 bg-[#F7E8D8]/70 text-[#8F4912] dark:border-[#F3E6C8]/15 dark:bg-[#2A2418] dark:text-[#F3E6C8]"
               )}>
                 {props.dbStatus === "connected" ? "DB Connected" : props.dbConfigured ? "DB Fallback" : "DB Not Configured"}
@@ -157,8 +157,8 @@ export function AdminConsole(props: {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="hidden items-center gap-2 rounded-full border border-[#141716]/[0.08] bg-white/70 px-3 py-2 dark:border-[#2C3034] dark:bg-[#1A1C1E] md:flex">
-                <Database className="h-3.5 w-3.5 text-[#0E7C5B] dark:text-[#15A374]" strokeWidth={1.8} />
+              <div className="hidden items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-white/70 px-3 py-2 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] md:flex">
+                <Database className="h-3.5 w-3.5 text-[var(--accent)] dark:text-[var(--accent)]" strokeWidth={1.8} />
                 <span className="font-mono text-[10px] text-body tabular-nums">
                   <span className="font-semibold text-ink">{props.stats.institutes}</span> Institutes
                 </span>
@@ -176,7 +176,7 @@ export function AdminConsole(props: {
                 </span>
               </div>
               <ThemeToggle />
-              <Link href="/" className="inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] bg-white/70 px-3.5 py-2 text-[12px] font-semibold text-ink transition-colors hover:bg-[#141716]/[0.03] dark:border-[#2C3034] dark:bg-[#1A1C1E] dark:hover:bg-[#222528]">
+              <Link href="/" className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-white/70 px-3.5 py-2 text-[12px] font-semibold text-ink transition-colors hover:bg-[var(--text-ink)]/[0.03] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] dark:hover:bg-[var(--bg-surface)]">
                 View Live Site
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
               </Link>
@@ -199,8 +199,8 @@ export function AdminConsole(props: {
                   className={cn(
                     "inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[12px] font-semibold transition-colors",
                     active
-                      ? "border-[#0E7C5B] bg-[#0E7C5B] text-white dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]"
-                      : "border-[#141716]/[0.1] bg-white/70 text-body hover:text-ink dark:border-[#2C3034] dark:bg-[#1A1C1E] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]"
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-white dark:border-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]"
+                      : "border-[var(--border-hairline)] bg-white/70 text-body hover:text-ink dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] dark:text-[var(--text-muted)] dark:hover:text-[var(--text-ink)]"
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -314,12 +314,12 @@ function ProgrammesTab({ rows }: { rows: AdminProgrammeRow[] }) {
           <h2 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-ink">Programmes, Fees &amp; Closing Merits</h2>
           <p className="mt-1 text-sm text-body">Search and edit published programme fees, eligibility, and latest closing aggregate across KPK institutes.</p>
         </div>
-        <div className="rounded-[14px] border border-[#141716]/[0.08] bg-white/70 px-3 py-2 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+        <div className="rounded-[14px] border border-[var(--border-hairline)] bg-white/70 px-3 py-2 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
           <p className="font-mono text-[10px] text-body tabular-nums">Showing <span className="font-semibold text-ink">{filtered.length}</span> / {rows.length}</p>
         </div>
       </div>
 
-      <div className="grid gap-3 rounded-[20px] border border-[#141716]/[0.08] bg-white/70 p-4 dark:border-[#2C3034] dark:bg-[#1A1C1E] md:grid-cols-[1fr_180px_180px]">
+      <div className="grid gap-3 rounded-[20px] border border-[var(--border-hairline)] bg-white/70 p-4 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] md:grid-cols-[1fr_180px_180px]">
         <label className="block">
           <span className="field-label">Search institute or programme</span>
           <div className="relative mt-1.5">
@@ -341,40 +341,40 @@ function ProgrammesTab({ rows }: { rows: AdminProgrammeRow[] }) {
         </label>
       </div>
 
-      <div className="overflow-hidden rounded-[20px] border border-[#141716]/[0.08] bg-white/70 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+      <div className="overflow-hidden rounded-[20px] border border-[var(--border-hairline)] bg-white/70 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1100px] border-separate border-spacing-0 text-left">
             <thead>
               <tr className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
-                <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Institute</th>
-                <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Programme</th>
-                <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Semester Fee</th>
-                <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Admission Fee</th>
-                <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Min Inter %</th>
-                <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Latest Closing %</th>
-                <th className="border-b border-[#141716]/[0.08] px-4 py-3 text-right dark:border-[#2C3034]">Action</th>
+                <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Institute</th>
+                <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Programme</th>
+                <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Semester Fee</th>
+                <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Admission Fee</th>
+                <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Min Inter %</th>
+                <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Latest Closing %</th>
+                <th className="border-b border-[var(--border-hairline)] px-4 py-3 text-right dark:border-[var(--border-hairline)]">Action</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((r) => (
-                <tr key={r.id} className="text-[12px] text-ink hover:bg-[#141716]/[0.02] dark:hover:bg-white/[0.02]">
-                  <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-[#2C3034]">
+                <tr key={r.id} className="text-[12px] text-ink hover:bg-[var(--text-ink)]/[0.02] dark:hover:bg-white/[0.02]">
+                  <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-[var(--border-hairline)]">
                     <div className="font-semibold">{r.instituteName}</div>
                     <div className="mt-0.5 text-[10px] text-body">{r.instituteDistrict} · {r.instituteSector}</div>
                   </td>
-                  <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-[#2C3034]">
+                  <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-[var(--border-hairline)]">
                     <div className="font-medium">{r.name}</div>
                     <div className="mt-0.5 text-[10px] text-body">{r.category}</div>
                   </td>
-                  <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top font-mono tabular-nums dark:border-[#2C3034]">{r.semesterFee == null ? "—" : formatPkr(r.semesterFee)}</td>
-                  <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top font-mono tabular-nums dark:border-[#2C3034]">{r.admissionFee == null ? "—" : formatPkr(r.admissionFee)}</td>
-                  <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top font-mono tabular-nums dark:border-[#2C3034]">{r.minInterPercentage.toFixed(2)}%</td>
-                  <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-[#2C3034]">
+                  <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top font-mono tabular-nums dark:border-[var(--border-hairline)]">{r.semesterFee == null ? "—" : formatPkr(r.semesterFee)}</td>
+                  <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top font-mono tabular-nums dark:border-[var(--border-hairline)]">{r.admissionFee == null ? "—" : formatPkr(r.admissionFee)}</td>
+                  <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top font-mono tabular-nums dark:border-[var(--border-hairline)]">{r.minInterPercentage.toFixed(2)}%</td>
+                  <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-[var(--border-hairline)]">
                     <div className="font-mono tabular-nums">{r.latestClosingAggregate == null ? "—" : `${r.latestClosingAggregate.toFixed(2)}%`}</div>
                     {r.latestMeritYear ? <div className="mt-0.5 text-[10px] text-body">{r.latestMeritSession ?? r.latestMeritYear}{r.latestMeritListNumber ? ` · List ${r.latestMeritListNumber}` : ""}</div> : null}
                   </td>
-                  <td className="border-b border-[#141716]/[0.06] px-4 py-3 text-right align-top dark:border-[#2C3034]">
-                    <button type="button" onClick={() => openEdit(r)} className="inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] bg-transparent px-3 py-1.5 text-[11px] font-semibold text-ink hover:bg-[#141716]/[0.03] dark:border-[#2C3034] dark:hover:bg-white/[0.04]">
+                  <td className="border-b border-[var(--border-hairline)] px-4 py-3 text-right align-top dark:border-[var(--border-hairline)]">
+                    <button type="button" onClick={() => openEdit(r)} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-transparent px-3 py-1.5 text-[11px] font-semibold text-ink hover:bg-[var(--text-ink)]/[0.03] dark:border-[var(--border-hairline)] dark:hover:bg-white/[0.04]">
                       <Pencil className="h-3 w-3" strokeWidth={1.8} /> Edit
                     </button>
                   </td>
@@ -389,15 +389,15 @@ function ProgrammesTab({ rows }: { rows: AdminProgrammeRow[] }) {
       </div>
 
       {editing ? (
-        <div className="fixed inset-0 z-[90] flex justify-end bg-[#121314]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Edit programme">
-          <div className="h-full w-full max-w-xl overflow-y-auto border-l border-[#141716]/[0.1] bg-[#F7F8F5] p-5 shadow-2xl dark:border-[#2C3034] dark:bg-[#181A1C] sm:p-6">
+        <div className="fixed inset-0 z-[90] flex justify-end bg-[var(--bg-canvas)]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Edit programme">
+          <div className="h-full w-full max-w-xl overflow-y-auto border-l border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-2xl dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0E7C5B] dark:text-[#15A374]">Edit Programme</p>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)] dark:text-[var(--accent)]">Edit Programme</p>
                 <h3 className="mt-1 text-lg font-bold tracking-[-0.02em] text-ink">{editing.name}</h3>
                 <p className="mt-1 text-[12px] text-body">{editing.instituteName} · {editing.instituteDistrict}</p>
               </div>
-              <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#141716]/[0.1] text-body hover:text-ink dark:border-[#2C3034]">
+              <button type="button" onClick={() => setEditing(null)} aria-label="Close" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-hairline)] text-body hover:text-ink dark:border-[var(--border-hairline)]">
                 <X className="h-4 w-4" strokeWidth={1.8} />
               </button>
             </div>
@@ -422,16 +422,16 @@ function ProgrammesTab({ rows }: { rows: AdminProgrammeRow[] }) {
               </label>
 
               {msg ? (
-                <div className={cn("rounded-[12px] border px-3 py-2.5 text-[12px]", msg.type === "ok" ? "border-[#109868]/20 bg-[#EAF6F1] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#12201B] dark:text-[#15A374]" : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F] dark:border-[#F87171]/20 dark:bg-[#2A1616] dark:text-[#FCA5A5]")}>
+                <div className={cn("rounded-[12px] border px-3 py-2.5 text-[12px]", msg.type === "ok" ? "border-[var(--accent)]/20 bg-[var(--bg-surface)] text-[var(--accent)] dark:border-[var(--accent)]/20 dark:bg-[var(--bg-surface)] dark:text-[var(--accent)]" : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F] dark:border-[#F87171]/20 dark:bg-[#2A1616] dark:text-[#FCA5A5]")}>
                   {msg.text}
                 </div>
               ) : null}
 
               <div className="flex items-center gap-2 pt-2">
-                <button type="button" onClick={save} disabled={pending} className="inline-flex items-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B6349] disabled:opacity-60 dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#129067]">
+                <button type="button" onClick={save} disabled={pending} className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent)] disabled:opacity-60 dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)] dark:hover:bg-[var(--accent)]">
                   {pending ? "Saving..." : "Save to DB"}
                 </button>
-                <button type="button" onClick={() => setEditing(null)} className="inline-flex items-center gap-2 rounded-full border border-[#141716]/[0.1] px-5 py-3 text-sm font-semibold text-ink dark:border-[#2C3034]">
+                <button type="button" onClick={() => setEditing(null)} className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] px-5 py-3 text-sm font-semibold text-ink dark:border-[var(--border-hairline)]">
                   Close
                 </button>
               </div>
@@ -553,14 +553,14 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
         </div>
         <div className="flex flex-wrap gap-2">
           {(["ALL", "VERIFIED", "AWAITING"] as const).map((f) => (
-            <button key={f} type="button" onClick={() => setFilter(f)} className={cn("rounded-full border px-3 py-2 text-[11px] font-semibold transition-colors", filter === f ? "border-[#0E7C5B] bg-[#0E7C5B] text-white dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]" : "border-[#141716]/[0.1] bg-white/70 text-body dark:border-[#2C3034] dark:bg-[#1A1C1E]")}>
+            <button key={f} type="button" onClick={() => setFilter(f)} className={cn("rounded-full border px-3 py-2 text-[11px] font-semibold transition-colors", filter === f ? "border-[var(--accent)] bg-[var(--accent)] text-white dark:border-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)]" : "border-[var(--border-hairline)] bg-white/70 text-body dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]")}>
               {f === "ALL" ? "All" : f === "VERIFIED" ? "Verified" : "Awaiting Notice"}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="rounded-[20px] border border-[#141716]/[0.08] bg-white/70 p-4 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+      <div className="rounded-[20px] border border-[var(--border-hairline)] bg-white/70 p-4 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
         <label className="block">
           <span className="field-label">Search institute / test / session</span>
           <div className="relative mt-1.5">
@@ -575,34 +575,34 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
           <h3 className="text-base font-bold tracking-[-0.02em] text-ink">Entrance Test Schedules</h3>
           <span className="font-mono text-[10px] text-body tabular-nums">{filteredTests.length} shown</span>
         </div>
-        <div className="overflow-hidden rounded-[20px] border border-[#141716]/[0.08] bg-white/70 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+        <div className="overflow-hidden rounded-[20px] border border-[var(--border-hairline)] bg-white/70 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1050px] border-separate border-spacing-0 text-left">
               <thead>
                 <tr className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Test</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Session</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Registration Closes</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Test Date</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Status</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Last Verified</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 text-right dark:border-[#2C3034]">Action</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Test</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Session</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Registration Closes</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Test Date</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Status</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Last Verified</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 text-right dark:border-[var(--border-hairline)]">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredTests.map((t) => (
-                  <tr key={t.id} className="text-[12px] text-ink hover:bg-[#141716]/[0.02] dark:hover:bg-white/[0.02]">
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-[#2C3034]">
+                  <tr key={t.id} className="text-[12px] text-ink hover:bg-[var(--text-ink)]/[0.02] dark:hover:bg-white/[0.02]">
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-[var(--border-hairline)]">
                       <div className="font-semibold">{t.title}</div>
                       <div className="mt-0.5 text-[10px] text-body">{t.testCode} · {t.conductingBody}</div>
                     </td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-[#2C3034]">{t.sessionLabel}</td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[#2C3034]">{fmtDate(t.registrationClosesAt)}</td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[#2C3034]">{fmtDate(t.testDate)}</td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-[#2C3034]"><StatusPill ok={t.isOfficialVerified} label={t.isOfficialVerified ? "Verified" : "Awaiting notice"} /></td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top font-mono text-[11px] tabular-nums text-body dark:border-[#2C3034]">{fmtDate(t.lastVerifiedAt)}</td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 text-right align-top dark:border-[#2C3034]">
-                      <button type="button" onClick={() => openTest(t)} className="inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] px-3 py-1.5 text-[11px] font-semibold text-ink hover:bg-[#141716]/[0.03] dark:border-[#2C3034] dark:hover:bg-white/[0.04]"><Pencil className="h-3 w-3" strokeWidth={1.8} /> Edit</button>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-[var(--border-hairline)]">{t.sessionLabel}</td>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[var(--border-hairline)]">{fmtDate(t.registrationClosesAt)}</td>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[var(--border-hairline)]">{fmtDate(t.testDate)}</td>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-[var(--border-hairline)]"><StatusPill ok={t.isOfficialVerified} label={t.isOfficialVerified ? "Verified" : "Awaiting notice"} /></td>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top font-mono text-[11px] tabular-nums text-body dark:border-[var(--border-hairline)]">{fmtDate(t.lastVerifiedAt)}</td>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 text-right align-top dark:border-[var(--border-hairline)]">
+                      <button type="button" onClick={() => openTest(t)} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-3 py-1.5 text-[11px] font-semibold text-ink hover:bg-[var(--text-ink)]/[0.03] dark:border-[var(--border-hairline)] dark:hover:bg-white/[0.04]"><Pencil className="h-3 w-3" strokeWidth={1.8} /> Edit</button>
                     </td>
                   </tr>
                 ))}
@@ -618,36 +618,36 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
           <h3 className="text-base font-bold tracking-[-0.02em] text-ink">Admission Cycles (30 Institutes)</h3>
           <span className="font-mono text-[10px] text-body tabular-nums">{filteredCycles.length} shown</span>
         </div>
-        <div className="overflow-hidden rounded-[20px] border border-[#141716]/[0.08] bg-white/70 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+        <div className="overflow-hidden rounded-[20px] border border-[var(--border-hairline)] bg-white/70 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1150px] border-separate border-spacing-0 text-left">
               <thead>
                 <tr className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Institute</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Intake Session</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Opens</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Closes</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Entry Test</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Status</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Last Verified</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 text-right dark:border-[#2C3034]">Action</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Institute</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Intake Session</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Opens</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Closes</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Entry Test</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Status</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Last Verified</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 text-right dark:border-[var(--border-hairline)]">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredCycles.map((c) => (
-                  <tr key={c.id} className="text-[12px] text-ink hover:bg-[#141716]/[0.02] dark:hover:bg-white/[0.02]">
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-[#2C3034]">
+                  <tr key={c.id} className="text-[12px] text-ink hover:bg-[var(--text-ink)]/[0.02] dark:hover:bg-white/[0.02]">
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-[var(--border-hairline)]">
                       <div className="font-semibold">{c.instituteName}</div>
                       <div className="mt-0.5 text-[10px] text-body">{c.instituteDistrict} · {c.offersSpringIntake ? "Spring + Fall" : "Fall only"}</div>
                     </td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-[#2C3034]">{c.intakeSession}</td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[#2C3034]">{fmtDate(c.opensAt)}</td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[#2C3034]">{fmtDate(c.closesAt)}</td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[#2C3034]">{fmtDate(c.entryTestDate)}</td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-[#2C3034]"><StatusPill ok={c.isOfficialVerified} label={c.isOfficialVerified ? "Verified" : "Awaiting notice"} /></td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top font-mono text-[11px] tabular-nums text-body dark:border-[#2C3034]">{fmtDate(c.lastVerifiedAt)}</td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 text-right align-top dark:border-[#2C3034]">
-                      <button type="button" onClick={() => openCycle(c)} className="inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] px-3 py-1.5 text-[11px] font-semibold text-ink hover:bg-[#141716]/[0.03] dark:border-[#2C3034] dark:hover:bg-white/[0.04]"><Pencil className="h-3 w-3" strokeWidth={1.8} /> Edit</button>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-[var(--border-hairline)]">{c.intakeSession}</td>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[var(--border-hairline)]">{fmtDate(c.opensAt)}</td>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[var(--border-hairline)]">{fmtDate(c.closesAt)}</td>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[var(--border-hairline)]">{fmtDate(c.entryTestDate)}</td>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-[var(--border-hairline)]"><StatusPill ok={c.isOfficialVerified} label={c.isOfficialVerified ? "Verified" : "Awaiting notice"} /></td>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top font-mono text-[11px] tabular-nums text-body dark:border-[var(--border-hairline)]">{fmtDate(c.lastVerifiedAt)}</td>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 text-right align-top dark:border-[var(--border-hairline)]">
+                      <button type="button" onClick={() => openCycle(c)} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-3 py-1.5 text-[11px] font-semibold text-ink hover:bg-[var(--text-ink)]/[0.03] dark:border-[var(--border-hairline)] dark:hover:bg-white/[0.04]"><Pencil className="h-3 w-3" strokeWidth={1.8} /> Edit</button>
                     </td>
                   </tr>
                 ))}
@@ -659,15 +659,15 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
       </section>
 
       {editingCycle ? (
-        <div className="fixed inset-0 z-[90] flex justify-end bg-[#121314]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Edit admission cycle">
-          <div className="h-full w-full max-w-xl overflow-y-auto border-l border-[#141716]/[0.1] bg-[#F7F8F5] p-5 shadow-2xl dark:border-[#2C3034] dark:bg-[#181A1C] sm:p-6">
+        <div className="fixed inset-0 z-[90] flex justify-end bg-[var(--bg-canvas)]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Edit admission cycle">
+          <div className="h-full w-full max-w-xl overflow-y-auto border-l border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-2xl dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0E7C5B] dark:text-[#15A374]">Edit Admission Cycle</p>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)] dark:text-[var(--accent)]">Edit Admission Cycle</p>
                 <h3 className="mt-1 text-lg font-bold tracking-[-0.02em] text-ink">{editingCycle.instituteName}</h3>
                 <p className="mt-1 text-[12px] text-body">{editingCycle.instituteDistrict} · Typical: {editingCycle.typicalAnnualWindow}</p>
               </div>
-              <button type="button" onClick={() => setEditingCycle(null)} aria-label="Close" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#141716]/[0.1] text-body hover:text-ink dark:border-[#2C3034]"><X className="h-4 w-4" strokeWidth={1.8} /></button>
+              <button type="button" onClick={() => setEditingCycle(null)} aria-label="Close" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-hairline)] text-body hover:text-ink dark:border-[var(--border-hairline)]"><X className="h-4 w-4" strokeWidth={1.8} /></button>
             </div>
             <div className="mt-5 space-y-4">
               <label className="block"><span className="field-label">Intake session</span><input value={cycleDraft.intakeSession} onChange={(e) => setCycleDraft((d) => ({ ...d, intakeSession: e.target.value }))} className="field-input mt-1.5" placeholder="Spring 2027 / Fall 2027" /></label>
@@ -675,19 +675,19 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
               <label className="block"><span className="field-label">Closes at</span><input type="datetime-local" value={cycleDraft.closesAt} onChange={(e) => setCycleDraft((d) => ({ ...d, closesAt: e.target.value }))} className="field-input mt-1.5" /></label>
               <label className="block"><span className="field-label">Entry test date</span><input type="datetime-local" value={cycleDraft.entryTestDate} onChange={(e) => setCycleDraft((d) => ({ ...d, entryTestDate: e.target.value }))} className="field-input mt-1.5" /></label>
               <label className="block"><span className="field-label">Official portal URL</span><input value={cycleDraft.officialPortalUrl} onChange={(e) => setCycleDraft((d) => ({ ...d, officialPortalUrl: e.target.value }))} className="field-input mt-1.5" /></label>
-              <label className="flex items-center justify-between gap-3 rounded-[14px] border border-[#141716]/[0.08] bg-white/70 p-3 dark:border-[#2C3034] dark:bg-[#121314]/50">
+              <label className="flex items-center justify-between gap-3 rounded-[14px] border border-[var(--border-hairline)] bg-white/70 p-3 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)]/50">
                 <div>
                   <p className="text-[13px] font-semibold text-ink">Officially verified</p>
                   <p className="mt-0.5 text-[11px] text-body">Mark true only when confirmed from the official notice/portal.</p>
                 </div>
-                <input type="checkbox" checked={cycleDraft.isOfficialVerified} onChange={(e) => setCycleDraft((d) => ({ ...d, isOfficialVerified: e.target.checked }))} className="h-4 w-4 accent-[#0E7C5B]" />
+                <input type="checkbox" checked={cycleDraft.isOfficialVerified} onChange={(e) => setCycleDraft((d) => ({ ...d, isOfficialVerified: e.target.checked }))} className="h-4 w-4 accent-[var(--accent)]" />
               </label>
 
-              {msg ? <div className={cn("rounded-[12px] border px-3 py-2.5 text-[12px]", msg.type === "ok" ? "border-[#109868]/20 bg-[#EAF6F1] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#12201B] dark:text-[#15A374]" : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F] dark:border-[#F87171]/20 dark:bg-[#2A1616] dark:text-[#FCA5A5]")}>{msg.text}</div> : null}
+              {msg ? <div className={cn("rounded-[12px] border px-3 py-2.5 text-[12px]", msg.type === "ok" ? "border-[var(--accent)]/20 bg-[var(--bg-surface)] text-[var(--accent)] dark:border-[var(--accent)]/20 dark:bg-[var(--bg-surface)] dark:text-[var(--accent)]" : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F] dark:border-[#F87171]/20 dark:bg-[#2A1616] dark:text-[#FCA5A5]")}>{msg.text}</div> : null}
 
               <div className="flex items-center gap-2 pt-2">
-                <button type="button" onClick={saveCycle} disabled={pending} className="inline-flex items-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B6349] disabled:opacity-60 dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#129067]">{pending ? "Saving..." : "Save to DB"}</button>
-                <button type="button" onClick={() => setEditingCycle(null)} className="inline-flex items-center gap-2 rounded-full border border-[#141716]/[0.1] px-5 py-3 text-sm font-semibold text-ink dark:border-[#2C3034]">Close</button>
+                <button type="button" onClick={saveCycle} disabled={pending} className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent)] disabled:opacity-60 dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)] dark:hover:bg-[var(--accent)]">{pending ? "Saving..." : "Save to DB"}</button>
+                <button type="button" onClick={() => setEditingCycle(null)} className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] px-5 py-3 text-sm font-semibold text-ink dark:border-[var(--border-hairline)]">Close</button>
               </div>
               <p className="text-[10px] leading-relaxed text-body">On save: updates cycle, stamps <span className="font-mono">lastVerifiedAt</span>, and revalidates <span className="font-mono">/deadlines</span>.</p>
             </div>
@@ -696,34 +696,34 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
       ) : null}
 
       {editingTest ? (
-        <div className="fixed inset-0 z-[90] flex justify-end bg-[#121314]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Edit entrance test">
-          <div className="h-full w-full max-w-xl overflow-y-auto border-l border-[#141716]/[0.1] bg-[#F7F8F5] p-5 shadow-2xl dark:border-[#2C3034] dark:bg-[#181A1C] sm:p-6">
+        <div className="fixed inset-0 z-[90] flex justify-end bg-[var(--bg-canvas)]/35 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Edit entrance test">
+          <div className="h-full w-full max-w-xl overflow-y-auto border-l border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-2xl dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0E7C5B] dark:text-[#15A374]">Edit Entrance Test</p>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)] dark:text-[var(--accent)]">Edit Entrance Test</p>
                 <h3 className="mt-1 text-lg font-bold tracking-[-0.02em] text-ink">{editingTest.title}</h3>
                 <p className="mt-1 text-[12px] text-body">{editingTest.testCode} · {editingTest.conductingBody}</p>
               </div>
-              <button type="button" onClick={() => setEditingTest(null)} aria-label="Close" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#141716]/[0.1] text-body hover:text-ink dark:border-[#2C3034]"><X className="h-4 w-4" strokeWidth={1.8} /></button>
+              <button type="button" onClick={() => setEditingTest(null)} aria-label="Close" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-hairline)] text-body hover:text-ink dark:border-[var(--border-hairline)]"><X className="h-4 w-4" strokeWidth={1.8} /></button>
             </div>
             <div className="mt-5 space-y-4">
               <label className="block"><span className="field-label">Session label</span><input value={testDraft.sessionLabel} onChange={(e) => setTestDraft((d) => ({ ...d, sessionLabel: e.target.value }))} className="field-input mt-1.5" placeholder="2026 Cycle / Spring 2027" /></label>
               <label className="block"><span className="field-label">Registration closes at</span><input type="datetime-local" value={testDraft.registrationClosesAt} onChange={(e) => setTestDraft((d) => ({ ...d, registrationClosesAt: e.target.value }))} className="field-input mt-1.5" /></label>
               <label className="block"><span className="field-label">Test date</span><input type="datetime-local" value={testDraft.testDate} onChange={(e) => setTestDraft((d) => ({ ...d, testDate: e.target.value }))} className="field-input mt-1.5" /></label>
               <label className="block"><span className="field-label">Official URL</span><input value={testDraft.officialUrl} onChange={(e) => setTestDraft((d) => ({ ...d, officialUrl: e.target.value }))} className="field-input mt-1.5" /></label>
-              <label className="flex items-center justify-between gap-3 rounded-[14px] border border-[#141716]/[0.08] bg-white/70 p-3 dark:border-[#2C3034] dark:bg-[#121314]/50">
+              <label className="flex items-center justify-between gap-3 rounded-[14px] border border-[var(--border-hairline)] bg-white/70 p-3 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)]/50">
                 <div>
                   <p className="text-[13px] font-semibold text-ink">Officially verified</p>
                   <p className="mt-0.5 text-[11px] text-body">Mark true only when confirmed from the official notice/portal.</p>
                 </div>
-                <input type="checkbox" checked={testDraft.isOfficialVerified} onChange={(e) => setTestDraft((d) => ({ ...d, isOfficialVerified: e.target.checked }))} className="h-4 w-4 accent-[#0E7C5B]" />
+                <input type="checkbox" checked={testDraft.isOfficialVerified} onChange={(e) => setTestDraft((d) => ({ ...d, isOfficialVerified: e.target.checked }))} className="h-4 w-4 accent-[var(--accent)]" />
               </label>
 
-              {msg ? <div className={cn("rounded-[12px] border px-3 py-2.5 text-[12px]", msg.type === "ok" ? "border-[#109868]/20 bg-[#EAF6F1] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#12201B] dark:text-[#15A374]" : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F] dark:border-[#F87171]/20 dark:bg-[#2A1616] dark:text-[#FCA5A5]")}>{msg.text}</div> : null}
+              {msg ? <div className={cn("rounded-[12px] border px-3 py-2.5 text-[12px]", msg.type === "ok" ? "border-[var(--accent)]/20 bg-[var(--bg-surface)] text-[var(--accent)] dark:border-[var(--accent)]/20 dark:bg-[var(--bg-surface)] dark:text-[var(--accent)]" : "border-[#B42318]/15 bg-[#FDECEC] text-[#9A2A1F] dark:border-[#F87171]/20 dark:bg-[#2A1616] dark:text-[#FCA5A5]")}>{msg.text}</div> : null}
 
               <div className="flex items-center gap-2 pt-2">
-                <button type="button" onClick={saveTest} disabled={pending} className="inline-flex items-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B6349] disabled:opacity-60 dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#129067]">{pending ? "Saving..." : "Save to DB"}</button>
-                <button type="button" onClick={() => setEditingTest(null)} className="inline-flex items-center gap-2 rounded-full border border-[#141716]/[0.1] px-5 py-3 text-sm font-semibold text-ink dark:border-[#2C3034]">Close</button>
+                <button type="button" onClick={saveTest} disabled={pending} className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent)] disabled:opacity-60 dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)] dark:hover:bg-[var(--accent)]">{pending ? "Saving..." : "Save to DB"}</button>
+                <button type="button" onClick={() => setEditingTest(null)} className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] px-5 py-3 text-sm font-semibold text-ink dark:border-[var(--border-hairline)]">Close</button>
               </div>
               <p className="text-[10px] leading-relaxed text-body">On save: updates schedule, stamps <span className="font-mono">lastVerifiedAt</span>, and revalidates <span className="font-mono">/deadlines</span>.</p>
             </div>
@@ -781,13 +781,13 @@ function AlertsTab({ rows }: { rows: AdminAlertRow[] }) {
           <h2 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-ink">Student Deadline Alerts</h2>
           <p className="mt-1 text-sm text-body">“Notify me when open” subscriptions from the database, grouped by institute and contact type.</p>
         </div>
-        <button type="button" onClick={exportCsv} className="inline-flex items-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B6349] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#129067]">
+        <button type="button" onClick={exportCsv} className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)] dark:hover:bg-[var(--accent)]">
           <Download className="h-4 w-4" strokeWidth={1.8} />
           Export CSV
         </button>
       </div>
 
-      <div className="grid gap-3 rounded-[20px] border border-[#141716]/[0.08] bg-white/70 p-4 dark:border-[#2C3034] dark:bg-[#1A1C1E] md:grid-cols-[1fr_220px_220px]">
+      <div className="grid gap-3 rounded-[20px] border border-[var(--border-hairline)] bg-white/70 p-4 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] md:grid-cols-[1fr_220px_220px]">
         <label className="block">
           <span className="field-label">Search alerts</span>
           <div className="relative mt-1.5">
@@ -812,7 +812,7 @@ function AlertsTab({ rows }: { rows: AdminAlertRow[] }) {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[360px_minmax(0,1fr)]">
-        <div className="rounded-[20px] border border-[#141716]/[0.08] bg-white/70 p-4 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+        <div className="rounded-[20px] border border-[var(--border-hairline)] bg-white/70 p-4 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold tracking-[-0.01em] text-ink">Subscribers per institute</h3>
             <span className="font-mono text-[10px] text-body tabular-nums">{groupedCounts.length} groups</span>
@@ -821,10 +821,10 @@ function AlertsTab({ rows }: { rows: AdminAlertRow[] }) {
             {groupedCounts.length === 0 ? (
               <p className="text-[12px] text-body">No alerts yet.</p>
             ) : groupedCounts.map((g) => (
-              <div key={g.instituteName} className="rounded-[12px] border border-[#141716]/[0.07] bg-[#F7F8F6] px-3 py-2.5 dark:border-[#2C3034] dark:bg-[#121314]/50">
+              <div key={g.instituteName} className="rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2.5 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)]/50">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-[12px] font-medium leading-snug text-ink">{g.instituteName}</p>
-                  <span className="font-mono text-[12px] font-bold tabular-nums text-[#0E7C5B] dark:text-[#15A374]">{g.total}</span>
+                  <span className="font-mono text-[12px] font-bold tabular-nums text-[var(--accent)] dark:text-[var(--accent)]">{g.total}</span>
                 </div>
                 <p className="mt-1 font-mono text-[10px] text-body tabular-nums">Email {g.email} · WhatsApp {g.whatsapp}</p>
               </div>
@@ -832,8 +832,8 @@ function AlertsTab({ rows }: { rows: AdminAlertRow[] }) {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-[20px] border border-[#141716]/[0.08] bg-white/70 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
-          <div className="flex items-center justify-between gap-3 border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">
+        <div className="overflow-hidden rounded-[20px] border border-[var(--border-hairline)] bg-white/70 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">
             <div>
               <h3 className="text-sm font-bold tracking-[-0.01em] text-ink">Alert subscriptions</h3>
               <p className="mt-0.5 text-[11px] text-body">CSV export sanitizes formula-triggering cells (`=`, `+`, `-`, `@`).</p>
@@ -844,28 +844,28 @@ function AlertsTab({ rows }: { rows: AdminAlertRow[] }) {
             <table className="w-full min-w-[860px] border-separate border-spacing-0 text-left">
               <thead>
                 <tr className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Institute</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Intake Session</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Contact Type</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Contact Value</th>
-                  <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-[#2C3034]">Created</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Institute</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Intake Session</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Contact Type</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Contact Value</th>
+                  <th className="border-b border-[var(--border-hairline)] px-4 py-3 dark:border-[var(--border-hairline)]">Created</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((r) => (
-                  <tr key={r.id} className="text-[12px] text-ink hover:bg-[#141716]/[0.02] dark:hover:bg-white/[0.02]">
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-[#2C3034]">
+                  <tr key={r.id} className="text-[12px] text-ink hover:bg-[var(--text-ink)]/[0.02] dark:hover:bg-white/[0.02]">
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-[var(--border-hairline)]">
                       <div className="font-medium">{r.instituteName}</div>
                       <div className="mt-0.5 font-mono text-[10px] text-body">{r.instituteSlug}</div>
                     </td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-[#2C3034]">{r.intakeSession}</td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-[#2C3034]">
-                      <span className={cn("inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold", r.contactType === "WHATSAPP" ? "border-[#109868]/20 bg-[#EAF6F1] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#12201B] dark:text-[#15A374]" : "border-[#141716]/[0.1] text-body dark:border-[#2C3034]")}>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-[var(--border-hairline)]">{r.intakeSession}</td>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top dark:border-[var(--border-hairline)]">
+                      <span className={cn("inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold", r.contactType === "WHATSAPP" ? "border-[var(--accent)]/20 bg-[var(--bg-surface)] text-[var(--accent)] dark:border-[var(--accent)]/20 dark:bg-[var(--bg-surface)] dark:text-[var(--accent)]" : "border-[var(--border-hairline)] text-body dark:border-[var(--border-hairline)]")}>
                         {r.contactType}
                       </span>
                     </td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[#2C3034]">{r.contactValue}</td>
-                    <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top font-mono text-[11px] tabular-nums text-body dark:border-[#2C3034]">{fmtDate(r.createdAt)}</td>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top font-mono text-[11px] tabular-nums dark:border-[var(--border-hairline)]">{r.contactValue}</td>
+                    <td className="border-b border-[var(--border-hairline)] px-4 py-3 align-top font-mono text-[11px] tabular-nums text-body dark:border-[var(--border-hairline)]">{fmtDate(r.createdAt)}</td>
                   </tr>
                 ))}
                 {filtered.length === 0 ? (

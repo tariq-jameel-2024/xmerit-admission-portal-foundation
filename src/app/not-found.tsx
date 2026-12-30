@@ -16,14 +16,14 @@ export default function NotFound() {
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-full border border-[#141716]/[0.1] bg-transparent px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-[#141716]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
+          className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-transparent px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-[var(--text-ink)]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.6} />
           Back to home
         </Link>
         <Link
           href="/merit-calculator"
-          className="inline-flex items-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068]"
+          className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent)] dark:bg-[var(--accent)] dark:text-[var(--bg-canvas)] dark:hover:bg-[var(--accent)]"
         >
           <Calculator className="h-4 w-4" strokeWidth={1.6} />
           Calculate aggregate

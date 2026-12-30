@@ -33,7 +33,7 @@ export function InstituteCard({ bundle, delay = 0 }: InstituteCardProps) {
     <HoverLift delay={delay} className="h-full">
       <Link
         href={`/institutes/${institute.slug}`}
-        className="bento-card group flex h-full flex-col p-5 transition-colors duration-150 hover:bg-white dark:hover:bg-[#222528]"
+        className="bento-card group flex h-full flex-col p-5 transition-colors duration-150 hover:bg-white dark:hover:bg-[var(--bg-surface)]"
       >
         <div className="flex items-start gap-3">
           <span
@@ -41,7 +41,7 @@ export function InstituteCard({ bundle, delay = 0 }: InstituteCardProps) {
               "flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border text-[11px] font-bold tracking-[-0.01em]",
               institute.type === "COLLEGE"
                 ? "border-[#8F4912]/15 bg-[#F7E8D8] text-[#8F4912] dark:border-[#F3E6C8]/15 dark:bg-[#2A2418] dark:text-[#F3E6C8]"
-                : "border-[#0E7C5B]/15 bg-[#0E7C5B]/[0.07] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.08] dark:text-[#15A374]",
+                : "border-[var(--accent)]/15 bg-[var(--accent)]/[0.07] text-[var(--accent)] dark:border-[var(--accent)]/20 dark:bg-[var(--accent)]/[0.08] dark:text-[var(--accent)]",
             )}
           >
             {initialsFor(institute.shortName)}
@@ -60,7 +60,7 @@ export function InstituteCard({ bundle, delay = 0 }: InstituteCardProps) {
         </div>
 
         <div className="mt-3 flex flex-wrap gap-1.5">
-          <span className="pill border border-[#141716]/[0.08] bg-transparent px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-body dark:border-white/[0.09]">
+          <span className="pill border border-[var(--border-hairline)] bg-transparent px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-body dark:border-white/[0.09]">
             {institute.type === "COLLEGE"
               ? institute.sector === "SEMI_GOVT"
                 ? "Autonomous college"
@@ -68,7 +68,7 @@ export function InstituteCard({ bundle, delay = 0 }: InstituteCardProps) {
               : "University"}
           </span>
           {institute.hasHostel ? (
-            <span className="pill border border-[#141716]/[0.08] bg-transparent px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-body dark:border-white/[0.09]">
+            <span className="pill border border-[var(--border-hairline)] bg-transparent px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-body dark:border-white/[0.09]">
               Hostel
             </span>
           ) : null}
@@ -87,7 +87,7 @@ export function InstituteCard({ bundle, delay = 0 }: InstituteCardProps) {
           {institute.bestForFields.slice(0, 2).map((field) => (
             <span
               key={field}
-              className="pill border border-[#141716]/[0.07] bg-white/50 px-2.5 py-1 text-[10px] font-medium text-body dark:border-white/[0.08] dark:bg-white/[0.02]"
+              className="pill border border-[var(--border-hairline)] bg-white/50 px-2.5 py-1 text-[10px] font-medium text-body dark:border-white/[0.08] dark:bg-white/[0.02]"
             >
               {field}
             </span>
