@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { AdvisorDockTrigger } from "@/components/AdvisorDockTrigger";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { ShortlistProvider } from "@/context/ShortlistContext";
@@ -83,6 +84,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {children}
           </main>
           <Footer />
+          <AdvisorDockTrigger />
         </ShortlistProvider>
       </body>
     </html>

@@ -16,7 +16,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useShortlist } from "@/context/ShortlistContext";
-import { OPEN_ADVISOR_EVENT } from "@/lib/advisor/events";
+import { emitAdvisorState, OPEN_ADVISOR_EVENT } from "@/lib/advisor/events";
 import type {
   AdvisorApiMessage,
   AdvisorApiResponse,
@@ -759,6 +759,7 @@ export function AdvisorDrawer() {
   }, [open]);
 
   useEffect(() => {
+    emitAdvisorState(open);
     if (!open) return;
     const t = setTimeout(() => inputRef.current?.focus(), 60);
     const prev = document.body.style.overflow;

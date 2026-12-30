@@ -416,17 +416,6 @@ export function Navbar() {
               <Search className="h-[15px] w-[15px]" strokeWidth={1.75} />
             </button>
 
-            {/* Ask Advisor utility */}
-            <button
-              type="button"
-              onClick={() => openAdvisorDrawer({ source: "navbar" })}
-              title="Ask xMerit Advisor (Ctrl+J)"
-              className="hidden h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[7px] border border-[#DCDFE4] bg-[#F8F9FA] px-3 text-[12px] font-medium text-[#0B0D10] transition-colors hover:border-[#DC2626] dark:border-[#2E3238] dark:bg-[#1E2024] dark:text-[#F9FAFB] dark:hover:border-[#EF4444] md:inline-flex"
-            >
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-[1px] bg-[#DC2626] dark:bg-[#EF4444]" />
-              Ask Advisor
-            </button>
-
             {/* Desktop precision theme toggle */}
             <div className="hidden lg:block">
               <ThemeToggle />
@@ -608,7 +597,7 @@ export function Navbar() {
 
                   <div className="mt-3 border-t border-[#E2E4E8] px-2 pb-2 pt-3 dark:border-[#282C32]">
                     <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5A6270] dark:text-[#9CA3AF]">
-                      Tools &amp; Appearance
+                      Quick Tools &amp; Appearance
                     </p>
                   </div>
 
@@ -627,7 +616,7 @@ export function Navbar() {
                         </span>
                         <div className="min-w-0">
                           <p className="text-[13px] font-semibold text-[#0B0D10] dark:text-[#F9FAFB]">
-                            Ask Advisor
+                            Ask xMerit Advisor
                           </p>
                           <p className="truncate text-[11px] text-[#5A6270] dark:text-[#9CA3AF]">
                             Merits, fees, waivers &amp; BISE guide (EN / Urdu)

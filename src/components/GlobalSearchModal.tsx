@@ -651,6 +651,32 @@ export function GlobalSearchModal({
               </div>
             ) : null}
 
+            <button
+              type="button"
+              onClick={() => {
+                const qText = query.trim();
+                onClose();
+                openAdvisorDrawer({
+                  source: "search",
+                  prompt: qText || undefined,
+                });
+              }}
+              className="flex w-full cursor-pointer items-center justify-between gap-2 border-t border-[#E2E4E8] bg-[#F8F9FA] px-4 py-2.5 text-left text-[12px] font-medium text-[#1F242D] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C] dark:border-[#282C32] dark:bg-[#141618] dark:text-[#E5E7EB] dark:hover:bg-[rgba(239,68,68,0.10)] dark:hover:text-[#FCA5A5]"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-[1px] bg-[#DC2626] dark:bg-[#EF4444]" />
+                <span className="truncate">
+                  Have marks or budget questions?{" "}
+                  <span className="font-semibold text-[#DC2626] dark:text-[#EF4444]">
+                    Ask xMerit Advisor →
+                  </span>
+                </span>
+              </span>
+              <kbd className="hidden shrink-0 rounded-[4px] border border-[#E2E4E8] bg-white px-1.5 py-0.5 font-mono text-[10px] text-body dark:border-[#282C32] dark:bg-[#1F2226] sm:inline-block">
+                Ctrl J
+              </kbd>
+            </button>
+
             <div className="flex items-center justify-between gap-3 border-t border-[#E2E4E8] px-4 py-2.5 text-[10px] text-body dark:border-[#282C32]">
               <div className="flex items-center gap-3">
                 <span className="hidden sm:inline"><kbd className="font-mono">↑↓</kbd> navigate</span>
