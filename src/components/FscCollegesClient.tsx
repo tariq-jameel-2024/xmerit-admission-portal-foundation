@@ -198,11 +198,11 @@ export function FscCollegesClient({ colleges }: { colleges: readonly FscCollege[
                   </p>
                   <p className="mt-1 text-[11px] text-body">1st Year + 2nd Year total</p>
                 </div>
-                <div className="flex flex-col items-start lg:items-stretch">
-                  <a href={college.applyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0E7C5B] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0B6349] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068]">
+                <div className="flex flex-col items-stretch sm:items-start lg:items-stretch">
+                  <a href={college.applyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0E7C5B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0B6349] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068] sm:w-auto">
                     Apply on official portal <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
-                  <p className="mt-1.5 font-mono text-[10px] tracking-[0.01em] text-body/80 dark:text-[#9CA3AF] lg:text-center">{college.applyDomainLabel}</p>
+                  <p className="mt-1.5 font-mono text-[10px] tracking-[0.01em] text-body/80 dark:text-[#9CA3AF] text-center sm:text-left lg:text-center">{college.applyDomainLabel}</p>
                 </div>
               </div>
             </div>

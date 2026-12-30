@@ -303,7 +303,7 @@ export function HedCollegesClient({ colleges }: { colleges: readonly InstituteBu
           </div>
           <Link
             href="/merit-calculator"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0E7C5B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068]"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0E7C5B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068] sm:w-auto"
           >
             <Calculator className="h-3.5 w-3.5" strokeWidth={1.7} />
             Calculate aggregate

@@ -100,17 +100,17 @@ export function ShortlistClient() {
             Save up to 6 options, compare them side by side, share on WhatsApp, or print a clean A4 dossier for family review. Data stays on this device.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={onPrint} className="inline-flex items-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B6349] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#129067]">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
+          <button type="button" onClick={onPrint} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B6349] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#129067] sm:w-auto">
             <Printer className="h-4 w-4" strokeWidth={1.8} />
             Download Parents PDF
           </button>
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[#141716]/[0.1] bg-white/70 px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-[#141716]/[0.03] dark:border-[#2C3034] dark:bg-[#1A1C1E] dark:hover:bg-[#22262A]">
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#141716]/[0.1] bg-white/70 px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-[#141716]/[0.03] dark:border-[#2C3034] dark:bg-[#1A1C1E] dark:hover:bg-[#22262A] sm:w-auto">
             <MessageCircle className="h-4 w-4" strokeWidth={1.8} />
             Share on WhatsApp
           </a>
           {items.length > 0 ? (
-            <button type="button" onClick={clear} className="inline-flex items-center gap-2 rounded-full border border-[#141716]/[0.1] bg-transparent px-4 py-3 text-sm font-semibold text-body transition-colors hover:text-[#9A2A1F] dark:border-[#2C3034]">
+            <button type="button" onClick={clear} className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#141716]/[0.1] bg-transparent px-4 py-3 text-sm font-semibold text-body transition-colors hover:text-[#9A2A1F] dark:border-[#2C3034] sm:w-auto">
               <Trash2 className="h-4 w-4" strokeWidth={1.8} />
               Clear
             </button>
@@ -192,9 +192,9 @@ export function ShortlistClient() {
             <div className="mt-4 rounded-[16px] border border-dashed border-[#141716]/[0.14] bg-[#F7F8F6] p-6 text-center dark:border-[#2C3034] dark:bg-[#121314]/40">
               <p className="text-sm font-semibold text-ink">No saved options yet</p>
               <p className="mt-1 text-[12px] text-body">Use “Save to Plan” on calculator results, programme pages, or FSc college tracks.</p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2 no-print">
-                <Link href="/merit-calculator" className="rounded-full bg-[#0E7C5B] px-4 py-2 text-[12px] font-semibold text-white dark:bg-[#15A374] dark:text-[#121314]">Open Merit Calculator</Link>
-                <Link href="/universities" className="rounded-full border border-[#141716]/[0.1] px-4 py-2 text-[12px] font-semibold text-ink dark:border-[#2C3034]">Browse Universities</Link>
+              <div className="mt-4 flex w-full flex-col gap-2 no-print sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
+                <Link href="/merit-calculator" className="inline-flex w-full items-center justify-center rounded-full bg-[#0E7C5B] px-4 py-2.5 text-[12px] font-semibold text-white dark:bg-[#15A374] dark:text-[#121314] sm:w-auto">Open Merit Calculator</Link>
+                <Link href="/universities" className="inline-flex w-full items-center justify-center rounded-full border border-[#141716]/[0.1] px-4 py-2.5 text-[12px] font-semibold text-ink dark:border-[#2C3034] sm:w-auto">Browse Universities</Link>
               </div>
             </div>
           ) : (

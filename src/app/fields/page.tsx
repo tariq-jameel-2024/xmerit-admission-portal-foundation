@@ -157,7 +157,7 @@ export default async function FieldsPage({ searchParams }: FieldsPageProps) {
 
             <Link
               href={compareHref}
-              className="mt-3.5 inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0E7C5B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068]"
+              className="mt-3.5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0E7C5B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068] sm:w-auto"
             >
               Compare Top 3 in Field
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -168,10 +168,10 @@ export default async function FieldsPage({ searchParams }: FieldsPageProps) {
 
       {guide ? <FieldGuideView guide={guide} /> : null}
 
-      <div className="flex flex-wrap items-center gap-3 px-1">
+      <div className="flex w-full flex-col gap-3 px-1 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
         <Link
           href="/merit-calculator"
-          className="inline-flex items-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068]"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068] sm:w-auto"
         >
           <GraduationCap className="h-4 w-4" strokeWidth={1.8} />
           Check my aggregate

@@ -418,7 +418,7 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#0E7C5B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068]"
+            className="mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0E7C5B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068] sm:w-auto"
           >
             Reset filters
             <X className="h-3.5 w-3.5" strokeWidth={2.6} />
@@ -464,7 +464,7 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
       {/* ── Programmes comparison table ──────────────────────────────────── */}
       {showProgrammes && filtered.length > 0 ? (
         <section aria-label="Programme comparison" className="space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-3 px-1">
+          <div className="flex flex-col gap-3 px-1 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
             <div>
               <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-body">
                 <Table2 className="h-3 w-3 text-brand" strokeWidth={1.6} />
@@ -480,7 +480,7 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
             </div>
             <Link
               href="/merit-calculator"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#0E7C5B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068]"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0E7C5B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068] sm:w-auto"
             >
               <Calculator className="h-3.5 w-3.5" strokeWidth={1.6} />
               Calculate aggregate

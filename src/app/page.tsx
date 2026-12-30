@@ -245,10 +245,10 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="mt-auto flex flex-wrap items-center gap-3">
+            <div className="mt-auto flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Link
                 href="/merit-calculator"
-                className="inline-flex items-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068] sm:w-auto"
               >
                 Open merit calculator
                 <ArrowRight className="h-4 w-4" strokeWidth={1.8} />

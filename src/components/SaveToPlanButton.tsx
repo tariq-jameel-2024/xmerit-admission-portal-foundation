@@ -49,7 +49,7 @@ export function SaveToPlanButton({
         saved
           ? "border-[#109868]/30 bg-[#0E7C5B]/[0.08] text-[#0E7C5B] dark:border-[#15A374]/25 dark:bg-[#15A374]/[0.1] dark:text-[#15A374]"
           : "border-[#141716]/[0.1] bg-white/70 text-body hover:border-[#109868]/45 hover:text-[#0E7C5B] dark:border-[#2C3034] dark:bg-[#1A1C1E] dark:text-[#9CA3AF] dark:hover:border-[#15A374]/45 dark:hover:text-[#15A374]",
-        compact && "px-2.5 py-1.5 text-[10px]",
+        compact ? "px-2.5 py-1.5 text-[10px]" : "w-full justify-center sm:w-auto",
         className,
       )}
       title={saved ? "Saved to your plan" : "Save to plan"}
