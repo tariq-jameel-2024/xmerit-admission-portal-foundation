@@ -14,15 +14,15 @@ export function HeroSearchTrigger() {
       type="button"
       onClick={openSearch}
       aria-label="Open search"
-      className="group mt-6 flex h-12 w-full max-w-2xl cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[#161A18]/[0.12] bg-white/75 px-4 text-left shadow-[0_1px_2px_rgba(20,23,22,0.04)] backdrop-blur-sm transition-all duration-200 hover:border-[#109868]/45 hover:bg-white dark:border-[#2C3034] dark:bg-[#1A1C1E] dark:hover:border-[#15A374]/50 dark:hover:bg-[#222528]"
+      className="group mt-6 flex h-11 w-full max-w-2xl cursor-pointer items-center justify-between gap-3 rounded-[8px] border border-[#E2E4E8] bg-[#F6F6F4] px-3.5 text-left transition-colors duration-150 hover:border-[#DC2626]/45 hover:bg-white dark:border-[#282C32] dark:bg-[#1F2226] dark:hover:border-[#EF4444]/50 dark:hover:bg-[#17191C]"
     >
-      <span className="flex min-w-0 flex-1 items-center gap-3">
+      <span className="flex min-w-0 flex-1 items-center gap-2.5">
         <Search
-          className="h-4 w-4 shrink-0 text-body transition-colors group-hover:text-[#0E7C5B] dark:group-hover:text-[#15A374]"
+          className="h-4 w-4 shrink-0 text-[#5A6270] transition-colors group-hover:text-[#DC2626] dark:text-[#9CA3AF] dark:group-hover:text-[#EF4444]"
           strokeWidth={1.8}
         />
-        <span className="min-w-0 flex-1 truncate text-[13px] text-body/85 sm:text-sm">
-          Search 30 KPK universities, BS colleges, fields, or semester fees...
+        <span className="min-w-0 flex-1 truncate text-[13px] text-[#5A6270] dark:text-[#9CA3AF] sm:text-sm">
+          Search 30+ KPK universities, BS colleges, fields, or semester fees...
         </span>
       </span>
 
@@ -30,11 +30,14 @@ export function HeroSearchTrigger() {
         {QUICK_HINTS.map((hint) => (
           <span
             key={hint}
-            className="inline-flex items-center rounded-full border border-[#161A18]/[0.08] bg-[#F2F3EF]/90 px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.01em] text-body transition-colors group-hover:border-[#109868]/20 group-hover:text-ink dark:border-[#3A3F44] dark:bg-[#222528] dark:text-[#B7BFC7] dark:group-hover:border-[#15A374]/25 dark:group-hover:text-[#F3F4F6]"
+            className="inline-flex items-center rounded-[4px] border border-[#E2E4E8] bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#5A6270] transition-colors group-hover:border-[#C6CAD2] group-hover:text-[#0B0D10] dark:border-[#32363E] dark:bg-[#17191C] dark:text-[#9CA3AF] dark:group-hover:text-[#F9FAFB]"
           >
             {hint}
           </span>
         ))}
+        <kbd className="inline-flex items-center rounded-[4px] border border-[#D1D5DB] bg-[#F0F1F3] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#1F242D] dark:border-[#3A3F47] dark:bg-[#111214] dark:text-[#E5E7EB]">
+          Ctrl K
+        </kbd>
       </span>
     </button>
   );

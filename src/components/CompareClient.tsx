@@ -155,8 +155,8 @@ function sameSelection(selected: readonly string[], target: readonly string[]): 
 
 function monogramTone(institute: InstituteRecord): string {
   return institute.type === "COLLEGE"
-    ? "border-[#8F4912]/15 bg-[#F7E8D8] text-[#8F4912] dark:border-[#F3E6C8]/15 dark:bg-[#2A2418] dark:text-[#F3E6C8]"
-    : "border-[#0E7C5B]/15 bg-[#0E7C5B]/[0.07] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.08] dark:text-[#15A374]";
+    ? "border-[#E2E4E8] bg-[#F4F5F7] text-[#0B0D10] dark:border-[#2F333B] dark:bg-[#22252A] dark:text-[#F9FAFB]"
+    : "border-[#DC2626]/15 bg-[#DC2626]/[0.07] text-[#DC2626] dark:border-[#DC2626]/20 dark:bg-[#DC2626]/[0.08] dark:text-[#EF4444]";
 }
 
 function Monogram({
@@ -170,10 +170,10 @@ function Monogram({
 }) {
   const box =
     size === "sm"
-      ? "h-9 w-9 rounded-xl"
+      ? "h-9 w-9 rounded-[8px]"
       : size === "lg"
-        ? "h-12 w-12 rounded-[18px]"
-        : "h-10 w-10 rounded-2xl";
+        ? "h-12 w-12 rounded-[10px]"
+        : "h-10 w-10 rounded-[10px]";
   const text =
     monogram.length >= 4
       ? size === "sm"
@@ -199,7 +199,7 @@ function Monogram({
 function ClosingCell({ summary }: { summary: ClosingSummary | null }) {
   if (!summary) {
     return (
-      <span className="pill border border-[#141716]/[0.08] bg-transparent px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-body dark:border-white/[0.09]">
+      <span className="pill border border-[#E2E4E8] bg-transparent px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-body dark:border-white/[0.09]">
         Not offered
       </span>
     );
@@ -280,8 +280,8 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
   }, [selectedMetrics]);
 
   const rowLabelClass =
-    "sticky left-0 border-t border-[#141716]/[0.08] dark:border-white/[0.09] bg-white/90 px-4 py-3.5 text-left align-top text-[10px] font-bold uppercase tracking-[0.1em] text-body";
-  const cellClass = "border-t border-[#141716]/[0.08] dark:border-white/[0.09] px-4 py-3.5 align-top";
+    "sticky left-0 border-t border-[#E2E4E8] dark:border-white/[0.09] bg-white px-4 py-3.5 text-left align-top text-[10px] font-bold uppercase tracking-[0.1em] text-body";
+  const cellClass = "border-t border-[#E2E4E8] dark:border-white/[0.09] px-4 py-3.5 align-top";
 
   return (
     <div className="space-y-6">
@@ -290,7 +290,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
         title={
           <>
             Compare KPK{" "}
-            <span className="text-[#0E7C5B] dark:text-[#15A374]">institutes head-to-head</span>
+            <span className="text-[#DC2626] dark:text-[#EF4444]">institutes head-to-head</span>
           </>
         }
         description="Pick up to three universities or HED BS colleges. Inspect sector, accepted entry tests, semester fee spans, hostel availability, scholarships, and published closing merits side by side."
@@ -309,10 +309,10 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                     aria-pressed={active}
                     onClick={() => setSelected([...preset.slugs])}
                     className={cn(
-                      "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap transition-all",
+                      "inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap transition-all",
                       active
-                        ? "border-[#0E7C5B] bg-[#0E7C5B] text-white shadow-sm dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]"
-                        : "border-[#161A18]/[0.1] bg-[#F2F3EF]/85 text-body hover:border-[#109868]/50 hover:text-ink dark:border-[#2C3034] dark:bg-[#222528] dark:text-[#9CA3AF] dark:hover:border-[#15A374]/50 dark:hover:text-[#F3F4F6]",
+                        ? "border-[#DC2626] bg-[#DC2626] text-white shadow-sm dark:border-[#DC2626] dark:bg-[#DC2626] dark:text-white"
+                        : "border-[#E2E4E8] bg-[#FFFFFF]/85 text-body hover:border-[#DC2626]/50 hover:text-ink dark:border-[#282C32] dark:bg-[#1F2226] dark:text-[#9CA3AF] dark:hover:border-[#DC2626]/50 dark:hover:text-[#F9FAFB]",
                     )}
                   >
                     {preset.label}
@@ -328,7 +328,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
           </p>
         }
         rightWidget={
-          <div className="flex h-full flex-col justify-between rounded-[20px] border border-[#161A18]/[0.08] bg-[#F2F3EF]/80 p-4 dark:border-[#2C3034] dark:bg-[#121314]/85 sm:p-5">
+          <div className="flex h-full flex-col justify-between rounded-[10px] border border-[#E2E4E8] bg-[#FFFFFF]/80 p-4 dark:border-[#282C32] dark:bg-[#111214]/85 sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">
@@ -344,7 +344,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                   type="button"
                   disabled={selectedMetrics.length < 2}
                   onClick={swapOrder}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#161A18]/[0.1] bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:border-[#109868]/45 disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#2C3034] dark:bg-[#1A1C1E]"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-[5px] border border-[#E2E4E8] bg-white px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:border-[#DC2626]/45 disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#282C32] dark:bg-[#17191C]"
                 >
                   <ArrowLeftRight className="h-3 w-3" strokeWidth={1.8} />
                   Swap
@@ -353,7 +353,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                   type="button"
                   disabled={selectedMetrics.length === 0}
                   onClick={() => setSelected([])}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#161A18]/[0.1] bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-body transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#2C3034] dark:bg-[#1A1C1E]"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-[5px] border border-[#E2E4E8] bg-white px-2.5 py-1 text-[11px] font-semibold text-body transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#282C32] dark:bg-[#17191C]"
                 >
                   <X className="h-3 w-3" strokeWidth={1.8} />
                   Clear
@@ -365,12 +365,12 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
               {selectedMetrics.length > 0 ? (
                 selectedMetrics.map(({ bundle, monogram }, idx) => (
                   <div key={bundle.institute.id} className="flex items-center gap-2">
-                    <div className="relative flex flex-col items-center rounded-[14px] border border-[#161A18]/[0.08] bg-white/85 px-3 py-2.5 text-center dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+                    <div className="relative flex flex-col items-center rounded-[8px] border border-[#E2E4E8] bg-white px-3 py-2.5 text-center dark:border-[#282C32] dark:bg-[#17191C]">
                       <button
                         type="button"
                         onClick={() => toggle(bundle.institute.slug)}
                         aria-label={`Remove ${bundle.institute.shortName}`}
-                        className="absolute -right-1.5 -top-1.5 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border border-[#161A18]/[0.1] bg-white text-body shadow-sm hover:text-ink dark:border-[#2C3034] dark:bg-[#222528]"
+                        className="absolute -right-1.5 -top-1.5 flex h-5 w-5 cursor-pointer items-center justify-center rounded-[5px] border border-[#E2E4E8] bg-white text-body shadow-sm hover:text-ink dark:border-[#282C32] dark:bg-[#1F2226]"
                       >
                         <X className="h-2.5 w-2.5" strokeWidth={2} />
                       </button>
@@ -380,24 +380,24 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                       </span>
                     </div>
                     {idx < selectedMetrics.length - 1 ? (
-                      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#0E7C5B] dark:text-[#15A374]">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#DC2626] dark:text-[#EF4444]">
                         VS
                       </span>
                     ) : null}
                   </div>
                 ))
               ) : (
-                <p className="rounded-[12px] border border-dashed border-[#161A18]/[0.14] px-4 py-5 text-center text-xs text-body dark:border-[#2C3034]">
+                <p className="rounded-[12px] border border-dashed border-[#09090B]/[0.14] px-4 py-5 text-center text-xs text-body dark:border-[#282C32]">
                   Select 2 or 3 institutes from a matchup pill or below.
                 </p>
               )}
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-[12px] border border-[#161A18]/[0.07] bg-white/80 px-3 py-2.5 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-[12px] border border-[#E2E4E8] bg-white px-3 py-2.5 dark:border-[#282C32] dark:bg-[#17191C]">
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-body">
                 Lowest semester fee
               </span>
-              <span className="font-mono text-xs font-bold text-[#0E7C5B] tabular-nums dark:text-[#15A374]">
+              <span className="font-mono text-xs font-bold text-[#DC2626] tabular-nums dark:text-[#EF4444]">
                 {lowestFeeMatch && lowestFeeMatch.feeMin !== null
                   ? `${lowestFeeMatch.bundle.institute.shortName} · ${formatCompactPkr(lowestFeeMatch.feeMin)}`
                   : "—"}
@@ -427,10 +427,10 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
               className={cn(
                 "pill px-3 py-1.5 text-[11px] font-bold",
                 selected.length === 3
-                  ? "bg-[#0E7C5B] text-white dark:bg-[#15A374] dark:text-[#121314]"
+                  ? "bg-[#DC2626] text-white dark:bg-[#DC2626] dark:text-white"
                   : selected.length >= 2
-                    ? "border border-[#0E7C5B]/20 bg-[#0E7C5B]/[0.06] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.08] dark:text-[#15A374]"
-                    : "border border-[#141716]/[0.08] bg-transparent text-body dark:border-white/[0.09]",
+                    ? "border border-[#DC2626]/20 bg-[#DC2626]/[0.06] text-[#DC2626] dark:border-[#DC2626]/20 dark:bg-[#DC2626]/[0.08] dark:text-[#EF4444]"
+                    : "border border-[#E2E4E8] bg-transparent text-body dark:border-white/[0.09]",
               )}
             >
               {selected.length} of 3 selected
@@ -439,7 +439,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
               <button
                 type="button"
                 onClick={() => setSelected([])}
-                className="pill border border-[#141716]/[0.08] bg-transparent px-3 py-1.5 text-[11px] font-semibold text-body transition-colors hover:bg-[#141716]/[0.03] hover:text-ink dark:border-white/[0.09] dark:hover:bg-white/[0.04]"
+                className="pill border border-[#E2E4E8] bg-transparent px-3 py-1.5 text-[11px] font-semibold text-body transition-colors hover:bg-[#09090B]/[0.03] hover:text-ink dark:border-white/[0.09] dark:hover:bg-white/[0.04]"
               >
                 Clear
                 <X className="h-3 w-3" strokeWidth={1.6} />
@@ -455,7 +455,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
               return (
                 <span
                   key={institute.id}
-                  className="pill gap-2 border border-[#141716]/[0.08] bg-white/60 py-1.5 pl-1.5 pr-2 text-xs font-semibold text-ink dark:border-white/[0.09] dark:bg-white/[0.03]"
+                  className="pill gap-2 border border-[#E2E4E8] bg-[#F6F6F4] py-1.5 pl-1.5 pr-2 text-xs font-semibold text-ink dark:border-white/[0.09] dark:bg-white/[0.03]"
                 >
                   <Monogram institute={institute} monogram={monogram} size="sm" />
                   {institute.shortName}
@@ -463,7 +463,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                     type="button"
                     onClick={() => toggle(institute.slug)}
                     aria-label={`Remove ${institute.shortName}`}
-                    className="ml-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#141716]/[0.08] text-body transition-colors hover:bg-[#141716]/[0.05] hover:text-ink dark:border-white/[0.09] dark:hover:bg-white/[0.06]"
+                    className="ml-0.5 inline-flex h-5 w-5 items-center justify-center rounded-[5px] border border-[#E2E4E8] text-body transition-colors hover:bg-[#09090B]/[0.05] hover:text-ink dark:border-white/[0.09] dark:hover:bg-white/[0.06]"
                   >
                     <X className="h-3 w-3" strokeWidth={1.8} />
                   </button>
@@ -471,13 +471,13 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
               );
             })
           ) : (
-            <p className="rounded-[12px] border border-[#141716]/[0.08] bg-white/50 px-3.5 py-2 text-xs text-body dark:border-white/[0.09] dark:bg-white/[0.02]">
+            <p className="rounded-[12px] border border-[#E2E4E8] bg-[#F0F1F3] px-3.5 py-2 text-xs text-body dark:border-white/[0.09] dark:bg-white/[0.02]">
               No institutes selected. Choose a preset or pick from the list.
             </p>
           )}
         </div>
 
-        <div className="mt-4 flex flex-col gap-2.5 border-t border-[#141716]/[0.08] pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.09]">
+        <div className="mt-4 flex flex-col gap-2.5 border-t border-[#E2E4E8] pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.09]">
           <label className="relative block w-full sm:max-w-sm">
             <span className="sr-only">Search institutes to compare</span>
             <Search
@@ -489,7 +489,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search institute, district, or sector"
-              className="w-full rounded-full border border-[#141716]/[0.1] bg-white/60 dark:bg-white/[0.03] py-2.5 pl-10 pr-4 text-xs font-medium text-ink outline-none transition placeholder:text-body/70 focus:border-[#0E7C5B]/45 focus:ring-2 focus:ring-[#0E7C5B]/10 dark:border-white/[0.12] dark:bg-white/[0.03] dark:focus:border-[#15A374]/45 dark:focus:ring-[#15A374]/10"
+              className="w-full rounded-[8px] border border-[#E2E4E8] bg-[#F6F6F4] dark:bg-white/[0.03] py-2.5 pl-10 pr-4 text-xs font-medium text-ink outline-none transition placeholder:text-body/70 focus:border-[#DC2626]/45 focus:ring-2 focus:ring-[#DC2626]/10 dark:border-white/[0.12] dark:bg-white/[0.03] dark:focus:border-[#DC2626]/45 dark:focus:ring-[#DC2626]/10"
             />
           </label>
           <p className="text-[11px] text-body">
@@ -513,12 +513,12 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                   disabled={atLimit}
                   onClick={() => toggle(institute.slug)}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-[14px] border p-2.5 text-left transition-colors duration-150",
+                    "flex items-center gap-2.5 rounded-[8px] border p-2.5 text-left transition-colors duration-150",
                     isSelected
-                      ? "border-[#0E7C5B]/30 bg-[#0E7C5B]/[0.05] dark:border-[#15A374]/25 dark:bg-[#15A374]/[0.07]"
+                      ? "border-[#DC2626]/30 bg-[#DC2626]/[0.05] dark:border-[#DC2626]/25 dark:bg-[#DC2626]/[0.07]"
                       : atLimit
-                        ? "cursor-not-allowed border-[#141716]/[0.06] bg-transparent opacity-50 dark:border-white/[0.06]"
-                        : "border-[#141716]/[0.08] bg-white/50 hover:bg-white dark:border-white/[0.09] dark:bg-white/[0.02] dark:hover:bg-white/[0.04]",
+                        ? "cursor-not-allowed border-[#E2E4E8] bg-transparent opacity-50 dark:border-white/[0.06]"
+                        : "border-[#E2E4E8] bg-[#F0F1F3] hover:bg-white dark:border-white/[0.09] dark:bg-white/[0.02] dark:hover:bg-white/[0.04]",
                   )}
                 >
                   <Monogram institute={institute} monogram={initialsFor(institute.shortName)} size="sm" />
@@ -533,10 +533,10 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                   </span>
                   <span
                     className={cn(
-                      "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                      "flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
                       isSelected
-                        ? "border-[#0E7C5B] bg-[#0E7C5B] text-white dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]"
-                        : "border-[#141716]/[0.12] bg-transparent dark:border-white/[0.14]",
+                        ? "border-[#DC2626] bg-[#DC2626] text-white dark:border-[#DC2626] dark:bg-[#DC2626] dark:text-white"
+                        : "border-[#D1D5DB] bg-transparent dark:border-white/[0.14]",
                     )}
                   >
                     {isSelected ? (
@@ -550,7 +550,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
             })}
           </div>
           {selectorBundles.length === 0 ? (
-            <p className="rounded-[20px] bg-white/60 dark:bg-white/[0.03] p-6 text-center text-xs font-semibold text-body">
+            <p className="rounded-[10px] bg-[#F6F6F4] dark:bg-white/[0.03] p-6 text-center text-xs font-semibold text-body">
               No institutes match “{query}”.
             </p>
           ) : null}
@@ -574,7 +574,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
           </div>
           <Link
             href="/merit-calculator"
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0E7C5B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068] sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[#DC2626] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C] sm:w-auto"
           >
             Calculate aggregate
             <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -589,7 +589,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                   <tr>
                     <th
                       scope="col"
-                      className="w-[170px] border-b border-[#141716]/[0.08] px-4 py-4 align-bottom text-[10px] font-semibold uppercase tracking-[0.1em] text-body dark:border-white/[0.09]"
+                      className="w-[170px] border-b border-[#E2E4E8] px-4 py-4 align-bottom text-[10px] font-semibold uppercase tracking-[0.1em] text-body dark:border-white/[0.09]"
                     >
                       Criteria
                     </th>
@@ -606,7 +606,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                             <div className="min-w-0">
                               <Link
                                 href={`/institutes/${institute.slug}`}
-                                className="block text-sm font-bold leading-tight tracking-[-0.02em] text-ink transition-colors hover:text-[#0E7C5B]"
+                                className="block text-sm font-bold leading-tight tracking-[-0.02em] text-ink transition-colors hover:text-[#DC2626]"
                               >
                                 {institute.name}
                               </Link>
@@ -630,7 +630,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                       const institute = bundle.institute;
                       return (
                         <td key={institute.id} className={cellClass}>
-                          <span className="pill bg-white/60 dark:bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-body ring-1 ring-inset ring-[#161A18]/5">
+                          <span className="pill bg-[#F6F6F4] dark:bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-body ring-1 ring-inset ring-[#09090B]/5">
                             {institute.type === "COLLEGE" ? "HED College" : "University"} ·{" "}
                             {SECTOR_LABELS[institute.sector]}
                           </span>
@@ -657,7 +657,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                           {acceptedTests.map((test) => (
                             <span
                               key={test}
-                              className="pill bg-[#E4F1EC] px-2.5 py-1 text-[10px] font-bold text-[#0E7C5B]"
+                              className="pill bg-[#FEF2F2] px-2.5 py-1 text-[10px] font-bold text-[#DC2626]"
                             >
                               {test}
                             </span>
@@ -707,8 +707,8 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                             className={cn(
                               "pill px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em]",
                               hasHostel
-                                ? "bg-[#E4F1EC] text-[#0E7C5B]"
-                                : "bg-[#E5E9E5] text-[#5A635E] ring-1 ring-inset ring-[#5A635E]/10",
+                                ? "bg-[#FEF2F2] text-[#DC2626]"
+                                : "bg-[#F5F5F5] text-[#5A6270] ring-1 ring-inset ring-[#52525B]/10",
                             )}
                           >
                             {hasHostel ? "Hostel available" : "No hostel"}
@@ -734,7 +734,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                           {bundle.institute.bestForFields.map((field) => (
                             <span
                               key={field}
-                              className="pill bg-[#F9E8D9] px-2.5 py-1 text-[10px] font-bold text-[#9A4D14]"
+                              className="pill border border-[#E2E4E8] bg-[#F4F5F7] px-2 py-0.5 text-[11px] font-medium text-[#1F242D] dark:border-[#2E3238] dark:bg-[#202328] dark:text-[#E5E7EB]"
                             >
                               {field}
                             </span>
@@ -752,7 +752,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                     {selectedMetrics.map(({ bundle, maxWaiver, scholarshipCount }) => (
                       <td key={bundle.institute.id} className={cellClass}>
                         <p className="flex items-baseline gap-1">
-                          <span className="text-2xl font-extrabold leading-none tracking-[-0.04em] text-[#0E7C5B]">
+                          <span className="text-2xl font-extrabold leading-none tracking-[-0.04em] text-[#DC2626]">
                             {maxWaiver}%
                           </span>
                           <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-body">
@@ -820,7 +820,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
                       <td key={bundle.institute.id} className={cellClass}>
                         <Link
                           href={`/institutes/${bundle.institute.slug}`}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] px-3.5 py-2 text-[11px] font-semibold text-ink transition-colors hover:bg-[#141716]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
+                          className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#E2E4E8] px-3.5 py-2 text-[11px] font-semibold text-ink transition-colors hover:bg-[#09090B]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
                         >
                           View record
                           <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -834,7 +834,7 @@ export function CompareClient({ bundles, initialSlugs = [] }: CompareClientProps
           </div>
         ) : (
           <div className="bento-card flex flex-col items-center gap-3 px-6 py-12 text-center">
-            <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#141716]/[0.08] bg-white/60 text-ink dark:border-white/[0.09] dark:bg-white/[0.03]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#E2E4E8] bg-[#F6F6F4] text-ink dark:border-white/[0.09] dark:bg-white/[0.03]">
               <GitCompareArrows className="h-4 w-4" strokeWidth={1.6} />
             </span>
             <h3 className="text-lg font-semibold tracking-[-0.02em] text-ink">

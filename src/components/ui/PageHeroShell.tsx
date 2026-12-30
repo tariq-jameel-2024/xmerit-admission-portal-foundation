@@ -13,9 +13,9 @@ export interface PageHeroShellProps {
 }
 
 /**
- * Shared 12-column asymmetric Architectural Bento Hero for xMerit's primary routes.
- * Light: crisp white/90 + hairline border + subtle top-right micro-grid & emerald sheen.
- * Dark: matte charcoal #181A1C + #2C3034 border + subtle inner top highlight.
+ * Shared 12-column asymmetric Swiss-Architectural Bento Hero.
+ * Light: pure flat #FFFFFF + #E2E4E8 hairline border + top-right micro-grid.
+ * Dark: matte graphite #17191C + #282C32 hairline border + crisp top hairline.
  */
 export function PageHeroShell({
   eyebrow,
@@ -29,54 +29,47 @@ export function PageHeroShell({
   return (
     <section
       className={cn(
-        "relative overflow-hidden rounded-[24px] border border-[#161A18]/[0.08] bg-[rgba(255,255,255,0.9)] p-5 sm:rounded-[28px] sm:p-7 lg:p-9",
-        "shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(20,23,22,0.04),0_8px_24px_rgba(20,23,22,0.04)]",
-        "dark:border-[#2C3034] dark:bg-[#181A1C] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.28)]",
+        "relative overflow-hidden rounded-[12px] border border-[#E2E4E8] bg-white p-5 sm:p-7 lg:p-9",
+        "shadow-[0_1px_2px_rgba(0,0,0,0.03)]",
+        "dark:border-[#282C32] dark:bg-[#17191C] dark:shadow-[0_1px_2px_rgba(0,0,0,0.28)]",
         className,
       )}
     >
-      {/* Ultra-faint architectural dot/grid texture masked radially at top-right */}
+      {/* Ultra-faint architectural hairline grid masked radially at top-right */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-[0.035] dark:opacity-[0.045]"
         style={{
           backgroundImage:
-            "radial-gradient(currentColor 1px, transparent 1px), linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
-          backgroundSize: "24px 24px, 24px 24px, 24px 24px",
-          maskImage: "radial-gradient(ellipse 70% 75% at 92% 10%, black 15%, transparent 74%)",
+            "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
+          backgroundSize: "28px 28px",
+          maskImage: "radial-gradient(ellipse 68% 72% at 92% 8%, black 12%, transparent 72%)",
           WebkitMaskImage:
-            "radial-gradient(ellipse 70% 75% at 92% 10%, black 15%, transparent 74%)",
+            "radial-gradient(ellipse 68% 72% at 92% 8%, black 12%, transparent 72%)",
         }}
       />
 
-      {/* Soft #109868 ambient top-edge sheen (zero muddy blue/neon glow) */}
+      {/* Crisp crimson top accent hairline */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-24 right-[-6%] h-64 w-[52%] rounded-full bg-[#109868] opacity-[0.07] blur-3xl dark:opacity-[0.08]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#109868]/30 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#DC2626]/45 to-transparent dark:via-[#EF4444]/45"
       />
 
-      <div className="relative z-10 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch lg:gap-8">
+      <div className="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-8">
         <div className="flex min-w-0 flex-col justify-between gap-5 lg:col-span-7">
           <div>
-            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#161A18]/[0.08] bg-[#F2F3EF]/85 px-3 py-1.5 dark:border-[#2C3034] dark:bg-[#121314]/80">
-              <span className="relative flex h-1.5 w-1.5 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#109868] opacity-60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#109868]" />
-              </span>
-              <span className="truncate font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-body dark:text-[#9CA3AF] sm:text-[11px] sm:tracking-[0.14em]">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-[5px] border border-[#E2E4E8] bg-[#F0F1F3] px-2.5 py-1 dark:border-[#282C32] dark:bg-[#1F2226]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#DC2626] dark:bg-[#EF4444]" />
+              <span className="truncate font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5A6270] dark:text-[#9CA3AF] sm:text-[11px]">
                 {eyebrow}
               </span>
             </div>
 
-            <h1 className="mt-4 max-w-2xl text-[26px] font-bold leading-[1.12] tracking-[-0.025em] text-ink sm:text-3xl lg:text-[38px]">
+            <h1 className="mt-4 max-w-2xl text-[26px] font-bold leading-[1.12] tracking-[-0.03em] text-[#0B0D10] dark:text-[#F9FAFB] sm:text-3xl lg:text-[38px]">
               {title}
             </h1>
 
-            <p className="mt-3.5 max-w-2xl text-sm leading-relaxed text-body sm:text-[15px]">
+            <p className="mt-3.5 max-w-2xl text-sm leading-relaxed text-[#5A6270] dark:text-[#9CA3AF] sm:text-[15px]">
               {description}
             </p>
           </div>
@@ -84,7 +77,7 @@ export function PageHeroShell({
           {actions ? <div className="min-w-0 space-y-3">{actions}</div> : null}
 
           {meta ? (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#161A18]/[0.07] pt-3.5 text-[11px] text-body dark:border-[#2C3034]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#E2E4E8] pt-3.5 text-[11px] text-[#5A6270] dark:border-[#282C32] dark:text-[#9CA3AF]">
               {meta}
             </div>
           ) : null}

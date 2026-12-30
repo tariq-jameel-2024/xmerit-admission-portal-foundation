@@ -28,13 +28,13 @@ export function ProgrammeComparison({ bundles }: ProgrammeComparisonProps) {
         <table className="w-full min-w-[920px] border-separate border-spacing-0 text-left">
           <thead>
             <tr className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
-              <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-white/[0.09]">Programme</th>
-              <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-white/[0.09]">Institute</th>
-              <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-white/[0.09]">Weightage</th>
-              <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-white/[0.09]">Min. inter</th>
-              <th className="border-b border-[#141716]/[0.08] px-4 py-3 dark:border-white/[0.09]">Accepted test</th>
-              <th className="border-b border-[#141716]/[0.08] px-4 py-3 text-right dark:border-white/[0.09]">Closing merit</th>
-              <th className="border-b border-[#141716]/[0.08] px-4 py-3 text-right dark:border-white/[0.09]">Semester fee</th>
+              <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-white/[0.09]">Programme</th>
+              <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-white/[0.09]">Institute</th>
+              <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-white/[0.09]">Weightage</th>
+              <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-white/[0.09]">Min. inter</th>
+              <th className="border-b border-[#E2E4E8] px-4 py-3 dark:border-white/[0.09]">Accepted test</th>
+              <th className="border-b border-[#E2E4E8] px-4 py-3 text-right dark:border-white/[0.09]">Closing merit</th>
+              <th className="border-b border-[#E2E4E8] px-4 py-3 text-right dark:border-white/[0.09]">Semester fee</th>
             </tr>
           </thead>
           <tbody>
@@ -42,9 +42,9 @@ export function ProgrammeComparison({ bundles }: ProgrammeComparisonProps) {
               bundle.programs.map((program, index) => (
                 <tr
                   key={program.id}
-                  className="text-xs text-ink transition-colors hover:bg-[#141716]/[0.02] dark:hover:bg-white/[0.02]"
+                  className="text-xs text-ink transition-colors hover:bg-[#09090B]/[0.02] dark:hover:bg-white/[0.02]"
                 >
-                  <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-white/[0.07]">
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-white/[0.07]">
                     <Link href={`/institutes/${bundle.institute.slug}/programs/${slugifyProgram(program.name)}`} className="block font-semibold text-ink hover:text-brand">
                       {program.name}
                     </Link>
@@ -52,29 +52,29 @@ export function ProgrammeComparison({ bundles }: ProgrammeComparisonProps) {
                       {program.category}
                     </span>
                   </td>
-                  <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top dark:border-white/[0.07]">
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top dark:border-white/[0.07]">
                     <span className="block font-medium">{bundle.institute.shortName}</span>
                     <span className="mt-0.5 block text-[11px] text-body">
                       {bundle.institute.district}
                     </span>
                   </td>
-                  <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top font-mono text-[11px] text-body dark:border-white/[0.07]">
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] text-body dark:border-white/[0.07]">
                     {weightageLabel(bundle, index)}
                   </td>
-                  <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top font-mono text-[11px] text-ink dark:border-white/[0.07]">
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top font-mono text-[11px] text-ink dark:border-white/[0.07]">
                     {program.minInterPercentage}%
                   </td>
-                  <td className="border-b border-[#141716]/[0.06] px-4 py-3 align-top text-[11px] text-body dark:border-white/[0.07]">
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 align-top text-[11px] text-body dark:border-white/[0.07]">
                     {program.acceptedTests.join(" · ")}
                   </td>
-                  <td className="border-b border-[#141716]/[0.06] px-4 py-3 text-right align-top dark:border-white/[0.07]">
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 text-right align-top dark:border-white/[0.07]">
                     {program.latestMerit ? (
                       <span
                         className={cn(
                           "inline-flex rounded-md border px-2 py-1 font-mono text-[11px] font-medium",
                           bundle.institute.type === "COLLEGE"
-                            ? "border-[#8F4912]/15 bg-[#F7E8D8]/60 text-[#8F4912] dark:border-[#F3E6C8]/15 dark:bg-[#2A2418] dark:text-[#F3E6C8]"
-                            : "border-[#0E7C5B]/15 bg-[#0E7C5B]/[0.05] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.08] dark:text-[#15A374]",
+                            ? "border-[#E2E4E8] bg-[#F4F5F7] text-[#0B0D10] dark:border-[#2E3238] dark:bg-[#202328] dark:text-[#F9FAFB]"
+                            : "border-[#DC2626]/15 bg-[#DC2626]/[0.05] text-[#DC2626] dark:border-[#DC2626]/20 dark:bg-[#DC2626]/[0.08] dark:text-[#EF4444]",
                         )}
                       >
                         {program.latestMerit.closingAggregate.toFixed(2)}%
@@ -88,7 +88,7 @@ export function ProgrammeComparison({ bundles }: ProgrammeComparisonProps) {
                       </span>
                     ) : null}
                   </td>
-                  <td className="border-b border-[#141716]/[0.06] px-4 py-3 text-right align-top dark:border-white/[0.07]">
+                  <td className="border-b border-[#E2E4E8] px-4 py-3 text-right align-top dark:border-white/[0.07]">
                     <span className="font-mono text-[11px] text-ink">
                       {program.semesterFee !== null ? formatCompactPkr(program.semesterFee) : "—"}
                     </span>

@@ -83,7 +83,7 @@ export function ShortlistClient() {
           .print-only { display: block !important; }
           .print-card { box-shadow: none !important; border: 1px solid #d7dbd8 !important; background: #fff !important; }
           .print-table th, .print-table td { border-color: #cfd6d2 !important; color: #111 !important; }
-          a { color: #0E7C5B !important; text-decoration: none !important; }
+          a { color: #DC2626 !important; text-decoration: none !important; }
         }
         @media screen {
           .print-only { display: none; }
@@ -92,25 +92,25 @@ export function ShortlistClient() {
 
       <div className="no-print flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0E7C5B] dark:text-[#15A374]">Student &amp; Parent Planning</p>
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#DC2626] dark:text-[#EF4444]">Student &amp; Parent Planning</p>
           <h1 className="mt-2 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.04em] text-ink sm:text-[2.6rem]">
-            My Shortlist &amp; <span className="text-[#0E7C5B] dark:text-[#15A374]">Parents Decision PDF</span>
+            My Shortlist &amp; <span className="text-[#DC2626] dark:text-[#EF4444]">Parents Decision PDF</span>
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-body">
             Save up to 6 options, compare them side by side, share on WhatsApp, or print a clean A4 dossier for family review. Data stays on this device.
           </p>
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
-          <button type="button" onClick={onPrint} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B6349] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#129067] sm:w-auto">
+          <button type="button" onClick={onPrint} className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#EF4444] sm:w-auto">
             <Printer className="h-4 w-4" strokeWidth={1.8} />
             Download Parents PDF
           </button>
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#141716]/[0.1] bg-white/70 px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-[#141716]/[0.03] dark:border-[#2C3034] dark:bg-[#1A1C1E] dark:hover:bg-[#22262A] sm:w-auto">
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] border border-[#E2E4E8] bg-white px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-[#09090B]/[0.03] dark:border-[#282C32] dark:bg-[#17191C] dark:hover:bg-[#22262A] sm:w-auto">
             <MessageCircle className="h-4 w-4" strokeWidth={1.8} />
             Share on WhatsApp
           </a>
           {items.length > 0 ? (
-            <button type="button" onClick={clear} className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#141716]/[0.1] bg-transparent px-4 py-3 text-sm font-semibold text-body transition-colors hover:text-[#9A2A1F] dark:border-[#2C3034] sm:w-auto">
+            <button type="button" onClick={clear} className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] border border-[#E2E4E8] bg-transparent px-4 py-3 text-sm font-semibold text-body transition-colors hover:text-[#9A2A1F] dark:border-[#282C32] sm:w-auto">
               <Trash2 className="h-4 w-4" strokeWidth={1.8} />
               Clear
             </button>
@@ -119,15 +119,15 @@ export function ShortlistClient() {
       </div>
 
       <div id="xmerit-print-dossier" className="space-y-5">
-        <div className="print-card rounded-[28px] border border-[#141716]/[0.08] bg-white/72 p-5 shadow-sm dark:border-white/[0.09] dark:bg-[#1A1C1E] sm:p-6">
-          <div className="flex flex-col gap-4 border-b border-[#141716]/[0.08] pb-4 dark:border-white/[0.08] sm:flex-row sm:items-start sm:justify-between">
+        <div className="print-card rounded-[12px] border border-[#E2E4E8] bg-white p-5 shadow-sm dark:border-white/[0.09] dark:bg-[#17191C] sm:p-6">
+          <div className="flex flex-col gap-4 border-b border-[#E2E4E8] pb-4 dark:border-white/[0.08] sm:flex-row sm:items-start sm:justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#0E7C5B] text-white dark:bg-[#15A374] dark:text-[#121314]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#DC2626] text-white dark:bg-[#DC2626] dark:text-white">
                   <Bookmark className="h-4 w-4" strokeWidth={1.8} />
                 </div>
                 <div>
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0E7C5B] dark:text-[#15A374]">xMerit.pk</p>
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626] dark:text-[#EF4444]">xMerit.pk</p>
                   <h2 className="text-xl font-extrabold tracking-[-0.03em] text-ink sm:text-2xl">Student Admission &amp; Fee Dossier</h2>
                 </div>
               </div>
@@ -135,7 +135,7 @@ export function ShortlistClient() {
                 A parent-friendly summary of shortlisted options, merit position, fee/waiver estimates, and official verification links. Always confirm final admission, fee, and deadline on the official portal.
               </p>
             </div>
-            <div className="rounded-[14px] border border-[#141716]/[0.08] bg-[#F7F8F6] px-4 py-3 dark:border-[#2C3034] dark:bg-[#121314]/60">
+            <div className="rounded-[8px] border border-[#E2E4E8] bg-[#FAFAFA] px-4 py-3 dark:border-[#282C32] dark:bg-[#111214]/60">
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-body">Generated</p>
               <p className="mt-1 text-sm font-semibold text-ink">{generatedDate}</p>
               <p className="mt-1 text-[11px] text-body">Pakistan Time (PKT)</p>
@@ -144,7 +144,7 @@ export function ShortlistClient() {
 
           <div className="mt-4">
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-[#0E7C5B] dark:text-[#15A374]" strokeWidth={1.8} />
+              <Calendar className="h-4 w-4 text-[#DC2626] dark:text-[#EF4444]" strokeWidth={1.8} />
               <h3 className="text-sm font-bold tracking-[-0.01em] text-ink">Student Academic Snapshot</h3>
             </div>
             {snapshot ? (
@@ -155,7 +155,7 @@ export function ShortlistClient() {
                   { label: "Group & Gender", value: snapshot.studyGroup, sub: snapshot.gender },
                   { label: "Entry Test", value: snapshot.testScoreLabel, sub: snapshot.quotaLabel },
                 ].map((c) => (
-                  <div key={c.label} className="rounded-[14px] border border-[#141716]/[0.07] bg-[#F7F8F6] p-3 dark:border-[#2C3034] dark:bg-[#121314]/50">
+                  <div key={c.label} className="rounded-[8px] border border-[#E2E4E8] bg-[#FAFAFA] p-3 dark:border-[#282C32] dark:bg-[#111214]/50">
                     <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.1em] text-body">{c.label}</p>
                     <p className="mt-1 text-[13px] font-semibold text-ink break-words">{c.value}</p>
                     <p className="mt-0.5 text-[11px] text-body break-words">{c.sub}</p>
@@ -163,10 +163,10 @@ export function ShortlistClient() {
                 ))}
               </div>
             ) : (
-              <div className="mt-3 rounded-[14px] border border-dashed border-[#141716]/[0.14] bg-[#F7F8F6] p-4 dark:border-[#2C3034] dark:bg-[#121314]/40">
+              <div className="mt-3 rounded-[8px] border border-dashed border-[#09090B]/[0.14] bg-[#FAFAFA] p-4 dark:border-[#282C32] dark:bg-[#111214]/40">
                 <p className="text-sm font-medium text-ink">No calculator snapshot saved yet.</p>
                 <p className="mt-1 text-[12px] leading-relaxed text-body">
-                  Run the <Link href="/merit-calculator" className="font-semibold text-[#0E7C5B] underline underline-offset-2 dark:text-[#15A374]">Merit Calculator</Link> to attach your marks, test score, and quota to this dossier.
+                  Run the <Link href="/merit-calculator" className="font-semibold text-[#DC2626] underline underline-offset-2 dark:text-[#EF4444]">Merit Calculator</Link> to attach your marks, test score, and quota to this dossier.
                 </p>
               </div>
             )}
@@ -178,7 +178,7 @@ export function ShortlistClient() {
           </div>
         </div>
 
-        <div className="print-card rounded-[28px] border border-[#141716]/[0.08] bg-white/72 p-5 shadow-sm dark:border-white/[0.09] dark:bg-[#1A1C1E] sm:p-6">
+        <div className="print-card rounded-[12px] border border-[#E2E4E8] bg-white p-5 shadow-sm dark:border-white/[0.09] dark:bg-[#17191C] sm:p-6">
           <div className="flex items-end justify-between gap-3">
             <div>
               <h3 className="text-base font-bold tracking-[-0.02em] text-ink">Shortlisted Options ({items.length}/6)</h3>
@@ -189,12 +189,12 @@ export function ShortlistClient() {
           {!hydrated ? (
             <p className="mt-4 text-sm text-body">Loading shortlist…</p>
           ) : items.length === 0 ? (
-            <div className="mt-4 rounded-[16px] border border-dashed border-[#141716]/[0.14] bg-[#F7F8F6] p-6 text-center dark:border-[#2C3034] dark:bg-[#121314]/40">
+            <div className="mt-4 rounded-[10px] border border-dashed border-[#09090B]/[0.14] bg-[#FAFAFA] p-6 text-center dark:border-[#282C32] dark:bg-[#111214]/40">
               <p className="text-sm font-semibold text-ink">No saved options yet</p>
               <p className="mt-1 text-[12px] text-body">Use “Save to Plan” on calculator results, programme pages, or FSc college tracks.</p>
               <div className="mt-4 flex w-full flex-col gap-2 no-print sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
-                <Link href="/merit-calculator" className="inline-flex w-full items-center justify-center rounded-full bg-[#0E7C5B] px-4 py-2.5 text-[12px] font-semibold text-white dark:bg-[#15A374] dark:text-[#121314] sm:w-auto">Open Merit Calculator</Link>
-                <Link href="/universities" className="inline-flex w-full items-center justify-center rounded-full border border-[#141716]/[0.1] px-4 py-2.5 text-[12px] font-semibold text-ink dark:border-[#2C3034] sm:w-auto">Browse Universities</Link>
+                <Link href="/merit-calculator" className="inline-flex w-full items-center justify-center rounded-[8px] bg-[#DC2626] px-4 py-2.5 text-[12px] font-semibold text-white dark:bg-[#DC2626] dark:text-white sm:w-auto">Open Merit Calculator</Link>
+                <Link href="/universities" className="inline-flex w-full items-center justify-center rounded-[8px] border border-[#E2E4E8] px-4 py-2.5 text-[12px] font-semibold text-ink dark:border-[#282C32] sm:w-auto">Browse Universities</Link>
               </div>
             </div>
           ) : (
@@ -202,14 +202,14 @@ export function ShortlistClient() {
               <table className="print-table w-full min-w-[980px] border-separate border-spacing-0 text-left">
                 <thead>
                   <tr className="text-[10px] font-semibold uppercase tracking-[0.09em] text-body">
-                    <th className="border-b border-[#141716]/[0.1] px-3 py-2.5 dark:border-white/[0.1]">Institute</th>
-                    <th className="border-b border-[#141716]/[0.1] px-3 py-2.5 dark:border-white/[0.1]">Programme / Group</th>
-                    <th className="border-b border-[#141716]/[0.1] px-3 py-2.5 dark:border-white/[0.1]">Your Merit vs Closing %</th>
-                    <th className="border-b border-[#141716]/[0.1] px-3 py-2.5 dark:border-white/[0.1]">Original Fee</th>
-                    <th className="border-b border-[#141716]/[0.1] px-3 py-2.5 dark:border-white/[0.1]">Eligible Waiver &amp; Net Fee</th>
-                    <th className="border-b border-[#141716]/[0.1] px-3 py-2.5 dark:border-white/[0.1]">Hostel</th>
-                    <th className="border-b border-[#141716]/[0.1] px-3 py-2.5 dark:border-white/[0.1]">Official Portal</th>
-                    <th className="no-print border-b border-[#141716]/[0.1] px-3 py-2.5 text-right dark:border-white/[0.1]">Action</th>
+                    <th className="border-b border-[#E2E4E8] px-3 py-2.5 dark:border-white/[0.1]">Institute</th>
+                    <th className="border-b border-[#E2E4E8] px-3 py-2.5 dark:border-white/[0.1]">Programme / Group</th>
+                    <th className="border-b border-[#E2E4E8] px-3 py-2.5 dark:border-white/[0.1]">Your Merit vs Closing %</th>
+                    <th className="border-b border-[#E2E4E8] px-3 py-2.5 dark:border-white/[0.1]">Original Fee</th>
+                    <th className="border-b border-[#E2E4E8] px-3 py-2.5 dark:border-white/[0.1]">Eligible Waiver &amp; Net Fee</th>
+                    <th className="border-b border-[#E2E4E8] px-3 py-2.5 dark:border-white/[0.1]">Hostel</th>
+                    <th className="border-b border-[#E2E4E8] px-3 py-2.5 dark:border-white/[0.1]">Official Portal</th>
+                    <th className="no-print border-b border-[#E2E4E8] px-3 py-2.5 text-right dark:border-white/[0.1]">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -229,29 +229,29 @@ export function ShortlistClient() {
                     const waiverCell = (it.waiverPercent != null && it.waiverPercent > 0)
                       ? (
                         <div>
-                          <div className="text-[12px] font-semibold text-[#0E7C5B] dark:text-[#15A374]">{it.waiverPercent}% waiver</div>
+                          <div className="text-[12px] font-semibold text-[#DC2626] dark:text-[#EF4444]">{it.waiverPercent}% waiver</div>
                           <div className="mt-0.5 font-mono text-[11px] text-ink tabular-nums">{it.netFeeLabel || (it.netFee != null ? fmtPkr(it.netFee) : "—")}</div>
                         </div>
                       )
                       : <span className="text-[11px] text-body">{it.netFeeLabel || "No waiver matched"}</span>;
                     return (
                       <tr key={it.id} className="align-top text-[12px] text-ink">
-                        <td className="border-b border-[#141716]/[0.06] px-3 py-3 dark:border-white/[0.07]">
+                        <td className="border-b border-[#E2E4E8] px-3 py-3 dark:border-white/[0.07]">
                           <div className="font-semibold">{it.instituteShortName || it.instituteName}</div>
                           <div className="mt-0.5 text-[10px] text-body">{it.district || ""}</div>
                         </td>
-                        <td className="border-b border-[#141716]/[0.06] px-3 py-3 dark:border-white/[0.07]">
+                        <td className="border-b border-[#E2E4E8] px-3 py-3 dark:border-white/[0.07]">
                           <div className="font-medium leading-snug">{it.title}</div>
                           <div className="mt-0.5 text-[10px] uppercase tracking-[0.04em] text-body">{it.kind === "FSC_TRACK" ? "FSc Track" : "BS Programme"}</div>
                           {it.notes ? <div className="mt-1 text-[10px] text-body">{it.notes}</div> : null}
                         </td>
-                        <td className="border-b border-[#141716]/[0.06] px-3 py-3 dark:border-white/[0.07]">{meritCell}</td>
-                        <td className="border-b border-[#141716]/[0.06] px-3 py-3 font-mono text-[11px] tabular-nums dark:border-white/[0.07]">{it.originalFeeLabel || "—"}</td>
-                        <td className="border-b border-[#141716]/[0.06] px-3 py-3 dark:border-white/[0.07]">{waiverCell}</td>
-                        <td className="border-b border-[#141716]/[0.06] px-3 py-3 text-[11px] dark:border-white/[0.07]">{it.hostel === true ? "Yes" : it.hostel === false ? "No" : "Check portal"}</td>
-                        <td className="border-b border-[#141716]/[0.06] px-3 py-3 dark:border-white/[0.07]">
+                        <td className="border-b border-[#E2E4E8] px-3 py-3 dark:border-white/[0.07]">{meritCell}</td>
+                        <td className="border-b border-[#E2E4E8] px-3 py-3 font-mono text-[11px] tabular-nums dark:border-white/[0.07]">{it.originalFeeLabel || "—"}</td>
+                        <td className="border-b border-[#E2E4E8] px-3 py-3 dark:border-white/[0.07]">{waiverCell}</td>
+                        <td className="border-b border-[#E2E4E8] px-3 py-3 text-[11px] dark:border-white/[0.07]">{it.hostel === true ? "Yes" : it.hostel === false ? "No" : "Check portal"}</td>
+                        <td className="border-b border-[#E2E4E8] px-3 py-3 dark:border-white/[0.07]">
                           {it.officialUrl ? (
-                            <a href={it.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0E7C5B] hover:underline dark:text-[#15A374]">
+                            <a href={it.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#DC2626] hover:underline dark:text-[#EF4444]">
                               Verify <ExternalLink className="h-3 w-3" strokeWidth={1.7} />
                             </a>
                           ) : <span className="text-[11px] text-body">—</span>}
@@ -259,8 +259,8 @@ export function ShortlistClient() {
                             <Link href={it.detailHref} className="text-[10px] text-body underline underline-offset-2 hover:text-ink">xMerit detail</Link>
                           </div>
                         </td>
-                        <td className="no-print border-b border-[#141716]/[0.06] px-3 py-3 text-right dark:border-white/[0.07]">
-                          <button type="button" onClick={() => remove(it.id)} className="inline-flex items-center gap-1 rounded-full border border-[#141716]/[0.1] px-2.5 py-1.5 text-[10px] font-semibold text-body hover:text-[#9A2A1F] dark:border-[#2C3034]">
+                        <td className="no-print border-b border-[#E2E4E8] px-3 py-3 text-right dark:border-white/[0.07]">
+                          <button type="button" onClick={() => remove(it.id)} className="inline-flex items-center gap-1 rounded-[5px] border border-[#E2E4E8] px-2.5 py-1.5 text-[10px] font-semibold text-body hover:text-[#9A2A1F] dark:border-[#282C32]">
                             Remove
                           </button>
                         </td>
@@ -273,7 +273,7 @@ export function ShortlistClient() {
           )}
         </div>
 
-        <div className="print-card rounded-[20px] border border-[#141716]/[0.08] bg-[#F7F8F6] p-4 dark:border-[#2C3034] dark:bg-[#121314]/50">
+        <div className="print-card rounded-[10px] border border-[#E2E4E8] bg-[#FAFAFA] p-4 dark:border-[#282C32] dark:bg-[#111214]/50">
           <p className="text-[11px] leading-relaxed text-body">
             <span className="font-semibold text-ink">Verification note:</span> xMerit is a planning aid. Aggregate calculations, closing merits, quotas, waivers, hostel availability, and deadlines must be verified on the official institute/HEC/HED portal before applying or paying fees. Net fee shown is an estimate based on the selected/eligible waiver tier.
           </p>

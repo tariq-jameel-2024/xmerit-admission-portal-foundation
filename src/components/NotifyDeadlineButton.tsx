@@ -53,7 +53,7 @@ export function NotifyDeadlineButton(props: {
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full border border-[#109868]/30 bg-[#0E7C5B]/[0.05] px-3 py-2 text-[11px] font-semibold text-[#0E7C5B] transition-colors hover:bg-[#0E7C5B]/[0.1] dark:border-[#15A374]/25 dark:bg-[#15A374]/[0.08] dark:text-[#15A374]",
+          "inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5 text-[11px] font-semibold text-[#B91C1C] transition-colors hover:border-[#DC2626]/50 dark:border-[rgba(239,68,68,0.28)] dark:bg-[rgba(239,68,68,0.10)] dark:text-[#FCA5A5]",
           props.className,
         )}
       >
@@ -62,38 +62,81 @@ export function NotifyDeadlineButton(props: {
       </button>
 
       {open ? (
-        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-[#121314]/35 p-3 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label="Notify me when admissions open">
-          <div className="w-full max-w-md rounded-[24px] border border-[#141716]/[0.1] bg-[#F7F8F5] p-5 shadow-[0_24px_60px_-24px_rgba(20,23,22,0.45)] dark:border-[#2C3034] dark:bg-[#181A1C]">
+        <div
+          className="fixed inset-0 z-[80] flex items-end justify-center bg-black/45 p-3 backdrop-blur-[2px] sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Notify me when admissions open"
+        >
+          <div className="w-full max-w-md rounded-[12px] border border-[#E2E4E8] bg-white p-5 shadow-[0_20px_50px_rgba(0,0,0,0.25)] dark:border-[#282C32] dark:bg-[#17191C]">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0E7C5B] dark:text-[#15A374]">Deadline reminder</p>
-                <h3 className="mt-1.5 text-lg font-bold tracking-[-0.02em] text-ink">Notify me when open</h3>
-                <p className="mt-1 text-[12px] leading-relaxed text-body">
-                  <span className="font-medium text-ink">{props.instituteName}</span> · {props.intakeSession}
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626] dark:text-[#EF4444]">
+                  Deadline reminder
+                </p>
+                <h3 className="mt-1.5 text-lg font-bold tracking-[-0.02em] text-[#0B0D10] dark:text-[#F9FAFB]">
+                  Notify me when open
+                </h3>
+                <p className="mt-1 text-[12px] leading-relaxed text-[#5A6270] dark:text-[#9CA3AF]">
+                  <span className="font-semibold text-[#0B0D10] dark:text-[#F9FAFB]">
+                    {props.instituteName}
+                  </span>{" "}
+                  · {props.intakeSession}
                 </p>
               </div>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#141716]/[0.1] text-body hover:text-ink dark:border-[#2C3034]">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[7px] border border-[#E2E4E8] text-[#5A6270] hover:text-[#0B0D10] dark:border-[#282C32] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]"
+              >
                 <X className="h-4 w-4" strokeWidth={1.8} />
               </button>
             </div>
 
             {status === "success" ? (
-              <div className="mt-4 rounded-[16px] border border-[#109868]/20 bg-[#EAF6F1] p-4 dark:border-[#15A374]/20 dark:bg-[#12201B]">
-                <p className="text-sm font-semibold text-[#0E7C5B] dark:text-[#15A374]">{message}</p>
-                <button type="button" onClick={() => setOpen(false)} className="mt-4 inline-flex rounded-full bg-[#0E7C5B] px-4 py-2 text-[12px] font-semibold text-white dark:bg-[#15A374] dark:text-[#121314]">Done</button>
+              <div className="mt-4 rounded-[8px] border border-[#E2E4E8] bg-[#F0F1F3] p-4 dark:border-[#282C32] dark:bg-[#1F2226]">
+                <p className="text-sm font-semibold text-[#0B0D10] dark:text-[#F9FAFB]">{message}</p>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="mt-4 inline-flex cursor-pointer rounded-[8px] bg-[#DC2626] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#B91C1C]"
+                >
+                  Done
+                </button>
               </div>
             ) : (
               <form onSubmit={submit} className="mt-4 space-y-3">
-                <div className="flex gap-2">
-                  <button type="button" onClick={() => setContactType("EMAIL")} className={cn("inline-flex flex-1 items-center justify-center gap-2 rounded-full border px-3 py-2.5 text-[12px] font-semibold transition-colors", contactType === "EMAIL" ? "border-[#0E7C5B] bg-[#0E7C5B] text-white dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]" : "border-[#141716]/[0.1] bg-white/70 text-body dark:border-[#2C3034] dark:bg-[#1A1C1E]")}>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setContactType("EMAIL")}
+                    className={cn(
+                      "inline-flex cursor-pointer items-center justify-center gap-2 rounded-[8px] border px-3 py-2 text-[12px] font-semibold transition-colors",
+                      contactType === "EMAIL"
+                        ? "border-[#DC2626] bg-[#DC2626] text-white"
+                        : "border-[#E2E4E8] bg-white text-[#5A6270] hover:border-[#C6CAD2] dark:border-[#282C32] dark:bg-[#1F2226] dark:text-[#9CA3AF]",
+                    )}
+                  >
                     <Mail className="h-3.5 w-3.5" strokeWidth={1.8} /> Email
                   </button>
-                  <button type="button" onClick={() => setContactType("WHATSAPP")} className={cn("inline-flex flex-1 items-center justify-center gap-2 rounded-full border px-3 py-2.5 text-[12px] font-semibold transition-colors", contactType === "WHATSAPP" ? "border-[#0E7C5B] bg-[#0E7C5B] text-white dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]" : "border-[#141716]/[0.1] bg-white/70 text-body dark:border-[#2C3034] dark:bg-[#1A1C1E]")}>
+                  <button
+                    type="button"
+                    onClick={() => setContactType("WHATSAPP")}
+                    className={cn(
+                      "inline-flex cursor-pointer items-center justify-center gap-2 rounded-[8px] border px-3 py-2 text-[12px] font-semibold transition-colors",
+                      contactType === "WHATSAPP"
+                        ? "border-[#DC2626] bg-[#DC2626] text-white"
+                        : "border-[#E2E4E8] bg-white text-[#5A6270] hover:border-[#C6CAD2] dark:border-[#282C32] dark:bg-[#1F2226] dark:text-[#9CA3AF]",
+                    )}
+                  >
                     <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.8} /> WhatsApp
                   </button>
                 </div>
                 <label className="block">
-                  <span className="mb-1.5 block text-[11px] font-medium text-body">{contactType === "EMAIL" ? "Email address" : "WhatsApp number (+92)"}</span>
+                  <span className="field-label mb-1.5">
+                    {contactType === "EMAIL" ? "Email address" : "WhatsApp number (+92)"}
+                  </span>
                   <input
                     value={contactValue}
                     onChange={(e) => setContactValue(e.target.value)}
@@ -101,20 +144,30 @@ export function NotifyDeadlineButton(props: {
                     inputMode={contactType === "EMAIL" ? "email" : "tel"}
                     placeholder={contactType === "EMAIL" ? "you@example.com" : "+923001234567"}
                     required
-                    className="w-full rounded-[14px] border border-[#141716]/[0.1] bg-white/80 px-3.5 py-3 text-sm text-ink outline-none transition placeholder:text-body/60 focus:border-[#0E7C5B]/45 focus:ring-2 focus:ring-[#0E7C5B]/10 dark:border-[#2C3034] dark:bg-[#121314] dark:focus:border-[#15A374]/45 dark:focus:ring-[#15A374]/10"
+                    className="field-input"
                   />
-                  <span className="mt-1.5 block text-[10px] text-body/80">
-                    {contactType === "WHATSAPP" ? "Pakistani format: +92 followed by 10 digits." : "We’ll only use this for this intake reminder."}
+                  <span className="mt-1.5 block text-[10px] text-[#5A6270] dark:text-[#9CA3AF]">
+                    {contactType === "WHATSAPP"
+                      ? "Pakistani format: +92 followed by 10 digits."
+                      : "We’ll only use this for this intake reminder."}
                   </span>
                 </label>
                 {status === "error" && message ? (
-                  <p className="rounded-[10px] border border-[#B42318]/15 bg-[#FDECEC] px-3 py-2 text-[12px] text-[#9A2A1F] dark:border-[#F87171]/20 dark:bg-[#2A1616] dark:text-[#FCA5A5]">{message}</p>
+                  <p className="rounded-[7px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#B91C1C] dark:border-[rgba(239,68,68,0.28)] dark:bg-[rgba(239,68,68,0.10)] dark:text-[#FCA5A5]">
+                    {message}
+                  </p>
                 ) : null}
-                <button type="submit" disabled={status === "loading"} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B6349] disabled:opacity-60 dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#129067]">
+                <button
+                  type="submit"
+                  disabled={status === "loading"}
+                  className="btn-primary w-full py-2.5 text-sm disabled:opacity-60"
+                >
                   <Bell className="h-4 w-4" strokeWidth={1.8} />
                   {status === "loading" ? "Saving..." : "Save reminder"}
                 </button>
-                <p className="text-[10px] leading-relaxed text-body/80">No spam. One reminder intent per intake. Always verify on the official portal.</p>
+                <p className="text-[10px] leading-relaxed text-[#5A6270] dark:text-[#9CA3AF]">
+                  No spam. One reminder intent per intake. Always verify on the official portal.
+                </p>
               </form>
             )}
           </div>

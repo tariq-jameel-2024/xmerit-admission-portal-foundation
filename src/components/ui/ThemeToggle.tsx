@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -23,6 +22,9 @@ function applyTheme(theme: "light" | "dark") {
   window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { theme } }));
 }
 
+/**
+ * Tactile segmented hardware theme toggle (Light Paper / Matte Charcoal).
+ */
 export function ThemeToggle({ className }: { className?: string }) {
   const [mounted, setMounted] = useState(false);
   const [isDark, setIsDark] = useState(false);
@@ -44,59 +46,53 @@ export function ThemeToggle({ className }: { className?: string }) {
     };
   }, []);
 
-  function toggle() {
-    const next = readTheme() === "dark" ? "light" : "dark";
+  function setTheme(next: "light" | "dark") {
     setIsDark(next === "dark");
     applyTheme(next);
   }
 
-  // Avoid hydration mismatch by rendering a stable, same-size placeholder until mounted.
   const themeIsDark = mounted ? isDark : false;
 
   return (
-    <button
-      type="button"
-      aria-label={themeIsDark ? "Switch to light mode" : "Switch to dark mode"}
-      aria-pressed={themeIsDark}
-      onClick={toggle}
+    <div
+      role="group"
+      aria-label="Color theme"
       className={cn(
-        "inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors duration-200",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E7C5B]",
-        themeIsDark
-          ? "border-[#2C3034] bg-[#222528] text-[#F3F4F6] hover:border-[#15A374]/50 hover:bg-[#2A2E33]"
-          : "border-[#161A18]/10 bg-[#F4F5F2] text-[#D97706] hover:border-[#109868]/45 hover:bg-[#E8ECE9] hover:text-[#0E7C5B]",
+        "inline-flex h-8 shrink-0 items-center rounded-[7px] border border-[#DCDFE4] bg-[#EFEFEF] p-0.5 dark:border-[#2E3238] dark:bg-[#202327]",
         className,
       )}
     >
-      <span className="sr-only">{themeIsDark ? "Dark mode" : "Light mode"}</span>
-      <AnimatePresence mode="wait" initial={false}>
-        {themeIsDark ? (
-          <motion.span
-            key="moon"
-            initial={{ opacity: 0, rotate: -35, scale: 0.6 }}
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            exit={{ opacity: 0, rotate: 35, scale: 0.6 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center justify-center"
-            aria-hidden="true"
-          >
-            <Moon className="h-[15px] w-[15px]" strokeWidth={1.75} />
-          </motion.span>
-        ) : (
-          <motion.span
-            key="sun"
-            initial={{ opacity: 0, rotate: 35, scale: 0.6 }}
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            exit={{ opacity: 0, rotate: -35, scale: 0.6 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center justify-center"
-            aria-hidden="true"
-          >
-            <Sun className="h-[15px] w-[15px]" strokeWidth={1.75} />
-          </motion.span>
+      <button
+        type="button"
+        aria-label="Light mode"
+        aria-pressed={!themeIsDark}
+        onClick={() => setTheme("light")}
+        className={cn(
+          "inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[5px] transition-all duration-150",
+          "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#DC2626]",
+          !themeIsDark
+            ? "bg-white text-[#0B0D10] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+            : "text-[#9CA3AF] hover:text-[#F9FAFB]",
         )}
-      </AnimatePresence>
-    </button>
+      >
+        <Sun className="h-3.5 w-3.5" strokeWidth={1.8} />
+      </button>
+      <button
+        type="button"
+        aria-label="Dark mode"
+        aria-pressed={themeIsDark}
+        onClick={() => setTheme("dark")}
+        className={cn(
+          "inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[5px] transition-all duration-150",
+          "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#EF4444]",
+          themeIsDark
+            ? "border border-white/10 bg-[#111214] text-[#F9FAFB] shadow-[0_1px_2px_rgba(0,0,0,0.3)]"
+            : "text-[#5A6270] hover:text-[#0B0D10]",
+        )}
+      >
+        <Moon className="h-3.5 w-3.5" strokeWidth={1.8} />
+      </button>
+    </div>
   );
 }
 

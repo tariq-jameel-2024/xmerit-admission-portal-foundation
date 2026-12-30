@@ -17,8 +17,8 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#121314",
-          borderRadius: 7,
+          background: "#111214",
+          borderRadius: 6,
         }}
       >
         <svg
@@ -28,11 +28,11 @@ export default function Icon() {
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <path d="M4 40L23 10L30 21L25.5 28L23 24L13 40H4Z" fill="#F3F4F6" />
-          <path d="M39 22L51 40H42.5L34.5 28L39 22Z" fill="#F3F4F6" />
-          <path d="M20 40L44 4H53.5L29.5 40H20Z" fill="#109868" />
-          <path d="M25 10H33.5L40 20L35.5 26.5L25 10Z" fill="#109868" />
-          <path d="M32 31L36.5 24.5L41 39.8H33L32 31Z" fill="#109868" />
+          <path d="M4 40L23 10L30 21L25.5 28L23 24L13 40H4Z" fill="#F9FAFB" />
+          <path d="M39 22L51 40H42.5L34.5 28L39 22Z" fill="#F9FAFB" />
+          <path d="M20 40L44 4H53.5L29.5 40H20Z" fill="#EF4444" />
+          <path d="M25 10H33.5L40 20L35.5 26.5L25 10Z" fill="#EF4444" />
+          <path d="M32 31L36.5 24.5L41 39.8H33L32 31Z" fill="#EF4444" />
         </svg>
       </div>
     ),

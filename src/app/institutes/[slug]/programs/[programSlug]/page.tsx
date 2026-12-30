@@ -64,7 +64,7 @@ export default async function ProgramDetailPage({ params }: PageProps) {
 
       <Link
         href={backHref}
-        className="inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] bg-transparent px-4 py-2 text-xs font-semibold text-body transition-colors hover:bg-[#141716]/[0.03] hover:text-ink dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
+        className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-transparent px-4 py-2 text-xs font-semibold text-body transition-colors hover:bg-[#09090B]/[0.03] hover:text-ink dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
       >
         <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.6} />
         Back to {institute.shortName}
@@ -78,18 +78,18 @@ export default async function ProgramDetailPage({ params }: PageProps) {
                 className={cn(
                   "flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] border text-sm font-bold tracking-[-0.01em]",
                   institute.type === "COLLEGE"
-                    ? "border-[#8F4912]/15 bg-[#F7E8D8] text-[#8F4912] dark:border-[#F3E6C8]/15 dark:bg-[#2A2418] dark:text-[#F3E6C8]"
-                    : "border-[#0E7C5B]/15 bg-[#0E7C5B]/[0.07] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.08] dark:text-[#15A374]",
+                    ? "border-[#E2E4E8] bg-[#F4F5F7] text-[#0B0D10] dark:border-[#2F333B] dark:bg-[#22252A] dark:text-[#F9FAFB]"
+                    : "border-[#DC2626]/15 bg-[#DC2626]/[0.07] text-[#DC2626] dark:border-[#DC2626]/20 dark:bg-[#DC2626]/[0.08] dark:text-[#EF4444]",
                 )}
               >
                 {initialsFor(institute.shortName)}
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="pill bg-white/60 dark:bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-body ring-1 ring-inset ring-[#141716]/[0.06] dark:ring-white/[0.08]">
+                  <span className="pill bg-[#F6F6F4] dark:bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-body ring-1 ring-inset ring-[#E2E4E8] dark:ring-white/[0.08]">
                     {program.category}
                   </span>
-                  <span className="pill bg-[#E4F1EC] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#0E7C5B] dark:bg-[#15A374]/[0.12] dark:text-[#15A374]">
+                  <span className="pill bg-[#FEF2F2] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#DC2626] dark:bg-[#DC2626]/[0.12] dark:text-[#EF4444]">
                     {semLabel(totalSems)}
                   </span>
                 </div>
@@ -109,7 +109,7 @@ export default async function ProgramDetailPage({ params }: PageProps) {
           </div>
 
           <div className="w-full max-w-xs space-y-3">
-            <div className="rounded-[20px] border border-[#141716]/[0.08] bg-white/60 p-4 dark:border-white/[0.09] dark:bg-white/[0.02]">
+            <div className="rounded-[10px] border border-[#E2E4E8] bg-[#F6F6F4] p-4 dark:border-white/[0.09] dark:bg-white/[0.02]">
               <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">Per-semester tuition</p>
               <p className="mt-1.5 font-mono text-2xl font-extrabold tracking-[-0.03em] text-ink numeric">
                 {semFee != null ? formatPkr(semFee) : "—"}
@@ -123,7 +123,7 @@ export default async function ProgramDetailPage({ params }: PageProps) {
                 href={institute.applyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068]"
+                className="flex items-center justify-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C]"
               >
                 Apply on official portal
                 <ArrowUpRight className="h-4 w-4" strokeWidth={2.6} />
@@ -134,7 +134,7 @@ export default async function ProgramDetailPage({ params }: PageProps) {
             </div>
             <Link
               href={`/merit-calculator?programId=${encodeURIComponent(program.id)}`}
-              className="flex items-center justify-center gap-2 rounded-full border border-[#141716]/[0.1] bg-transparent px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-[#141716]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
+              className="flex items-center justify-center gap-2 rounded-[8px] border border-[#E2E4E8] bg-transparent px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-[#09090B]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
             >
               <Calculator className="h-4 w-4" strokeWidth={2.4} />
               Check my aggregate for this programme
@@ -177,7 +177,7 @@ export default async function ProgramDetailPage({ params }: PageProps) {
             Published/estimated fee structure for {program.name}. Confirm the latest prospectus before payment.
           </p>
 
-          <dl className="mt-5 space-y-0 divide-y divide-[#141716]/[0.08] dark:divide-white/[0.08]">
+          <dl className="mt-5 space-y-0 divide-y divide-[#E2E4E8] dark:divide-white/[0.08]">
             <div className="flex items-baseline justify-between gap-4 py-3">
               <dt className="text-sm font-medium text-ink">1st semester payable <span className="text-[11px] font-normal text-body">{institute.type === "COLLEGE" && program.testWeight === 0 ? "(HED tuition + college fund + one-time affiliated university registration + refundable lab/library security)" : "(admission + tuition)"}</span></dt>
               <dd className="mono numeric text-base font-bold text-ink">{firstSemTotal != null ? formatPkr(firstSemTotal) : "—"}</dd>
@@ -200,18 +200,18 @@ export default async function ProgramDetailPage({ params }: PageProps) {
             Figures shown in PKR (<span className="mono">tabular-nums</span>). Transport, hostel, exam, and lab charges may be additional per the official prospectus.
           </p>
           {institute.type === "COLLEGE" && program.testWeight === 0 ? (
-            <div className="mt-3 rounded-[12px] border border-[#141716]/[0.08] bg-[#F2F3EF]/70 p-3 dark:border-white/[0.09] dark:bg-[#121314]/60">
+            <div className="mt-3 rounded-[12px] border border-[#E2E4E8] bg-[#FFFFFF]/70 p-3 dark:border-white/[0.09] dark:bg-[#111214]/60">
               <p className="text-[11px] leading-relaxed text-body"><span className="font-semibold text-ink">HED college cost note:</span> Affiliated university semester exam fee (~PKR 2,500–4,000) is charged separately at exam registration. A full 4-year HED BS degree typically totals ~PKR 42,000–65,000 — often less than a single semester at a private university.</p>
             </div>
           ) : null}
           {institute.slug === "uet-peshawar" ? (
-            <div className="mt-3 rounded-[12px] border border-[#141716]/[0.08] bg-[#F2F3EF]/70 p-3 dark:border-white/[0.09] dark:bg-[#121314]/60">
+            <div className="mt-3 rounded-[12px] border border-[#E2E4E8] bg-[#FFFFFF]/70 p-3 dark:border-white/[0.09] dark:bg-[#111214]/60">
               <p className="text-[11px] leading-relaxed text-body"><span className="font-semibold text-ink">UET fee note:</span> UET collects tuition in odd/even semester challans (annual fee paid across two semesters). The per-semester figure shown is the published average/equivalent; the 1st-semester challan is typically higher and even-semester challan lower. Confirm the current prospectus challan before payment.</p>
             </div>
           ) : null}
 
           {hasWaivers && semFee != null ? (
-            <div className="mt-5 border-t border-[#141716]/[0.08] pt-5 dark:border-white/[0.08]">
+            <div className="mt-5 border-t border-[#E2E4E8] pt-5 dark:border-white/[0.08]">
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Interactive scholarship fee simulator</p>
               <p className="mt-1.5 text-xs leading-relaxed text-body">See the discounted per-semester tuition for this programme.</p>
               <div className="mt-4">
@@ -227,24 +227,24 @@ export default async function ProgramDetailPage({ params }: PageProps) {
 
           <div className="mt-5 grid grid-cols-3 gap-2">
             {weightTiles.map((tile) => (
-              <div key={tile.label} className="rounded-2xl bg-white/60 dark:bg-white/[0.03] p-3 text-center ring-1 ring-inset ring-[#141716]/[0.06] dark:ring-white/[0.08]">
+              <div key={tile.label} className="rounded-[10px] bg-[#F6F6F4] dark:bg-white/[0.03] p-3 text-center ring-1 ring-inset ring-[#E2E4E8] dark:ring-white/[0.08]">
                 <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-body">{tile.label}</p>
                 <p className="mt-1 font-mono text-lg font-extrabold leading-none tracking-[-0.03em] text-ink numeric">{tile.value}%</p>
               </div>
             ))}
           </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#141716]/[0.06] dark:bg-white/[0.08]">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#09090B]/[0.06] dark:bg-white/[0.08]">
             <div className="flex h-full w-full">
-              <div className="h-full bg-[#8F4912]/60 dark:bg-[#F3E6C8]/50" style={{ width: `${program.matricWeight}%` }} />
-              <div className="h-full bg-[#0E7C5B]/60 dark:bg-[#15A374]/60" style={{ width: `${program.interWeight}%` }} />
-              <div className="h-full bg-[#141716]/35 dark:bg-white/35" style={{ width: `${program.testWeight}%` }} />
+              <div className="h-full bg-[#0B0D10]/70 dark:bg-[#E5E7EB]/60" style={{ width: `${program.matricWeight}%` }} />
+              <div className="h-full bg-[#DC2626]/60 dark:bg-[#DC2626]/60" style={{ width: `${program.interWeight}%` }} />
+              <div className="h-full bg-[#09090B]/35 dark:bg-white/35" style={{ width: `${program.testWeight}%` }} />
             </div>
           </div>
           <p className="mt-2 text-[10px] text-body">Weightage bar: Matric / Inter / Test (must sum to 100%).</p>
 
           {program.testWeight === 0 ? (
-            <div className="mt-4 rounded-[14px] border border-[#8F4912]/15 bg-[#F7E8D8]/60 p-4 dark:border-[#F3E6C8]/15 dark:bg-[#2A2418]">
-              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#8F4912] dark:text-[#F3E6C8]">
+            <div className="mt-4 rounded-[8px] border border-[#FECACA] bg-[#FEF2F2] p-4 dark:border-[rgba(239,68,68,0.28)] dark:bg-[rgba(239,68,68,0.10)]">
+              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#B91C1C] dark:text-[#FCA5A5]">
                 {institute.slug === "edwardes-college-peshawar" ? "Edwardes merit / interview rule" : "Direct FSc merit rule (HED)"}
               </p>
               <p className="mt-1.5 text-sm font-medium text-ink">
@@ -300,14 +300,14 @@ export default async function ProgramDetailPage({ params }: PageProps) {
           <div className="mt-4 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
             <table className="w-full min-w-[420px] text-left text-sm">
               <thead>
-                <tr className="border-b border-[#141716]/[0.1] text-[10px] font-semibold uppercase tracking-[0.08em] text-body dark:border-white/[0.1]">
+                <tr className="border-b border-[#E2E4E8] text-[10px] font-semibold uppercase tracking-[0.08em] text-body dark:border-white/[0.1]">
                   <th className="py-2 pr-4">Session</th>
                   <th className="py-2 pr-4">List</th>
                   <th className="py-2 pr-4">Quota</th>
                   <th className="py-2 text-right">Closing aggregate</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#141716]/[0.06] dark:divide-white/[0.06]">
+              <tbody className="divide-y divide-[#E2E4E8] dark:divide-white/[0.06]">
                 {program.meritHistory.map((m) => (
                   <tr key={m.id}>
                     <td className="py-3 pr-4 font-medium text-ink">{m.session}</td>
@@ -336,7 +336,7 @@ export default async function ProgramDetailPage({ params }: PageProps) {
           <div className="overflow-x-auto bento-card -mx-4 px-4 sm:mx-0 sm:px-0">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead>
-                <tr className="border-b border-[#141716]/[0.1] bg-white/40 text-[10px] font-semibold uppercase tracking-[0.08em] text-body dark:border-white/[0.1] dark:bg-white/[0.02]">
+                <tr className="border-b border-[#E2E4E8] bg-[#F0F1F3] text-[10px] font-semibold uppercase tracking-[0.08em] text-body dark:border-white/[0.1] dark:bg-white/[0.02]">
                   <th className="px-4 py-3">Institute</th>
                   <th className="px-4 py-3">District</th>
                   <th className="px-4 py-3">Entry test</th>
@@ -345,9 +345,9 @@ export default async function ProgramDetailPage({ params }: PageProps) {
                   <th className="px-4 py-3 text-right">Programme</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#141716]/[0.06] dark:divide-white/[0.06]">
+              <tbody className="divide-y divide-[#E2E4E8] dark:divide-white/[0.06]">
                 {alternatives.map((alt) => (
-                  <tr key={alt.bundle.institute.id} className="hover:bg-white/40 dark:hover:bg-white/[0.02]">
+                  <tr key={alt.bundle.institute.id} className="hover:bg-[#F0F1F3] dark:hover:bg-white/[0.02]">
                     <td className="px-4 py-3">
                       <Link href={`/institutes/${alt.bundle.institute.slug}`} className="font-semibold text-ink hover:text-brand">
                         {alt.bundle.institute.shortName}

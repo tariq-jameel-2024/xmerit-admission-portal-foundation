@@ -30,7 +30,7 @@ function EntryRow({ entry }: { entry: FieldInstituteEntry }) {
   const why = picks[0]?.why ?? "";
 
   return (
-    <article className="rounded-[18px] border border-[#141716]/[0.08] bg-white/60 p-4 transition-colors duration-150 hover:bg-white dark:border-white/[0.09] dark:bg-white/[0.02] dark:hover:bg-[#222528] sm:p-5">
+    <article className="rounded-[10px] border border-[#E2E4E8] bg-[#F6F6F4] p-4 transition-colors duration-150 hover:bg-white dark:border-white/[0.09] dark:bg-white/[0.02] dark:hover:bg-[#1F2226] sm:p-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-3">
@@ -38,8 +38,8 @@ function EntryRow({ entry }: { entry: FieldInstituteEntry }) {
               className={cn(
                 "flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border text-[11px] font-bold tracking-[-0.01em]",
                 institute.type === "COLLEGE"
-                  ? "border-[#8F4912]/15 bg-[#F7E8D8] text-[#8F4912] dark:border-[#F3E6C8]/15 dark:bg-[#2A2418] dark:text-[#F3E6C8]"
-                  : "border-[#0E7C5B]/15 bg-[#0E7C5B]/[0.07] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.08] dark:text-[#15A374]",
+                  ? "border-[#E2E4E8] bg-[#F4F5F7] text-[#0B0D10] dark:border-[#2F333B] dark:bg-[#22252A] dark:text-[#F9FAFB]"
+                  : "border-[#DC2626]/15 bg-[#DC2626]/[0.07] text-[#DC2626] dark:border-[#DC2626]/20 dark:bg-[#DC2626]/[0.08] dark:text-[#EF4444]",
               )}
             >
               {initialsFor(institute.shortName)}
@@ -69,13 +69,13 @@ function EntryRow({ entry }: { entry: FieldInstituteEntry }) {
             {shown.map((name) => (
               <span
                 key={name}
-                className="pill border border-[#141716]/[0.07] bg-white/70 px-2.5 py-1 text-[10px] font-medium text-ink dark:border-white/[0.08] dark:bg-white/[0.03]"
+                className="pill border border-[#E2E4E8] bg-white px-2.5 py-1 text-[10px] font-medium text-ink dark:border-white/[0.08] dark:bg-white/[0.03]"
               >
                 {name}
               </span>
             ))}
             {rest > 0 ? (
-              <span className="pill border border-[#141716]/[0.07] bg-transparent px-2.5 py-1 text-[10px] font-medium text-body dark:border-white/[0.08]">
+              <span className="pill border border-[#E2E4E8] bg-transparent px-2.5 py-1 text-[10px] font-medium text-body dark:border-white/[0.08]">
                 +{rest} more
               </span>
             ) : null}
@@ -98,33 +98,33 @@ function EntryRow({ entry }: { entry: FieldInstituteEntry }) {
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:w-[340px] lg:shrink-0">
-          <div className="rounded-[14px] border border-[#141716]/[0.08] bg-[#F2F3EF]/70 p-3 dark:border-white/[0.09] dark:bg-[#121314]/60">
+          <div className="rounded-[8px] border border-[#E2E4E8] bg-[#FFFFFF]/70 p-3 dark:border-white/[0.09] dark:bg-[#111214]/60">
             <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-body">Closing merit</p>
             <p className="mt-1.5 font-mono text-lg font-semibold tracking-[-0.02em] text-ink numeric">
               {formatClosing(topClosing)}
             </p>
             <p className="mt-1 text-[10px] leading-snug text-body">Latest published</p>
           </div>
-          <div className="rounded-[14px] border border-[#141716]/[0.08] bg-[#F2F3EF]/70 p-3 dark:border-white/[0.09] dark:bg-[#121314]/60">
+          <div className="rounded-[8px] border border-[#E2E4E8] bg-[#FFFFFF]/70 p-3 dark:border-white/[0.09] dark:bg-[#111214]/60">
             <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-body">Semester fee</p>
             <p className="mt-1.5 font-mono text-lg font-semibold tracking-[-0.02em] text-ink numeric">
               {formatFee(lowestFee)}
             </p>
             <p className="mt-1 text-[10px] leading-snug text-body">
-              {maxWaiver > 0 ? <span>Max waiver <span className="font-medium text-[#8F4912] dark:text-[#F3E6C8]">{maxWaiver}%</span></span> : "No waiver recorded"}
+              {maxWaiver > 0 ? <span>Max waiver <span className="font-medium text-[#B91C1C] dark:text-[#FCA5A5]">{maxWaiver}%</span></span> : "No waiver recorded"}
             </p>
           </div>
           <div className="col-span-2 flex flex-row gap-2 sm:col-span-1 sm:flex-col lg:col-span-1">
             <Link
               href={`/institutes/${institute.slug}`}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#141716]/[0.1] bg-transparent px-3 py-2 text-[11px] font-semibold text-ink transition-colors hover:bg-[#141716]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[5px] border border-[#E2E4E8] bg-transparent px-3 py-2 text-[11px] font-semibold text-ink transition-colors hover:bg-[#09090B]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
             >
               View profile
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
             </Link>
             <Link
               href="/merit-calculator"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0E7C5B] px-3 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068]"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[5px] bg-[#DC2626] px-3 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C]"
             >
               <Calculator className="h-3.5 w-3.5" strokeWidth={1.8} />
               Check my chance
@@ -144,7 +144,7 @@ export function FieldGuideView({ guide }: { guide: FieldGuide }) {
           <div className="flex flex-col gap-1 px-1 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-[#141716]/[0.1] bg-white/60 px-2 font-mono text-[10px] font-semibold text-body dark:border-white/[0.1] dark:bg-white/[0.03]">
+                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-[5px] border border-[#E2E4E8] bg-[#F6F6F4] px-2 font-mono text-[10px] font-semibold text-body dark:border-white/[0.1] dark:bg-white/[0.03]">
                   {group.entries.length}
                 </span>
                 <h2 className="text-[1.2rem] font-extrabold leading-tight tracking-[-0.03em] text-ink">

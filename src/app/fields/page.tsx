@@ -75,7 +75,7 @@ export default async function FieldsPage({ searchParams }: FieldsPageProps) {
         title={
           <>
             Best KPK options by{" "}
-            <span className="text-[#0E7C5B] dark:text-[#15A374]">BS field</span>
+            <span className="text-[#DC2626] dark:text-[#EF4444]">BS field</span>
           </>
         }
         description={discipline.briefing}
@@ -89,10 +89,10 @@ export default async function FieldsPage({ searchParams }: FieldsPageProps) {
                   href={`/fields?discipline=${d.slug}`}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap transition-all",
+                    "inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap transition-all",
                     active
-                      ? "border-[#0E7C5B] bg-[#0E7C5B] text-white shadow-sm dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]"
-                      : "border-[#161A18]/[0.1] bg-[#F2F3EF]/85 text-body hover:border-[#109868]/50 hover:text-ink dark:border-[#2C3034] dark:bg-[#222528] dark:text-[#9CA3AF] dark:hover:border-[#15A374]/50 dark:hover:text-[#F3F4F6]",
+                      ? "border-[#DC2626] bg-[#DC2626] text-white shadow-sm dark:border-[#DC2626] dark:bg-[#DC2626] dark:text-white"
+                      : "border-[#E2E4E8] bg-[#FFFFFF]/85 text-body hover:border-[#DC2626]/50 hover:text-ink dark:border-[#282C32] dark:bg-[#1F2226] dark:text-[#9CA3AF] dark:hover:border-[#DC2626]/50 dark:hover:text-[#F9FAFB]",
                   )}
                 >
                   {PILL_LABELS[d.slug]}
@@ -108,7 +108,7 @@ export default async function FieldsPage({ searchParams }: FieldsPageProps) {
           </p>
         }
         rightWidget={
-          <div className="flex h-full flex-col justify-between rounded-[20px] border border-[#161A18]/[0.08] bg-[#F2F3EF]/80 p-4 dark:border-[#2C3034] dark:bg-[#121314]/85 sm:p-5">
+          <div className="flex h-full flex-col justify-between rounded-[10px] border border-[#E2E4E8] bg-[#FFFFFF]/80 p-4 dark:border-[#282C32] dark:bg-[#111214]/85 sm:p-5">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">
@@ -118,12 +118,12 @@ export default async function FieldsPage({ searchParams }: FieldsPageProps) {
                   {discipline.shortName}
                 </h2>
               </div>
-              <span className="rounded-full border border-[#161A18]/[0.08] bg-white/80 px-2.5 py-1 font-mono text-[11px] font-semibold text-ink tabular-nums dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+              <span className="rounded-[5px] border border-[#E2E4E8] bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-ink tabular-nums dark:border-[#282C32] dark:bg-[#17191C]">
                 {guide?.totalInstitutes ?? 0} institutes · {guide?.totalProgrammes ?? 0} progs
               </span>
             </div>
 
-            <div className="mt-3.5 rounded-[14px] border border-[#161A18]/[0.07] bg-white/80 p-3 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+            <div className="mt-3.5 rounded-[8px] border border-[#E2E4E8] bg-white p-3 dark:border-[#282C32] dark:bg-[#17191C]">
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-body">
                 Primary KPK entrance test
               </p>
@@ -133,17 +133,17 @@ export default async function FieldsPage({ searchParams }: FieldsPageProps) {
             </div>
 
             <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-              <div className="rounded-[14px] border border-[#161A18]/[0.07] bg-white/80 p-3 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+              <div className="rounded-[8px] border border-[#E2E4E8] bg-white p-3 dark:border-[#282C32] dark:bg-[#17191C]">
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-body">
                   Semester fee range
                 </p>
-                <p className="mt-1 font-mono text-sm font-bold text-[#0E7C5B] tabular-nums dark:text-[#15A374]">
+                <p className="mt-1 font-mono text-sm font-bold text-[#DC2626] tabular-nums dark:text-[#EF4444]">
                   {guide?.feeMin != null && guide?.feeMax != null
                     ? `${formatCompactPkr(guide.feeMin)}–${formatCompactPkr(guide.feeMax).replace("PKR ", "")}`
                     : "—"}
                 </p>
               </div>
-              <div className="rounded-[14px] border border-[#161A18]/[0.07] bg-white/80 p-3 dark:border-[#2C3034] dark:bg-[#1A1C1E]">
+              <div className="rounded-[8px] border border-[#E2E4E8] bg-white p-3 dark:border-[#282C32] dark:bg-[#17191C]">
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-body">
                   Closing merit range
                 </p>
@@ -157,7 +157,7 @@ export default async function FieldsPage({ searchParams }: FieldsPageProps) {
 
             <Link
               href={compareHref}
-              className="mt-3.5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0E7C5B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068] sm:w-auto"
+              className="mt-3.5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[8px] bg-[#DC2626] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C] sm:w-auto"
             >
               Compare Top 3 in Field
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -171,7 +171,7 @@ export default async function FieldsPage({ searchParams }: FieldsPageProps) {
       <div className="flex w-full flex-col gap-3 px-1 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
         <Link
           href="/merit-calculator"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068] sm:w-auto"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C] sm:w-auto"
         >
           <GraduationCap className="h-4 w-4" strokeWidth={1.8} />
           Check my aggregate

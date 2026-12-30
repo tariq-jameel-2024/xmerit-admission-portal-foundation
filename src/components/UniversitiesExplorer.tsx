@@ -63,9 +63,9 @@ const VIEWS: readonly { id: ViewMode; label: string; icon: typeof LayoutGrid }[]
 const pillBase =
   "pill px-3 py-1.5 text-[11px] font-semibold tracking-[-0.005em] transition-colors duration-150";
 const pillActive =
-  "bg-[#0E7C5B] text-white dark:bg-[#15A374] dark:text-[#121314]";
+  "bg-[#DC2626] text-white dark:bg-[#DC2626] dark:text-white";
 const pillIdle =
-  "border border-[#141716]/[0.08] bg-transparent text-body hover:bg-[#141716]/[0.03] hover:text-ink dark:border-white/[0.09] dark:hover:bg-white/[0.04]";
+  "border border-[#E2E4E8] bg-transparent text-body hover:bg-[#09090B]/[0.03] hover:text-ink dark:border-white/[0.09] dark:hover:bg-white/[0.04]";
 
 function matchesDistrict(instituteDistrict: string, selected: DistrictId): boolean {
   if (selected === "ALL") return true;
@@ -192,7 +192,7 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
         title={
           <>
             KPK university{" "}
-            <span className="text-[#0E7C5B] dark:text-[#15A374]">admissions directory</span>
+            <span className="text-[#DC2626] dark:text-[#EF4444]">admissions directory</span>
           </>
         }
         description="Public, semi-government, and private universities across Peshawar, Swabi, Abbottabad, Mardan, Swat, Malakand, Kohat, and Bannu. Filter by sector or hub, inspect weightages, and compare closing merits."
@@ -205,10 +205,10 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
                 aria-pressed={f.active}
                 onClick={f.onClick}
                 className={cn(
-                  "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap transition-all",
+                  "inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap transition-all",
                   f.active
-                    ? "border-[#0E7C5B] bg-[#0E7C5B] text-white shadow-sm dark:border-[#15A374] dark:bg-[#15A374] dark:text-[#121314]"
-                    : "border-[#161A18]/[0.1] bg-[#F2F3EF]/85 text-body hover:border-[#109868]/50 hover:text-ink dark:border-[#2C3034] dark:bg-[#222528] dark:text-[#9CA3AF] dark:hover:border-[#15A374]/50 dark:hover:text-[#F3F4F6]",
+                    ? "border-[#DC2626] bg-[#DC2626] text-white shadow-sm dark:border-[#DC2626] dark:bg-[#DC2626] dark:text-white"
+                    : "border-[#E2E4E8] bg-[#FFFFFF]/85 text-body hover:border-[#DC2626]/50 hover:text-ink dark:border-[#282C32] dark:bg-[#1F2226] dark:text-[#9CA3AF] dark:hover:border-[#DC2626]/50 dark:hover:text-[#F9FAFB]",
                 )}
               >
                 {f.label}
@@ -226,13 +226,13 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
             <button
               type="button"
               onClick={() => { resetFilters(); setView("DIRECTORY"); }}
-              className="group flex cursor-pointer flex-col justify-between rounded-[18px] border border-[#161A18]/[0.08] bg-[#F2F3EF]/80 p-4 text-left transition-all hover:border-[#109868]/45 dark:border-[#2C3034] dark:bg-[#121314]/85 dark:hover:border-[#15A374]/45"
+              className="group flex cursor-pointer flex-col justify-between rounded-[10px] border border-[#E2E4E8] bg-[#FFFFFF]/80 p-4 text-left transition-all hover:border-[#DC2626]/45 dark:border-[#282C32] dark:bg-[#111214]/85 dark:hover:border-[#DC2626]/45"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
                   Universities
                 </span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-body transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0E7C5B] dark:group-hover:text-[#15A374]" strokeWidth={1.8} />
+                <ArrowUpRight className="h-3.5 w-3.5 text-body transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#DC2626] dark:group-hover:text-[#DC2626]" strokeWidth={1.8} />
               </div>
               <p className="mt-2 font-mono text-[26px] font-bold leading-none tracking-[-0.03em] text-ink tabular-nums">
                 {heroStats.universities}
@@ -243,13 +243,13 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
             <button
               type="button"
               onClick={() => setView(view === "PROGRAMMES" ? "BOTH" : "PROGRAMMES")}
-              className="group flex cursor-pointer flex-col justify-between rounded-[18px] border border-[#161A18]/[0.08] bg-[#F2F3EF]/80 p-4 text-left transition-all hover:border-[#109868]/45 dark:border-[#2C3034] dark:bg-[#121314]/85 dark:hover:border-[#15A374]/45"
+              className="group flex cursor-pointer flex-col justify-between rounded-[10px] border border-[#E2E4E8] bg-[#FFFFFF]/80 p-4 text-left transition-all hover:border-[#DC2626]/45 dark:border-[#282C32] dark:bg-[#111214]/85 dark:hover:border-[#DC2626]/45"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
                   BS Programmes
                 </span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-body transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0E7C5B] dark:group-hover:text-[#15A374]" strokeWidth={1.8} />
+                <ArrowUpRight className="h-3.5 w-3.5 text-body transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#DC2626] dark:group-hover:text-[#DC2626]" strokeWidth={1.8} />
               </div>
               <p className="mt-2 font-mono text-[26px] font-bold leading-none tracking-[-0.03em] text-ink tabular-nums">
                 {heroStats.programs}
@@ -260,13 +260,13 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
             <button
               type="button"
               onClick={() => { setSector("PUBLIC"); setDistrict("ALL"); }}
-              className="group flex cursor-pointer flex-col justify-between rounded-[18px] border border-[#161A18]/[0.08] bg-[#F2F3EF]/80 p-4 text-left transition-all hover:border-[#109868]/45 dark:border-[#2C3034] dark:bg-[#121314]/85 dark:hover:border-[#15A374]/45"
+              className="group flex cursor-pointer flex-col justify-between rounded-[10px] border border-[#E2E4E8] bg-[#FFFFFF]/80 p-4 text-left transition-all hover:border-[#DC2626]/45 dark:border-[#282C32] dark:bg-[#111214]/85 dark:hover:border-[#DC2626]/45"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
                   Public Sem. Span
                 </span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-body transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0E7C5B] dark:group-hover:text-[#15A374]" strokeWidth={1.8} />
+                <ArrowUpRight className="h-3.5 w-3.5 text-body transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#DC2626] dark:group-hover:text-[#DC2626]" strokeWidth={1.8} />
               </div>
               <p className="mt-2 font-mono text-[17px] font-bold leading-tight tracking-[-0.02em] text-ink tabular-nums">
                 {heroStats.publicFeeMin !== null && heroStats.publicFeeMax !== null
@@ -279,15 +279,15 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
             <button
               type="button"
               onClick={() => { setSector("PRIVATE"); setDistrict("ALL"); }}
-              className="group flex cursor-pointer flex-col justify-between rounded-[18px] border border-[#161A18]/[0.08] bg-[#F2F3EF]/80 p-4 text-left transition-all hover:border-[#109868]/45 dark:border-[#2C3034] dark:bg-[#121314]/85 dark:hover:border-[#15A374]/45"
+              className="group flex cursor-pointer flex-col justify-between rounded-[10px] border border-[#E2E4E8] bg-[#FFFFFF]/80 p-4 text-left transition-all hover:border-[#DC2626]/45 dark:border-[#282C32] dark:bg-[#111214]/85 dark:hover:border-[#DC2626]/45"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
                   Merit Waiver
                 </span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-body transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0E7C5B] dark:group-hover:text-[#15A374]" strokeWidth={1.8} />
+                <ArrowUpRight className="h-3.5 w-3.5 text-body transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#DC2626] dark:group-hover:text-[#DC2626]" strokeWidth={1.8} />
               </div>
-              <p className="mt-2 font-mono text-[22px] font-bold leading-none tracking-[-0.03em] text-[#0E7C5B] tabular-nums dark:text-[#15A374]">
+              <p className="mt-2 font-mono text-[22px] font-bold leading-none tracking-[-0.03em] text-[#DC2626] tabular-nums dark:text-[#EF4444]">
                 Up to {heroStats.highestWaiver}%
               </p>
               <p className="mt-1.5 text-[11px] text-body">FSc merit waiver tiers</p>
@@ -310,14 +310,14 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search university or programme (BSCS, Pharm-D, GIKI, KMU)"
-                className="w-full rounded-full border border-[#141716]/[0.1] bg-white/60 dark:bg-white/[0.03] py-2.5 pl-10 pr-10 text-sm font-medium text-ink outline-none transition placeholder:text-body/70 focus:border-[#0E7C5B]/45 focus:ring-2 focus:ring-[#0E7C5B]/10 dark:border-white/[0.12] dark:bg-white/[0.03] dark:focus:border-[#15A374]/45 dark:focus:ring-[#15A374]/10"
+                className="w-full rounded-[8px] border border-[#E2E4E8] bg-[#F6F6F4] dark:bg-white/[0.03] py-2.5 pl-10 pr-10 text-sm font-medium text-ink outline-none transition placeholder:text-body/70 focus:border-[#DC2626]/45 focus:ring-2 focus:ring-[#DC2626]/10 dark:border-white/[0.12] dark:bg-white/[0.03] dark:focus:border-[#DC2626]/45 dark:focus:ring-[#DC2626]/10"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-body transition-colors hover:bg-[#141716]/[0.05] hover:text-ink dark:hover:bg-white/[0.06]"
+                  className="absolute right-3 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[8px] text-body transition-colors hover:bg-[#09090B]/[0.05] hover:text-ink dark:hover:bg-white/[0.06]"
                 >
                   <X className="h-3.5 w-3.5" strokeWidth={2.6} />
                 </button>
@@ -331,7 +331,7 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
               <div
                 role="group"
                 aria-label="View switcher"
-                className="inline-flex items-center gap-1 rounded-full border border-[#141716]/[0.08] bg-white/50 p-1 dark:border-white/[0.09] dark:bg-white/[0.02]"
+                className="inline-flex items-center gap-1 rounded-[8px] border border-[#E2E4E8] bg-[#F0F1F3] p-1 dark:border-white/[0.09] dark:bg-white/[0.02]"
               >
                 {VIEWS.map((item) => {
                   const Icon = item.icon;
@@ -345,8 +345,8 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
                       className={cn(
                         "pill px-3 py-1.5 text-xs font-semibold transition-colors duration-150",
                         active
-                          ? "bg-[#0E7C5B] text-white dark:bg-[#15A374] dark:text-[#121314]"
-                          : "text-body hover:bg-[#141716]/[0.03] hover:text-ink dark:hover:bg-white/[0.04]",
+                          ? "bg-[#DC2626] text-white dark:bg-[#DC2626] dark:text-white"
+                          : "text-body hover:bg-[#09090B]/[0.03] hover:text-ink dark:hover:bg-white/[0.04]",
                       )}
                     >
                       <Icon className="h-3.5 w-3.5" strokeWidth={2.4} />
@@ -358,7 +358,7 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
             </div>
           </div>
 
-          <div className="space-y-2.5 border-t border-[#141716]/[0.08] pt-3.5 dark:border-white/[0.09]">
+          <div className="space-y-2.5 border-t border-[#E2E4E8] pt-3.5 dark:border-white/[0.09]">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.1em] text-body">
                 <MapPin className="h-3 w-3" strokeWidth={2.6} />
@@ -406,7 +406,7 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
 
       {filtered.length === 0 ? (
         <section className="bento-card flex flex-col items-center gap-3 px-6 py-12 text-center">
-          <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#141716]/[0.08] bg-white/60 text-ink dark:border-white/[0.09] dark:bg-white/[0.03]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#E2E4E8] bg-[#F6F6F4] text-ink dark:border-white/[0.09] dark:bg-white/[0.03]">
             <Search className="h-5 w-5" strokeWidth={2.4} />
           </span>
           <h2 className="text-lg font-bold tracking-[-0.02em] text-ink">
@@ -418,7 +418,7 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0E7C5B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068] sm:w-auto"
+            className="mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[#DC2626] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C] sm:w-auto"
           >
             Reset filters
             <X className="h-3.5 w-3.5" strokeWidth={2.6} />
@@ -446,7 +446,7 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] bg-transparent px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-[#141716]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
+                className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-transparent px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-[#09090B]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
               >
                 Reset filters
                 <X className="h-3.5 w-3.5" strokeWidth={2.6} />
@@ -480,7 +480,7 @@ export function UniversitiesExplorer({ bundles }: UniversitiesExplorerProps) {
             </div>
             <Link
               href="/merit-calculator"
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0E7C5B] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068] sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[#DC2626] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C] sm:w-auto"
             >
               <Calculator className="h-3.5 w-3.5" strokeWidth={1.6} />
               Calculate aggregate

@@ -41,10 +41,10 @@ function scholarshipTierLabel(scholarship: ScholarshipRecord): string {
 }
 
 function deadlineChip(days: number): { label: string; tone: string } {
-  if (days > 1) return { label: `${days} days left`, tone: "border-[#141716]/[0.08] bg-white/60 dark:bg-white/[0.03] text-body dark:border-white/[0.09] dark:bg-white/[0.04]" };
-  if (days === 1) return { label: "1 day left", tone: "border-[#8F4912]/20 bg-[#F7E8D8] text-[#8F4912] dark:border-[#F3E6C8]/15 dark:bg-[#2A2418] dark:text-[#F3E6C8]" };
+  if (days > 1) return { label: `${days} days left`, tone: "border-[#E2E4E8] bg-[#F6F6F4] dark:bg-white/[0.03] text-body dark:border-white/[0.09] dark:bg-white/[0.04]" };
+  if (days === 1) return { label: "1 day left", tone: "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] dark:border-[rgba(239,68,68,0.28)] dark:bg-[rgba(239,68,68,0.10)] dark:text-[#FCA5A5]" };
   if (days === 0) return { label: "Closes today", tone: "border-[#C85F2A]/25 bg-[#C85F2A]/[0.08] text-[#C85F2A]" };
-  return { label: "Closed", tone: "border-[#141716]/[0.08] bg-transparent text-body/70 dark:border-white/[0.09]" };
+  return { label: "Closed", tone: "border-[#E2E4E8] bg-transparent text-body/70 dark:border-white/[0.09]" };
 }
 
 export default async function HomePage() {
@@ -126,7 +126,7 @@ export default async function HomePage() {
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
               <Link
                 href="/merit-calculator"
-                className="inline-flex items-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068]"
+                className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C]"
               >
                 <Calculator className="h-4 w-4" strokeWidth={1.8} />
                 Calculate aggregate
@@ -134,7 +134,7 @@ export default async function HomePage() {
               </Link>
               <Link
                 href="/universities"
-                className="inline-flex items-center gap-2 rounded-full border border-[#141716]/[0.1] bg-transparent px-5 py-3 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-[#141716]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
+                className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E4E8] bg-transparent px-5 py-3 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-[#09090B]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
               >
                 Browse universities
               </Link>
@@ -163,7 +163,7 @@ export default async function HomePage() {
                 return (
                   <div
                     key={stat.label}
-                    className="rounded-[18px] border border-[#141716]/[0.08] bg-white/60 p-3.5 dark:border-white/[0.09] dark:bg-white/[0.03] sm:p-4"
+                    className="rounded-[10px] border border-[#E2E4E8] bg-[#F6F6F4] p-3.5 dark:border-white/[0.09] dark:bg-white/[0.03] sm:p-4"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
@@ -210,7 +210,7 @@ export default async function HomePage() {
             </div>
 
             <div className="grid gap-2.5 sm:grid-cols-3">
-              <div className="rounded-[16px] border border-[#141716]/[0.08] bg-white/60 p-4 dark:border-white/[0.09] dark:bg-white/[0.02]">
+              <div className="rounded-[10px] border border-[#E2E4E8] bg-[#F6F6F4] p-4 dark:border-white/[0.09] dark:bg-white/[0.02]">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
                   University route
                 </p>
@@ -221,7 +221,7 @@ export default async function HomePage() {
                   ETEA, NAT, and university-conducted tests (including CECOS / IMSciences routes).
                 </p>
               </div>
-              <div className="rounded-[16px] border border-[#141716]/[0.08] bg-white/60 p-4 dark:border-white/[0.09] dark:bg-white/[0.02]">
+              <div className="rounded-[10px] border border-[#E2E4E8] bg-[#F6F6F4] p-4 dark:border-white/[0.09] dark:bg-white/[0.02]">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
                   HED college route
                 </p>
@@ -232,7 +232,7 @@ export default async function HomePage() {
                   No entry test. Hafiz-e-Quran <span className="mono">+20</span>, gap year <span className="mono">-10</span> per year.
                 </p>
               </div>
-              <div className="rounded-[16px] border border-[#141716]/[0.08] bg-white/60 p-4 dark:border-white/[0.09] dark:bg-white/[0.02]">
+              <div className="rounded-[10px] border border-[#E2E4E8] bg-[#F6F6F4] p-4 dark:border-white/[0.09] dark:bg-white/[0.02]">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">
                   Output
                 </p>
@@ -248,7 +248,7 @@ export default async function HomePage() {
             <div className="mt-auto flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Link
                 href="/merit-calculator"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068] sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C] sm:w-auto"
               >
                 Open merit calculator
                 <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
@@ -277,12 +277,12 @@ export default async function HomePage() {
               {(cecos?.scholarships ?? []).slice(0, 4).map((scholarship) => (
                 <li
                   key={scholarship.id}
-                  className="flex items-center justify-between gap-3 rounded-[12px] border border-[#141716]/[0.07] bg-white/50 px-3 py-2.5 dark:border-white/[0.08] dark:bg-white/[0.02]"
+                  className="flex items-center justify-between gap-3 rounded-[12px] border border-[#E2E4E8] bg-[#F0F1F3] px-3 py-2.5 dark:border-white/[0.08] dark:bg-white/[0.02]"
                 >
                   <span className="text-xs font-medium leading-snug text-ink">
                     {scholarshipTierLabel(scholarship)}
                   </span>
-                  <span className="data-badge shrink-0 text-[#8F4912] dark:text-[#F3E6C8]">
+                  <span className="data-badge shrink-0 text-[#B91C1C] dark:text-[#FCA5A5]">
                     {scholarship.waiverPercentage}%
                   </span>
                 </li>
@@ -322,7 +322,7 @@ export default async function HomePage() {
                     </span>
                   </>
                 );
-                const cls = "flex items-center justify-between gap-3 rounded-[12px] border border-[#141716]/[0.07] bg-white/50 px-3 py-2.5 transition-colors hover:bg-white dark:border-white/[0.08] dark:bg-white/[0.02] dark:hover:bg-[#222528]";
+                const cls = "flex items-center justify-between gap-3 rounded-[12px] border border-[#E2E4E8] bg-[#F0F1F3] px-3 py-2.5 transition-colors hover:bg-white dark:border-white/[0.08] dark:bg-white/[0.02] dark:hover:bg-[#1F2226]";
                 return (
                   <li key={row.category}>
                     {row.discipline ? (
@@ -365,7 +365,7 @@ export default async function HomePage() {
                 return (
                   <li
                     key={deadline.id}
-                    className="rounded-[16px] border border-[#141716]/[0.08] bg-white/60 p-4 dark:border-white/[0.09] dark:bg-white/[0.02]"
+                    className="rounded-[10px] border border-[#E2E4E8] bg-[#F6F6F4] p-4 dark:border-white/[0.09] dark:bg-white/[0.02]"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <p className="text-sm font-semibold leading-snug text-ink">{deadline.title}</p>
@@ -412,7 +412,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/hed-bs-colleges"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] bg-transparent px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-[#141716]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
+            className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-transparent px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-[#09090B]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
           >
             View all colleges
             <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -437,7 +437,7 @@ export default async function HomePage() {
               Always verify the current prospectus and portal notice before submitting an application.
             </p>
           </div>
-          <div className="shrink-0 rounded-[12px] border border-[#141716]/[0.08] bg-white/60 px-3 py-2 dark:border-white/[0.09] dark:bg-white/[0.02]">
+          <div className="shrink-0 rounded-[12px] border border-[#E2E4E8] bg-[#F6F6F4] px-3 py-2 dark:border-white/[0.09] dark:bg-white/[0.02]">
             <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-body">Data source</p>
             <p className="mt-1 text-xs font-medium text-ink">{dataset.source === "database" ? "Live PostgreSQL" : "Bundled KPK snapshot"}</p>
           </div>
