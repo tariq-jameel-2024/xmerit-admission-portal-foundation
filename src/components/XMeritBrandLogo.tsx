@@ -1,7 +1,7 @@
 import { cn } from "@/lib/format";
 
 export interface XMeritBrandLogoProps {
-  /** Renders the warm `KP` pill badge next to the wordmark. */
+  /** Renders the `KP` micro-tag next to the wordmark. */
   showBadge?: boolean;
   className?: string;
   iconClassName?: string;
@@ -56,7 +56,7 @@ export function XMeritBrandLogo({
       {showBadge ? (
         <span
           aria-hidden="true"
-          className="pill mt-0.5 border border-[#8F4912]/15 bg-[#F7E8D8] px-2 py-0.5 text-[10px] font-semibold tracking-[0.01em] text-[#8F4912] dark:border-[#F3E6C8]/15 dark:bg-[#2A2418] dark:text-[#F3E6C8]"
+          className="mt-0.5 rounded-[5px] border border-[#141716]/[0.12] bg-[#141716]/[0.05] px-1.5 py-[2px] font-mono text-[10px] font-semibold uppercase leading-none tracking-[0.12em] text-[#4B524E] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#9CA3AF]"
         >
           KP
         </span>
