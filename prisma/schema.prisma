@@ -1,0 +1,150 @@
+// xMerit — canonical relational model.
+//
+// This file is the portable schema definition for xMerit's PostgreSQL database
+// (Supabase / Neon compatible). The Next.js runtime talks to the same tables
+// through the typed Drizzle layer in `src/db/schema.ts`; every table, column,
+// enum value and index below is mirrored 1:1 there so both toolchains operate
+// on an identical physical schema.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum InstituteType {
+  UNIVERSITY
+  COLLEGE
+}
+
+enum Sector {
+  PUBLIC
+  PRIVATE
+  SEMI_GOVT
+}
+
+model Institute {
+  id             String        @id @default(cuid())
+  name           String
+  slug           String        @unique
+  type           InstituteType
+  sector         Sector
+  district       String
+  address        String
+  bestForFields  String[]
+  hasHostel      Boolean       @default(false)
+  applyUrl       String
+  shortName      String
+  tagline        String
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  programs       Program[]
+  scholarships   Scholarship[]
+  admissionCycles AdmissionCycle[]
+
+  @@index([type])
+  @@index([sector])
+  @@index([district])
+}
+
+model Program {
+  id                 String        @id @default(cuid())
+  instituteId        String
+  institute          Institute     @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  name               String
+  category           String
+  minInterPercentage Float
+  requiredGroup      String[]
+  semesterFee        Int?
+  admissionFee       Int?
+  matricWeight       Float
+  interWeight        Float
+  testWeight         Float
+  acceptedTests      String[]
+  durationYears      Float         @default(4)
+  meritLists         MeritRecord[]
+
+  @@index([instituteId])
+  @@index([category])
+}
+
+model MeritRecord {
+  id               String   @id @default(cuid())
+  programId        String
+  program          Program  @relation(fields: [programId], references: [id], onDelete: Cascade)
+  year             Int
+  session          String
+  listNumber       Int
+  quota            String   @default("Open Merit")
+  closingAggregate Float
+
+  @@unique([programId, year, session, listNumber, quota])
+  @@index([programId, year])
+}
+
+model Scholarship {
+  id               String     @id @default(cuid())
+  instituteId      String
+  institute        Institute  @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  title            String
+  minFscPercentage Float?
+  waiverPercentage Int
+  conditions       String?
+  /// Additive discriminator: "ANY" | "FEMALE" | "MALE" — enables gender-targeted waivers.
+  applicableGender String     @default("ANY")
+
+  @@index([instituteId])
+}
+
+model AdmissionCycle {
+  id                  String    @id @default(cuid())
+  instituteId         String
+  institute           Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  intakeSession       String
+  offersSpringIntake  Boolean   @default(false)
+  opensAt             DateTime?
+  closesAt            DateTime?
+  entryTestDate       DateTime?
+  meritListDate       DateTime?
+  typicalAnnualWindow String
+  isOfficialVerified  Boolean   @default(false)
+  officialPortalUrl   String
+  lastVerifiedAt      DateTime
+
+  @@index([instituteId])
+  @@index([intakeSession])
+}
+
+model EntranceTestSchedule {
+  id                   String    @id @default(cuid())
+  testCode             String    @unique
+  title                String
+  conductingBody       String
+  sessionLabel         String
+  registrationClosesAt DateTime?
+  testDate             DateTime?
+  typicalScheduleWindow String
+  isOfficialVerified   Boolean   @default(false)
+  officialUrl          String
+  acceptedByInstitutes String
+  lastVerifiedAt       DateTime
+
+  @@index([testCode])
+}
+
+model DeadlineAlert {
+  id            String   @id @default(cuid())
+  instituteSlug String
+  instituteName String
+  intakeSession String
+  contactType   String
+  contactValue  String
+  createdAt     DateTime @default(now())
+
+  @@unique([instituteSlug, intakeSession, contactType, contactValue], name: "DeadlineAlert_unique_subscription")
+  @@index([instituteSlug])
+  @@index([contactValue])
+}

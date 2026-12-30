@@ -1,0 +1,349 @@
+import type { Metadata } from "next";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  BadgeCheck,
+  Banknote,
+  CalendarDays,
+  Calculator,
+  GraduationCap,
+  MapPin,
+  Percent,
+  Users,
+} from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { Reveal } from "@/components/ui/motion";
+import { InstituteProgramsDirectory } from "@/components/InstituteProgramsDirectory";
+import { NotifyDeadlineButton } from "@/components/NotifyDeadlineButton";
+import { cn, displayDomain, formatPkr, formatPercent, initialsFor } from "@/lib/format";
+import { getAdmissionCycleForInstitute, getInstituteBySlug, getInstituteDataset } from "@/lib/repository";
+import { disciplineForFieldLabel } from "@/data/field-guides";
+import { formatPktDate, resolveStatus, statusLabel } from "@/lib/deadlines-engine";
+import type { InstituteBundle, ProgramWithMerit } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+const SECTOR_LABELS: Record<InstituteBundle["institute"]["sector"], string> = {
+  PUBLIC: "Public sector",
+  PRIVATE: "Private sector",
+  SEMI_GOVT: "Semi-government (autonomous)",
+};
+
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const bundle = await getInstituteBySlug(slug);
+  if (!bundle) return { title: "Institute not found" };
+
+  return {
+    title: bundle.institute.shortName,
+    description: `${bundle.institute.name} — ${bundle.programs.length} BS programmes, weightages, latest closing merits, semester fees and scholarships.`,
+  };
+}
+
+function weightTiles(program: ProgramWithMerit) {
+  return [
+    { label: "Matric", value: Math.round(program.matricWeight) },
+    { label: "FSc / Inter", value: Math.round(program.interWeight) },
+    { label: "Entry test", value: Math.round(program.testWeight) },
+  ];
+}
+
+export default async function InstituteDetailPage({ params }: PageProps) {
+  const { slug } = await params;
+  const bundle = await getInstituteBySlug(slug);
+  if (!bundle) notFound();
+
+  const { institute, programs, scholarships } = bundle;
+  const [dataset, cycle] = await Promise.all([
+    getInstituteDataset(),
+    getAdmissionCycleForInstitute(institute.id),
+  ]);
+  const cycleStatus = cycle ? resolveStatus(cycle, new Date()) : null;
+  const backHref = institute.type === "COLLEGE" ? "/hed-bs-colleges" : "/universities";
+  const backLabel = institute.type === "COLLEGE" ? "All HED BS colleges" : "All universities";
+  const closings = programs
+    .map((program) => program.latestMerit?.closingAggregate)
+    .filter((value): value is number => typeof value === "number");
+  const related = dataset.institutes
+    .filter((item) => item.institute.id !== institute.id && item.institute.type === institute.type)
+    .slice(0, 3);
+
+  return (
+    <div className="space-y-6">
+      <Link
+        href={backHref}
+        className="inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] bg-transparent px-4 py-2 text-xs font-semibold text-body transition-colors hover:bg-[#141716]/[0.03] hover:text-ink dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.6} />
+        {backLabel}
+      </Link>
+
+      <header className="glass-shell p-6 sm:p-9">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+          <div className="max-w-3xl">
+            <div className="flex items-start gap-4">
+              <span
+                className={cn(
+                  "flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] border text-sm font-bold tracking-[-0.01em]",
+                  institute.type === "COLLEGE"
+                    ? "border-[#8F4912]/15 bg-[#F7E8D8] text-[#8F4912] dark:border-[#F3E6C8]/15 dark:bg-[#2A2418] dark:text-[#F3E6C8]"
+                    : "border-[#0E7C5B]/15 bg-[#0E7C5B]/[0.07] text-[#0E7C5B] dark:border-[#15A374]/20 dark:bg-[#15A374]/[0.08] dark:text-[#15A374]",
+                )}
+              >
+                {initialsFor(institute.shortName)}
+              </span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span
+                    className={cn(
+                      "pill px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em]",
+                      institute.type === "COLLEGE"
+                        ? "border border-[#8F4912]/15 bg-[#F7E8D8]/70 text-[#8F4912] dark:border-[#F3E6C8]/15 dark:bg-[#2A2418] dark:text-[#F3E6C8]"
+                        : "bg-[#E4F1EC] text-[#0E7C5B]",
+                    )}
+                  >
+                    {institute.type === "COLLEGE"
+                      ? institute.sector === "SEMI_GOVT"
+                        ? "Autonomous College"
+                        : "HED BS College"
+                      : "University"}
+                  </span>
+                  <span className="pill bg-white/60 dark:bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-body ring-1 ring-inset ring-[#141716]/[0.06] dark:ring-white/[0.08]">
+                    {SECTOR_LABELS[institute.sector]}
+                  </span>
+                  {institute.hasHostel ? (
+                    <span className="pill bg-white/60 dark:bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-body ring-1 ring-inset ring-[#141716]/[0.06] dark:ring-white/[0.08]">
+                      Hostel available
+                    </span>
+                  ) : null}
+                </div>
+                <h1 className="mt-3 text-[2rem] font-extrabold leading-[1.07] tracking-[-0.045em] text-ink sm:text-[2.5rem]">
+                  {institute.name}
+                </h1>
+                <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-body">
+                  <MapPin className="h-3.5 w-3.5" strokeWidth={2.4} />
+                  {institute.address}
+                </p>
+              </div>
+            </div>
+
+            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-body sm:text-base">
+              {institute.tagline}
+            </p>
+
+            <ul className="mt-5 flex flex-wrap gap-1.5">
+              {institute.bestForFields.map((field) => {
+                const discipline = disciplineForFieldLabel(field);
+                const cls = "pill bg-white/60 dark:bg-white/[0.03] px-3 py-1.5 text-[11px] font-semibold text-body ring-1 ring-inset ring-[#141716]/[0.06] transition-colors hover:bg-white hover:text-ink dark:ring-white/[0.08] dark:hover:bg-white/[0.06]";
+                return (
+                  <li key={field}>
+                    {discipline ? (
+                      <Link href={`/fields?discipline=${discipline}`} className={cls}>
+                        {field}
+                        <ArrowUpRight className="h-3 w-3 opacity-60" strokeWidth={1.6} />
+                      </Link>
+                    ) : (
+                      <span className={cls}>{field}</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <div className="w-full max-w-xs space-y-3">
+            <dl className="grid grid-cols-2 gap-3">
+              <div className="rounded-[24px] border border-[#141716]/[0.08] bg-white/60 dark:border-white/[0.09] dark:bg-white/[0.02] p-4">
+                <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-body">
+                  Programmes
+                </dt>
+                <dd className="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-ink">
+                  {programs.length}
+                </dd>
+              </div>
+              <div className="rounded-[24px] border border-[#141716]/[0.08] bg-white/60 dark:border-white/[0.09] dark:bg-white/[0.02] p-4">
+                <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-body">
+                  Closing merit
+                </dt>
+                <dd className="mt-1.5 text-2xl font-extrabold tracking-[-0.03em] text-ink">
+                  {closings.length > 0 ? formatPercent(Math.max(...closings), 1) : "—"}
+                </dd>
+              </div>
+            </dl>
+
+            <div>
+              <a
+                href={institute.applyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 rounded-full bg-[#0E7C5B] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0A654A] dark:bg-[#15A374] dark:text-[#121314] dark:hover:bg-[#149068]"
+              >
+                Apply on official portal
+                <ArrowUpRight className="h-4 w-4" strokeWidth={2.6} />
+              </a>
+              <p className="mt-2 text-center font-mono text-[10px] tracking-[0.01em] text-body/80 dark:text-[#9CA3AF]">
+                {displayDomain(institute.applyUrl)}
+              </p>
+            </div>
+            <Link
+              href="/merit-calculator"
+              className="flex items-center justify-center gap-2 rounded-full border border-[#141716]/[0.1] bg-transparent px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-[#141716]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
+            >
+              <Calculator className="h-4 w-4" strokeWidth={2.4} />
+              Calculate aggregate
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {cycle && cycleStatus ? (
+        <section className="bento-card p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Admission cycle</p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold text-ink">{cycle.intakeSession}</span>
+                <span className={cn(
+                  "pill border px-2 py-1 text-[10px] font-semibold",
+                  cycleStatus.status === "VERIFIED_OPEN"
+                    ? "border-[#0E7C5B]/20 bg-[#0E7C5B]/[0.07] text-[#0E7C5B] dark:border-[#15A374]/25 dark:bg-[#15A374]/[0.1] dark:text-[#15A374]"
+                    : cycleStatus.status === "VERIFIED_UPCOMING"
+                      ? "border-[#8F4912]/15 bg-[#F7E8D8]/70 text-[#8F4912] dark:border-[#F3E6C8]/15 dark:bg-[#2A2418] dark:text-[#F3E6C8]"
+                      : "border-[#141716]/[0.1] bg-transparent text-body dark:border-white/[0.12]"
+                )}>
+                  {statusLabel(cycleStatus.status)}
+                  {cycleStatus.status === "VERIFIED_OPEN" && typeof cycleStatus.daysLeft === "number" ? <span className="mono ml-1">· {cycleStatus.daysLeft}d left</span> : null}
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-body">
+                {cycleStatus.status === "AWAITING_OFFICIAL_NOTICE" || !cycle.closesAt
+                  ? <>Typical window: <span className="font-medium text-ink">{cycle.typicalAnnualWindow}</span>. Exact date will appear here once verified from an official notice.</>
+                  : <>Deadline: <span className="mono text-ink">{formatPktDate(cycle.closesAt)}</span> <span className="text-body">(PKT)</span>. Typical window: {cycle.typicalAnnualWindow}.</>}
+              </p>
+              <p className="mt-1 text-[11px] text-body">Last checked: <span className="mono">{formatPktDate(cycle.lastVerifiedAt)}</span></p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {(cycleStatus.status === "AWAITING_OFFICIAL_NOTICE" || cycleStatus.status === "VERIFIED_UPCOMING") ? (
+                <NotifyDeadlineButton
+                  instituteSlug={institute.slug}
+                  instituteName={institute.name}
+                  intakeSession={cycle.intakeSession}
+                />
+              ) : null}
+              <a
+                href={cycle.officialPortalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#141716]/[0.1] bg-transparent px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-[#141716]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
+              >
+                Official admissions page
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.6} />
+              </a>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      <section aria-label="Programmes" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3 px-1">
+          <div>
+            <h2 className="text-[1.6rem] font-extrabold leading-tight tracking-[-0.04em] text-ink">
+              BS programmes &amp; published weightage
+            </h2>
+            <p className="mt-1.5 text-sm text-body">
+              Every programme below is clickable — open the full semester-wise fee ledger, merit history, and scholarship simulator.
+            </p>
+          </div>
+          <p className="text-[11px] font-semibold text-body">
+            <span className="numeric font-semibold text-ink">{programs.length}</span> programmes
+          </p>
+        </div>
+
+        <InstituteProgramsDirectory institute={institute} programs={programs} />
+      </section>
+
+      <section className="glass-shell p-6 sm:p-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="pill bg-[#F9E8D9] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#9A4D14]">
+              <Percent className="h-3 w-3" strokeWidth={2.6} />
+              Scholarship tiers
+            </span>
+            <h2 className="mt-2.5 text-[1.6rem] font-extrabold leading-tight tracking-[-0.04em] text-ink">
+              Waivers you can unlock at {institute.shortName}
+            </h2>
+          </div>
+          <p className="text-[11px] font-semibold text-body">
+            Waivers do not stack — xMerit prices the single best eligible tier.
+          </p>
+        </div>
+
+        <ul className="mt-5 grid gap-3 md:grid-cols-2">
+          {scholarships.map((scholarship) => (
+            <li
+              key={scholarship.id}
+              className="rounded-[24px] border border-[#141716]/[0.08] bg-white/60 dark:border-white/[0.09] dark:bg-white/[0.02] p-4"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-body">
+                    {scholarship.applicableGender === "FEMALE"
+                      ? "Female candidates"
+                      : scholarship.minFscPercentage !== null
+                        ? `${scholarship.minFscPercentage}%+ in FSc`
+                        : "Open to all eligible students"}
+                  </p>
+                  <h3 className="mt-1.5 text-sm font-bold leading-snug tracking-[-0.01em] text-ink">
+                    {scholarship.title}
+                  </h3>
+                </div>
+                <span className="pill shrink-0 bg-[#FBE5CE] px-2.5 py-1 text-[11px] font-extrabold text-[#9A4D14]">
+                  {scholarship.waiverPercentage}%
+                </span>
+              </div>
+              {scholarship.conditions ? (
+                <p className="mt-2 text-xs font-medium leading-relaxed text-body">
+                  {scholarship.conditions}
+                </p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {related.length > 0 ? (
+        <section className="bento-card p-6 sm:p-8">
+          <h2 className="text-base font-bold tracking-[-0.02em] text-ink">
+            Compare with other {institute.type === "COLLEGE" ? "HED colleges" : "universities"}
+          </h2>
+          <ul className="mt-4 grid gap-2.5 sm:grid-cols-3">
+            {related.map((item) => (
+              <li key={item.institute.id}>
+                <Link
+                  href={`/institutes/${item.institute.slug}`}
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-white/60 dark:bg-white/[0.03] px-4 py-3 ring-1 ring-inset ring-[#141716]/[0.06] dark:ring-white/[0.08] transition-colors hover:bg-[#141716]/[0.03] dark:hover:bg-white/[0.04]"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-semibold text-ink">
+                      {item.institute.shortName}
+                    </span>
+                    <span className="block text-[11px] font-semibold text-body">
+                      {item.programs.length} programmes
+                    </span>
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#0E7C5B]" strokeWidth={2.6} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  );
+}
