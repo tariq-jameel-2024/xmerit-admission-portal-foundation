@@ -22,6 +22,7 @@ import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 
 import {
+  bulkImportProgrammesAction,
   createInstituteAction,
   createProgrammeAction,
   deleteScholarshipAction,
@@ -237,7 +238,8 @@ export function AdminConsole(props: {
   alerts: AdminAlertRow[];
   pastPapers: PastPaperRecord[];
 }) {
-  const [tab, setTab] = useState<TabId>("programmes");
+  const [tab, setTab] = useState<TabId>("institutes");
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-ink dark:bg-[#111214]">
@@ -292,6 +294,14 @@ export function AdminConsole(props: {
                 </span>
               </div>
               <ThemeToggle />
+              <button
+                type="button"
+                onClick={() => setBulkOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#DC2626]/25 bg-[#DC2626]/[0.06] px-3.5 py-2 text-[12px] font-semibold text-[#DC2626] transition-colors hover:bg-[#DC2626]/[0.1] dark:border-[#DC2626]/25 dark:bg-[#DC2626]/[0.1] dark:text-[#EF4444]"
+              >
+                <Plus className="h-3.5 w-3.5" strokeWidth={1.8} />
+                Bulk Import JSON/CSV
+              </button>
               <Link
                 href="/"
                 className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-white px-3.5 py-2 text-[12px] font-semibold text-ink transition-colors hover:bg-[#09090B]/[0.03] dark:border-[#282C32] dark:bg-[#17191C] dark:hover:bg-[#1F2226]"
@@ -384,7 +394,7 @@ export function AdminConsole(props: {
           </div>
         ) : null}
 
-        {tab === "institutes" ? <InstitutesTab rows={props.instituteRows} /> : null}
+        {tab === "institutes" ? <InstitutesTab rows={props.instituteRows} programmeRows={props.programmes} /> : null}
         {tab === "programmes" ? <ProgrammesTab rows={props.programmes} institutes={props.institutes} /> : null}
         {tab === "scholarships" ? <ScholarshipsTab rows={props.scholarships} institutes={props.institutes} /> : null}
         {tab === "cycles" ? <CyclesTab cycles={props.cycles} tests={props.tests} /> : null}
@@ -394,12 +404,172 @@ export function AdminConsole(props: {
         ) : null}
         {tab === "alerts" ? <AlertsTab rows={props.alerts} /> : null}
       </main>
+
+      {bulkOpen ? <BulkImportDrawer onClose={() => setBulkOpen(false)} /> : null}
     </div>
   );
 }
 
 
-function InstitutesTab({ rows }: { rows: AdminInstituteRow[] }) {
+
+function parseCsv(text: string): Record<string, string>[] {
+  const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").filter((l) => l.trim().length > 0);
+  if (lines.length < 2) return [];
+  const parseLine = (line: string): string[] => {
+    const out: string[] = [];
+    let cur = "";
+    let inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQ) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') { inQ = false; }
+        else { cur += ch; }
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ",") { out.push(cur.trim()); cur = ""; }
+        else cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  };
+  const headers = parseLine(lines[0]).map((h) => h.trim());
+  return lines.slice(1).map((line) => {
+    const cols = parseLine(line);
+    const row: Record<string, string> = {};
+    headers.forEach((h, i) => { row[h] = cols[i] ?? ""; });
+    return row;
+  });
+}
+
+function coerceProgrammeRow(raw: Record<string, unknown>) {
+  const num = (v: unknown) => {
+    if (v === null || v === undefined || v === "") return undefined;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : undefined;
+  };
+  const arr = (v: unknown) => {
+    if (Array.isArray(v)) return v.map(String).map((s) => s.trim()).filter(Boolean);
+    if (typeof v === "string") return v.split(/[|;,]/).map((s) => s.trim()).filter(Boolean);
+    return [];
+  };
+  return {
+    instituteId: typeof raw.instituteId === "string" ? raw.instituteId : undefined,
+    instituteSlug: typeof raw.instituteSlug === "string" ? raw.instituteSlug : undefined,
+    name: String(raw.name ?? "").trim(),
+    category: String(raw.category ?? "").trim(),
+    minInterPercentage: num(raw.minInterPercentage) ?? 0,
+    requiredGroup: arr(raw.requiredGroup),
+    semesterFee: Math.round(num(raw.semesterFee) ?? 0),
+    admissionFee: Math.round(num(raw.admissionFee) ?? 0),
+    matricWeight: num(raw.matricWeight) ?? 0,
+    interWeight: num(raw.interWeight) ?? 0,
+    testWeight: num(raw.testWeight) ?? 0,
+    acceptedTests: arr(raw.acceptedTests),
+    durationYears: num(raw.durationYears) ?? 4,
+    closingAggregate: raw.closingAggregate === "" || raw.closingAggregate === null || raw.closingAggregate === undefined ? null : (num(raw.closingAggregate) ?? null),
+  };
+}
+
+function BulkImportDrawer({ onClose }: { onClose: () => void }) {
+  const [raw, setRaw] = useState("");
+  const [mode, setMode] = useState<"json" | "csv">("json");
+  const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string; errors?: string[] } | null>(null);
+  const [pending, startTransition] = useTransition();
+  const [previewCount, setPreviewCount] = useState<number | null>(null);
+
+  function parseInput(): unknown[] | null {
+    try {
+      if (mode === "json") {
+        const parsed = JSON.parse(raw);
+        const rows = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.programmes) ? parsed.programmes : Array.isArray(parsed?.programs) ? parsed.programs : null);
+        if (!rows) { setMsg({ type: "err", text: "JSON must be an array (or {programmes:[...]})." }); return null; }
+        return rows as unknown[];
+      } else {
+        const rows = parseCsv(raw);
+        if (rows.length === 0) { setMsg({ type: "err", text: "CSV must have a header row and at least one data row." }); return null; }
+        return rows.map((r) => coerceProgrammeRow(r as unknown as Record<string, unknown>));
+      }
+    } catch (e) {
+      setMsg({ type: "err", text: `Parse error: ${e instanceof Error ? e.message : "invalid input"}` });
+      return null;
+    }
+  }
+
+  function handlePreview() {
+    setMsg(null);
+    const rows = parseInput();
+    if (!rows) return;
+    setPreviewCount(rows.length);
+    setMsg({ type: "ok", text: `Parsed ${rows.length} row(s). Ready to import.` });
+  }
+
+  function handleImport() {
+    setMsg(null);
+    const rows = parseInput();
+    if (!rows) return;
+    const normalized = mode === "json" ? rows.map((r) => coerceProgrammeRow(r as Record<string, unknown>)) : rows;
+    startTransition(async () => {
+      const res = await bulkImportProgrammesAction(normalized);
+      if (res.ok) {
+        setMsg({ type: "ok", text: res.message ?? `Imported ${res.created ?? 0} rows.`, errors: res.errors });
+        setPreviewCount(null);
+      } else {
+        setMsg({ type: "err", text: res.error ?? "Import failed.", errors: res.errors });
+      }
+    });
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
+      <div className="h-full w-full max-w-2xl overflow-y-auto border-l border-[#E2E4E8] bg-white p-5 shadow-2xl dark:border-[#282C32] dark:bg-[#17191C]">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#DC2626]">Bulk Import</p>
+            <h3 className="mt-1 text-lg font-extrabold tracking-[-0.02em] text-ink">Import JSON / CSV Programmes</h3>
+            <p className="mt-1 text-[12px] leading-relaxed text-body">Paste JSON array or CSV (header row) of programmes. Required: instituteId or instituteSlug, name, category, minInterPercentage, requiredGroup, semesterFee, admissionFee, matricWeight, interWeight, testWeight, acceptedTests. Optional: durationYears, closingAggregate.</p>
+          </div>
+          <button type="button" onClick={onClose} className="rounded-[8px] border border-[#E2E4E8] p-2 text-body hover:text-ink dark:border-[#282C32]"><X className="h-4 w-4" /></button>
+        </div>
+
+        <div className="mt-4 flex items-center gap-2">
+          <button type="button" onClick={() => setMode("json")} className={cn("rounded-[8px] border px-3 py-1.5 text-[12px] font-semibold", mode === "json" ? "border-[#DC2626] bg-[#DC2626] text-white" : "border-[#E2E4E8] text-body dark:border-[#282C32]")}>JSON</button>
+          <button type="button" onClick={() => setMode("csv")} className={cn("rounded-[8px] border px-3 py-1.5 text-[12px] font-semibold", mode === "csv" ? "border-[#DC2626] bg-[#DC2626] text-white" : "border-[#E2E4E8] text-body dark:border-[#282C32]")}>CSV</button>
+          {previewCount !== null ? <span className="ml-auto font-mono text-[11px] text-body">{previewCount} row(s) parsed</span> : null}
+        </div>
+
+        <textarea
+          value={raw}
+          onChange={(e) => setRaw(e.target.value)}
+          className="field-input mt-4 min-h-[320px] font-mono text-[11px]"
+          placeholder={mode === "json"
+            ? '[{"instituteSlug":"uet-peshawar","name":"BS Example","category":"CS & IT","minInterPercentage":50,"requiredGroup":["Pre-Engineering","ICS"],"semesterFee":85000,"admissionFee":15000,"matricWeight":10,"interWeight":40,"testWeight":50,"acceptedTests":["ETEA"],"durationYears":4,"closingAggregate":72.5}]'
+            : 'instituteSlug,name,category,minInterPercentage,requiredGroup,semesterFee,admissionFee,matricWeight,interWeight,testWeight,acceptedTests,durationYears,closingAggregate\nuet-peshawar,BS Example,CS & IT,50,Pre-Engineering|ICS,85000,15000,10,40,50,ETEA,4,72.5'}
+        />
+
+        {msg ? (
+          <div className={cn("mt-4 rounded-[10px] border px-4 py-3 text-[12px]", msg.type === "ok" ? "border-[#BBF7D0] bg-[#F0FDF4] text-[#166534] dark:border-[#14532D] dark:bg-[#052e16]/40 dark:text-[#86EFAC]" : "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] dark:border-[rgba(239,68,68,0.28)] dark:bg-[rgba(239,68,68,0.10)] dark:text-[#FCA5A5]")}>
+            <p>{msg.text}</p>
+            {msg.errors && msg.errors.length > 0 ? (
+              <ul className="mt-2 list-disc pl-5 font-mono text-[10px]">
+                {msg.errors.map((e, i) => <li key={i}>{e}</li>)}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
+
+        <div className="mt-4 flex items-center justify-end gap-2">
+          <button type="button" onClick={handlePreview} className="rounded-[8px] border border-[#E2E4E8] bg-white px-4 py-2 text-[12px] font-semibold text-ink dark:border-[#282C32] dark:bg-[#111214]">Validate / Preview</button>
+          <button type="button" disabled={pending} onClick={handleImport} className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#B91C1C] disabled:opacity-60">
+            {pending ? "Importing..." : "Import to PostgreSQL"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+function InstitutesTab({ rows, programmeRows }: { rows: AdminInstituteRow[]; programmeRows: AdminProgrammeRow[] }) {
   const [localRows, setLocalRows] = useState<AdminInstituteRow[]>(rows);
   const [query, setQuery] = useState("");
   const [sector, setSector] = useState("ALL");
@@ -620,8 +790,15 @@ function InstitutesTab({ rows }: { rows: AdminInstituteRow[] }) {
             {filtered.map((row) => (
               <tr key={row.id} className="border-b border-[#E2E4E8] last:border-b-0 hover:bg-[#FAFAFA] dark:border-[#282C32] dark:hover:bg-[#1A1C1F]">
                 <td className="px-4 py-3">
-                  <p className="font-semibold text-ink">{row.name}</p>
-                  <p className="mt-0.5 font-mono text-[10px] text-body">{row.slug}</p>
+                  <div className="flex items-start gap-2">
+                    <div>
+                      <p className="font-semibold text-ink">{row.name}</p>
+                      <p className="mt-0.5 font-mono text-[10px] text-body">{row.slug}</p>
+                    </div>
+                    <span className="mt-0.5 inline-flex shrink-0 rounded-[5px] border border-[#E2E4E8] bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-body dark:border-[#282C32] dark:bg-[#111214]">
+                      {programmeRows.filter((p) => p.instituteId === row.id).length} programmes
+                    </span>
+                  </div>
                 </td>
                 <td className="px-4 py-3 text-body">{row.type}</td>
                 <td className="px-4 py-3 text-body">{row.sector}</td>

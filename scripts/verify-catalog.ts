@@ -74,6 +74,57 @@ for (const prog of payload.programs) {
 if (routeBad === 0) console.log("OK  every programme maps to a clickable detail route");
 else { console.log(`FAIL  ${routeBad} route mapping issues`); failed = true; }
 
+// University count (43+ KPK universities expected after Batch 3)
+const universities = payload.institutes.filter((i) => i.type === "UNIVERSITY");
+if (universities.length < 43) {
+  console.log(`FAIL  universities ${universities.length} < 43`);
+  failed = true;
+} else {
+  console.log(`OK  universities ${universities.length} >= 43`);
+}
+
+// Batch 3 required universities (all 11) with 9-22+ programmes
+const requiredBatch3 = [
+  "ueas-swat",
+  "sbbu-sheringal",
+  "university-of-chitral",
+  "university-of-buner",
+  "university-of-shangla",
+  "fata-university",
+  "kkkuk-karak",
+  "university-of-lakki-marwat",
+  "university-of-agriculture-dikhan",
+  "northern-university-nowshera",
+  "preston-university-kohat",
+];
+for (const slug of requiredBatch3) {
+  const inst = payload.institutes.find((i) => i.slug === slug);
+  if (!inst) {
+    console.log(`FAIL  missing Batch-3 university: ${slug}`);
+    failed = true;
+    continue;
+  }
+  const count = counts.get(inst.id) ?? 0;
+  if (count < 9 || count > 22) {
+    console.log(`FAIL  ${inst.shortName} has ${count} programmes (expected 9-22)`);
+    failed = true;
+  } else {
+    console.log(`OK  Batch-3 ${inst.shortName} present (${count} programmes)`);
+  }
+}
+
+// District filter coverage for Batch 3
+const requiredDistricts = ["Swat", "Upper Dir", "Chitral", "Buner", "Shangla", "Kohat / FR Kohat", "Karak", "Lakki Marwat", "D.I. Khan", "Nowshera"];
+for (const d of requiredDistricts) {
+  const has = payload.institutes.some((i) => i.district === d);
+  if (!has) {
+    console.log(`FAIL  missing district filter value: ${d}`);
+    failed = true;
+  } else {
+    console.log(`OK  district present: ${d}`);
+  }
+}
+
 if (failed) {
   console.error("\nCATALOG VERIFICATION FAILED");
   process.exit(1);

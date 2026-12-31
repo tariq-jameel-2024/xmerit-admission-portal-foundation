@@ -759,3 +759,116 @@ export async function createInstituteAction(
     return { ok: false, error: "Failed to create institute." };
   }
 }
+
+const BulkProgrammeSchema = z.object({
+  instituteId: z.string().min(1).optional(),
+  instituteSlug: z.string().min(1).optional(),
+  name: z.string().trim().min(2).max(160),
+  category: z.enum(["CS & IT", "Engineering", "Business", "General Sciences"]),
+  minInterPercentage: z.number().min(0).max(100),
+  requiredGroup: z.array(z.string().trim().min(1)).min(1),
+  semesterFee: z.number().int().min(0).max(5_000_000),
+  admissionFee: z.number().int().min(0).max(5_000_000),
+  matricWeight: z.number().min(0).max(100),
+  interWeight: z.number().min(0).max(100),
+  testWeight: z.number().min(0).max(100),
+  acceptedTests: z.array(z.string().trim().min(1)).min(1),
+  durationYears: z.number().min(1).max(6).default(4),
+  closingAggregate: z.number().min(0).max(100).nullable().optional(),
+}).superRefine((v, ctx) => {
+  const sum = v.matricWeight + v.interWeight + v.testWeight;
+  if (Math.abs(sum - 100) > 0.1) {
+    ctx.addIssue({ code: "custom", path: ["matricWeight"], message: `Weights must sum to 100% (currently ${sum}%).` });
+  }
+  if (!v.instituteId && !v.instituteSlug) {
+    ctx.addIssue({ code: "custom", path: ["instituteId"], message: "instituteId or instituteSlug is required." });
+  }
+});
+
+export async function bulkImportProgrammesAction(
+  rows: unknown[],
+): Promise<{ ok: boolean; error?: string; message?: string; created?: number; errors?: string[] }> {
+  const conn = dbOrError();
+  if (!conn.ok) return conn;
+  const { db } = conn;
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return { ok: false, error: "Provide a non-empty JSON array of programmes." };
+  }
+  if (rows.length > 500) {
+    return { ok: false, error: "Limit bulk import to 500 rows per batch." };
+  }
+
+  // Resolve institute slug -> id map
+  const instRows = await db.select({ id: institutes.id, slug: institutes.slug }).from(institutes);
+  const slugToId = new Map(instRows.map((r) => [r.slug, r.id]));
+  const knownIds = new Set(instRows.map((r) => r.id));
+
+  const errors: string[] = [];
+  const valid: Array<z.infer<typeof BulkProgrammeSchema> & { resolvedInstituteId: string }> = [];
+
+  rows.forEach((row, idx) => {
+    const parsed = BulkProgrammeSchema.safeParse(row);
+    if (!parsed.success) {
+      errors.push(`Row ${idx + 1}: ${parsed.error.issues[0]?.message ?? "Invalid row"}`);
+      return;
+    }
+    const v = parsed.data;
+    const resolvedInstituteId = v.instituteId && knownIds.has(v.instituteId)
+      ? v.instituteId
+      : (v.instituteSlug ? slugToId.get(v.instituteSlug) : undefined);
+    if (!resolvedInstituteId) {
+      errors.push(`Row ${idx + 1}: unknown institute (${v.instituteId ?? v.instituteSlug ?? "missing"})`);
+      return;
+    }
+    valid.push({ ...v, resolvedInstituteId });
+  });
+
+  if (valid.length === 0) {
+    return { ok: false, error: "No valid rows to import.", errors: errors.slice(0, 20) };
+  }
+
+  try {
+    await db.transaction(async (tx) => {
+      for (const v of valid) {
+        const newId = `prog-import-${randomUUID().slice(0, 8)}`;
+        await tx.insert(programs).values({
+          id: newId,
+          instituteId: v.resolvedInstituteId,
+          name: v.name,
+          category: v.category,
+          minInterPercentage: v.minInterPercentage,
+          requiredGroup: v.requiredGroup,
+          semesterFee: v.semesterFee,
+          admissionFee: v.admissionFee,
+          matricWeight: v.matricWeight,
+          interWeight: v.interWeight,
+          testWeight: v.testWeight,
+          acceptedTests: v.acceptedTests,
+          durationYears: v.durationYears,
+        });
+        if (v.closingAggregate !== null && v.closingAggregate !== undefined) {
+          await tx.insert(meritRecords).values({
+            id: `mr-import-${newId}`,
+            programId: newId,
+            year: new Date().getFullYear(),
+            session: "Fall",
+            listNumber: 1,
+            quota: "Open Merit",
+            closingAggregate: v.closingAggregate,
+          });
+        }
+      }
+    });
+
+    revalidateAllPublicPaths();
+    return {
+      ok: true,
+      created: valid.length,
+      message: `Imported ${valid.length} programme(s) into PostgreSQL ✓ (live-synced)`,
+      errors: errors.slice(0, 20),
+    };
+  } catch (err) {
+    console.error("bulkImportProgrammesAction error", err);
+    return { ok: false, error: "Bulk import failed.", errors: errors.slice(0, 20) };
+  }
+}

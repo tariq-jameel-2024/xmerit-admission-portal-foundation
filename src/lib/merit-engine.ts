@@ -475,6 +475,8 @@ function isFemaleOnlyInstitute(institute: Pick<InstituteRecord, "name" | "slug" 
   return (
     hay.includes("frontier-college-for-women") ||
     hay.includes("women-university") ||
+    hay.includes("women university") ||
+    hay.includes("sbbwu") ||
     hay.includes("girls-degree-college") ||
     hay.includes("govt-girls") ||
     hay.includes("ggdc")
