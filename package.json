@@ -12,9 +12,11 @@
     "verify:engine": "tsx scripts/verify-merit-engine.ts"
   },
   "dependencies": {
+    "@types/leaflet": "^1.9.23",
     "dotenv": "17.3.1",
     "drizzle-orm": "0.45.2",
     "framer-motion": "^15.0.3",
+    "leaflet": "^1.9.4",
     "lucide-react": "^1.96.0",
     "next": "16.4.6",
     "pg": "8.20.0",
