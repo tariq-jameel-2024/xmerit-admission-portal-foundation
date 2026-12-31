@@ -104,6 +104,7 @@ export function CampusMapExplorer({ points }: { points: CampusMapPoint[] }) {
   const mapElRef = useRef<HTMLDivElement | null>(null);
   const tileRef = useRef<L.TileLayer | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
+  const pointId = (p: CampusMapPoint) => `${p.kind}:${p.slug}`;
 
   useEffect(() => {
     setTheme(getTheme());
@@ -130,7 +131,7 @@ export function CampusMapExplorer({ points }: { points: CampusMapPoint[] }) {
     });
   }, [points, query, kindFilter, sectorFilter, districtFilter, hostelOnly]);
 
-  const selected = useMemo(() => points.find((p) => p.slug === selectedSlug) ?? filtered[0] ?? points[0] ?? null, [points, filtered, selectedSlug]);
+  const selected = useMemo(() => points.find((p) => p.slug === selectedSlug || `${p.kind}:${p.slug}` === selectedSlug) ?? filtered[0] ?? points[0] ?? null, [points, filtered, selectedSlug]);
 
   const pointsWithDistance = useMemo(() => {
     const base = filtered.map((p) => ({
@@ -164,14 +165,15 @@ export function CampusMapExplorer({ points }: { points: CampusMapPoint[] }) {
     const map = mapRef.current;
     if (!map) return;
     const existing = markersRef.current;
-    const wanted = new Set(filtered.map((p) => p.slug));
-    for (const [slug, marker] of existing) {
-      if (!wanted.has(slug)) { marker.remove(); existing.delete(slug); }
+    const wanted = new Set(filtered.map((p) => pointId(p)));
+    for (const [id, marker] of existing) {
+      if (!wanted.has(id)) { marker.remove(); existing.delete(id); }
     }
     for (const p of filtered) {
-      const active = p.slug === selectedSlug;
+      const id = pointId(p);
+      const active = p.slug === selectedSlug || id === selectedSlug;
       const icon = makeIcon(p, active);
-      const prev = existing.get(p.slug);
+      const prev = existing.get(id);
       if (prev) {
         prev.setIcon(icon);
         prev.setZIndexOffset(active ? 1000 : 0);
@@ -181,7 +183,7 @@ export function CampusMapExplorer({ points }: { points: CampusMapPoint[] }) {
           setSelectedSlug(p.slug);
           map.flyTo([p.lat, p.lng], 15, { duration: 0.8 });
         });
-        existing.set(p.slug, m);
+        existing.set(id, m);
       }
     }
   }, [filtered, selectedSlug]);
@@ -190,7 +192,7 @@ export function CampusMapExplorer({ points }: { points: CampusMapPoint[] }) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !selected) return;
-    if (focusSlug && selected.slug === focusSlug) {
+    if (focusSlug && (selected.slug === focusSlug || `${selected.kind}:${selected.slug}` === focusSlug)) {
       map.flyTo([selected.lat, selected.lng], 15, { duration: 0.8 });
     }
   }, [focusSlug, selected]);
@@ -302,10 +304,10 @@ export function CampusMapExplorer({ points }: { points: CampusMapPoint[] }) {
           <div className="max-h-[42vh] overflow-y-auto rounded-[14px] border border-[#E2E4E8] bg-white dark:border-[#282C32] dark:bg-[#17191C] lg:max-h-[62vh]">
             {pointsWithDistance.map((p) => (
               <button
-                key={p.slug}
+                key={`${p.kind}:${p.slug}`}
                 type="button"
                 onClick={() => flyToPoint(p)}
-                className={cn("flex w-full items-start gap-3 border-b border-[#E2E4E8] px-4 py-3 text-left last:border-b-0 hover:bg-[#FAFAFA] dark:border-[#282C32] dark:hover:bg-[#1A1C1F]", selectedSlug === p.slug && "bg-[#FEF2F2] dark:bg-[#1F1414]")}
+                className={cn("flex w-full items-start gap-3 border-b border-[#E2E4E8] px-4 py-3 text-left last:border-b-0 hover:bg-[#FAFAFA] dark:border-[#282C32] dark:hover:bg-[#1A1C1F]", (selectedSlug === p.slug || selectedSlug === `${p.kind}:${p.slug}`) && "bg-[#FEF2F2] dark:bg-[#1F1414]")}
               >
                 <span className={cn("mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border", p.kind === "UNIVERSITY" ? "border-[#DC2626]/30 bg-[#DC2626]/10 text-[#DC2626]" : p.kind === "BS_COLLEGE" ? "border-[#111214]/20 bg-[#111214]/5 text-ink dark:border-white/15 dark:bg-white/5" : "border-[#DC2626]/20 bg-white text-ink dark:bg-[#111214]")}> 
                   {p.kind === "UNIVERSITY" ? <GraduationCap className="h-3.5 w-3.5" /> : p.kind === "BS_COLLEGE" ? <Building2 className="h-3.5 w-3.5" /> : <School className="h-3.5 w-3.5" />}
