@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowUpRight, Building2, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BookOpen, Building2, MapPin } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PastPaperListClient } from "@/components/PastPaperListClient";
+import { getPastPaperBlueprintsForInstitute, PAST_PAPER_BLUEPRINTS } from "@/data/kpk-past-papers";
 import { initialsFor } from "@/lib/format";
 import { getPastPapersByInstituteSlug } from "@/lib/repository";
 
@@ -23,13 +24,44 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+function acceptedCentralForInstitute(institute: { slug: string; type: string; shortName: string; name: string }, programTests: string[]) {
+  const tests = new Set(programTests.map((t) => t.toUpperCase()));
+  const out: Array<"ETEA" | "KMU-CAT" | "MDCAT" | "NTS-NAT" | "BISE"> = [];
+  const hay = `${institute.name} ${institute.shortName} ${institute.slug}`.toLowerCase();
+
+  if (tests.has("ETEA") || tests.has("ETEA_ENGG") || /uet|engineering/.test(hay)) out.push("ETEA");
+  if (tests.has("KMU_CAT") || tests.has("KMU-CAT") || /kmu|medical|khyber medical/.test(hay)) { out.push("KMU-CAT"); out.push("MDCAT"); }
+  if (tests.has("NTS_NAT") || tests.has("NTS-NAT") || tests.has("NAT") || /comsats|fast|imsciences|awkum|iqra|abasyn|cecos|city university|sarhad|northern|preston|qurtuba|gandhara|bacha khan|university of swat|university of swabi|shangla|buner|chitral|malakand|lakki|karak|hazara|haripur|abbottabad|science and technology|bannu|kohat/.test(hay)) out.push("NTS-NAT");
+  if (institute.type === "COLLEGE" || /college/.test(hay)) out.push("BISE");
+
+  // Always include NTS-NAT as common fallback for universities without explicit ETEA/KMU-only profile
+  if (institute.type === "UNIVERSITY" && !out.includes("NTS-NAT") && !/kmu|medical/.test(hay)) out.push("NTS-NAT");
+
+  return Array.from(new Set(out));
+}
+
 export default async function UniversityPastPapersPage({ params }: PageProps) {
   const { slug } = await params;
   const data = await getPastPapersByInstituteSlug(slug);
   if (!data) notFound();
 
   const { bundle, papers } = data;
-  const { institute } = bundle;
+  const { institute, programs } = bundle;
+
+  const uniBlueprints = getPastPaperBlueprintsForInstitute(institute.slug);
+  // Also include generated ones by slug match (defensive)
+  const uniBlueprintsAll = PAST_PAPER_BLUEPRINTS.filter((p) => p.applicableInstitutes.includes(institute.slug));
+  const uniqueUniBlueprints = Array.from(new Map([...uniBlueprints, ...uniBlueprintsAll].map((p) => [p.slug, p])).values());
+
+  const accepted = acceptedCentralForInstitute(institute as any, programs.flatMap((p) => p.acceptedTests ?? []));
+  const acceptedBlueprints = PAST_PAPER_BLUEPRINTS.filter((p) => {
+    if (accepted.includes("BISE") && (p.kind === "BISE_BOARD" || p.kind === "SCHOLARSHIP_TEST")) return true;
+    if (p.testCode && accepted.includes(p.testCode as any)) return true;
+    return false;
+  });
+
+  const publishedCount = papers.length + uniqueUniBlueprints.length + acceptedBlueprints.length;
+  const solvedCount = papers.filter((p) => p.isSolved || p.paperType === "SOLVED_PAPER").length + uniqueUniBlueprints.length + acceptedBlueprints.length;
 
   return (
     <div className="space-y-6">
@@ -83,12 +115,12 @@ export default async function UniversityPastPapersPage({ params }: PageProps) {
             <dl className="grid grid-cols-2 gap-3">
               <div className="rounded-[10px] border border-[#E2E4E8] bg-[#F6F6F4] p-3.5 dark:border-white/[0.09] dark:bg-white/[0.02]">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-body">Published</dt>
-                <dd className="mt-1 font-mono text-2xl font-extrabold text-ink tabular-nums">{papers.length}</dd>
+                <dd className="mt-1 font-mono text-2xl font-extrabold text-ink tabular-nums">{publishedCount}</dd>
               </div>
               <div className="rounded-[10px] border border-[#E2E4E8] bg-[#F6F6F4] p-3.5 dark:border-white/[0.09] dark:bg-white/[0.02]">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-body">Solved</dt>
                 <dd className="mt-1 font-mono text-2xl font-extrabold text-[#DC2626] tabular-nums dark:text-[#EF4444]">
-                  {papers.filter((p) => p.isSolved || p.paperType === "SOLVED_PAPER").length}
+                  {solvedCount}
                 </dd>
               </div>
             </dl>
@@ -114,11 +146,73 @@ export default async function UniversityPastPapersPage({ params }: PageProps) {
         </div>
       </header>
 
-      <PastPaperListClient
-        papers={papers}
-        emptyTitle={`No past papers uploaded yet for ${institute.shortName} — check back soon`}
-        emptySubtitle={`If ${institute.shortName} also accepts centralized tests (ETEA, KMU-CAT, or NTS-NAT), check the Centralized Tests section on /past-papers.`}
-      />
+      <section className="bento-card p-5 sm:p-6">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626] dark:text-[#EF4444]">University-Specific Blueprints</p>
+            <h2 className="mt-2 text-xl font-extrabold tracking-[-0.03em] text-ink">{institute.shortName} Aptitude &amp; Departmental Tests</h2>
+            <p className="mt-1 text-[12px] text-body">Solved blueprints mapped to this university (interactive MCQs + exact pattern). Admin-uploaded official PDFs appear below when available.</p>
+          </div>
+          <span className="rounded-[6px] border border-[#E2E4E8] bg-[#F6F6F4] px-2.5 py-1 font-mono text-[10px] font-semibold text-body dark:border-[#282C32] dark:bg-white/[0.03]">{uniqueUniBlueprints.length}</span>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {uniqueUniBlueprints.map((p) => (
+            <Link key={p.slug} href={`/past-papers/${p.slug}`} className="group rounded-[10px] border border-[#E2E4E8] bg-[#FAFAFA] p-4 transition-colors hover:border-[#DC2626]/30 dark:border-[#282C32] dark:bg-[#111214]">
+              <div className="flex items-start justify-between gap-2">
+                <span className="rounded-[5px] border border-[#FECACA] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-[#B91C1C] dark:border-[rgba(239,68,68,0.3)] dark:bg-[rgba(239,68,68,0.12)] dark:text-[#FCA5A5]">{p.track}</span>
+                <span className="font-mono text-[10px] text-body tabular-nums">{p.year}</span>
+              </div>
+              <p className="mt-2 text-sm font-semibold leading-snug text-ink group-hover:text-[#DC2626] dark:group-hover:text-[#EF4444]">{p.title}</p>
+              <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] font-mono text-body">
+                <span className="rounded-[4px] border border-[#E2E4E8] px-1.5 py-0.5 dark:border-[#282C32]">{p.totalMcqs} MCQs</span>
+                <span className="rounded-[4px] border border-[#E2E4E8] px-1.5 py-0.5 dark:border-[#282C32]">{p.durationMinutes} min</span>
+                <span className="rounded-[4px] border border-[#E2E4E8] px-1.5 py-0.5 dark:border-[#282C32]">{p.negativeMarking.startsWith("None") ? "No -ve marking" : "-ve marking"}</span>
+              </div>
+              <p className="mt-2 text-[10px] font-semibold text-[#166534] dark:text-[#86EFAC]">{p.pdfUrl ? "Official PDF Attached ↓" : "Blueprint + Solved MCQs Active"}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {acceptedBlueprints.length > 0 ? (
+        <section className="bento-card p-5 sm:p-6">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626] dark:text-[#EF4444]">Accepted Provincial &amp; National Entrance Test Papers</p>
+              <h2 className="mt-2 text-xl font-extrabold tracking-[-0.03em] text-ink">Also accepted for {institute.shortName}</h2>
+              <p className="mt-1 text-[12px] text-body">Centralized/board papers relevant to this institute’s accepted tests and admissions pathway.</p>
+            </div>
+            <span className="rounded-[6px] border border-[#E2E4E8] bg-[#F6F6F4] px-2.5 py-1 font-mono text-[10px] font-semibold text-body dark:border-[#282C32] dark:bg-white/[0.03]">{acceptedBlueprints.length}</span>
+          </div>
+          <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {acceptedBlueprints.slice(0, 12).map((p) => (
+              <Link key={p.slug} href={`/past-papers/${p.slug}`} className="group rounded-[10px] border border-[#E2E4E8] bg-[#FAFAFA] p-4 transition-colors hover:border-[#DC2626]/30 dark:border-[#282C32] dark:bg-[#111214]">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="rounded-[5px] border border-[#E2E4E8] bg-white px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-body dark:border-[#282C32] dark:bg-[#1A1C1F]">{p.testCode ?? p.kind.replace(/_/g, " ")}</span>
+                  <span className="font-mono text-[10px] text-body tabular-nums">{p.year}</span>
+                </div>
+                <p className="mt-2 text-sm font-semibold leading-snug text-ink group-hover:text-[#DC2626] dark:group-hover:text-[#EF4444]">{p.title}</p>
+                <p className="mt-2 text-[10px] font-semibold text-[#166534] dark:text-[#86EFAC]">Blueprint + Solved MCQs Active</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="bento-card p-5 sm:p-6">
+        <div className="flex items-center gap-2">
+          <BookOpen className="h-4 w-4 text-[#DC2626] dark:text-[#EF4444]" />
+          <h2 className="text-lg font-extrabold tracking-[-0.02em] text-ink">Official Uploaded PDFs (Admin)</h2>
+        </div>
+        <p className="mt-1 text-[12px] text-body">When an admin uploads/attaches an official PDF for {institute.shortName}, it appears here automatically.</p>
+        <div className="mt-4">
+          <PastPaperListClient
+            papers={papers}
+            emptyTitle={`No official PDF uploaded yet for ${institute.shortName}`}
+            emptySubtitle="Use the solved blueprints above for immediate practice. Official PDFs attached in /admin will appear here."
+          />
+        </div>
+      </section>
     </div>
   );
 }

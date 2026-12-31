@@ -267,29 +267,44 @@ export async function getPastPapersSummary(): Promise<PastPapersSummary> {
     }
   }
 
+  const { PAST_PAPER_BLUEPRINTS } = await import("@/data/kpk-past-papers");
+
   const centralTests: PastPaperCentralSummary[] = CENTRALIZED_TESTS.map((test) => {
     const items = byTestCode.get(test.testCode) ?? [];
-    const years = items.map((i) => i.year);
-    const tracks = Array.from(new Set(items.map((i) => i.track)));
+    const bp = PAST_PAPER_BLUEPRINTS.filter((p) => p.testCode === test.testCode);
+    const years = [...items.map((i) => i.year), ...bp.map((p) => p.year)];
+    const tracks = Array.from(new Set([...items.map((i) => i.track), ...bp.map((p) => p.track)]));
     return {
       test,
-      paperCount: items.length,
-      solvedCount: items.filter((i) => i.isSolved || i.paperType === "SOLVED_PAPER").length,
+      paperCount: items.length + bp.length,
+      solvedCount: items.filter((i) => i.isSolved || i.paperType === "SOLVED_PAPER").length + bp.length,
       latestYear: years.length > 0 ? Math.max(...years) : null,
       tracks: tracks.length > 0 ? tracks : [...test.defaultTracks],
     };
   });
 
+  const blueprintsBySlug = new Map<string, typeof PAST_PAPER_BLUEPRINTS[number][]>();
+  for (const bp of PAST_PAPER_BLUEPRINTS) {
+    for (const slug of bp.applicableInstitutes) {
+      const arr = blueprintsBySlug.get(slug) ?? [];
+      arr.push(bp);
+      blueprintsBySlug.set(slug, arr);
+    }
+  }
+
   const universities: PastPaperUniversitySummary[] = ledger.institutes
     .filter((b) => b.institute.type === "UNIVERSITY")
     .map((b) => {
       const items = byInstituteId.get(b.institute.id) ?? [];
-      const years = items.map((i) => i.year);
-      const tracks = Array.from(new Set(items.map((i) => i.track)));
+      const bp = blueprintsBySlug.get(b.institute.slug) ?? [];
+      const years = [...items.map((i) => i.year), ...bp.map((p) => p.year)];
+      const tracks = Array.from(new Set([...items.map((i) => i.track), ...bp.map((p) => p.track)]));
+      const paperCount = items.length + bp.length;
+      const solvedCount = items.filter((i) => i.isSolved || i.paperType === "SOLVED_PAPER").length + bp.length;
       return {
         institute: b.institute,
-        paperCount: items.length,
-        solvedCount: items.filter((i) => i.isSolved || i.paperType === "SOLVED_PAPER").length,
+        paperCount,
+        solvedCount,
         latestYear: years.length > 0 ? Math.max(...years) : null,
         tracks,
       };
@@ -299,9 +314,10 @@ export async function getPastPapersSummary(): Promise<PastPapersSummary> {
       return a.institute.name.localeCompare(b.institute.name);
     });
 
+  const blueprintTotal = PAST_PAPER_BLUEPRINTS.length;
   return {
     source: ledger.meta.source,
-    totalPublished: published.length,
+    totalPublished: published.length + blueprintTotal,
     centralTests,
     universities,
   };
