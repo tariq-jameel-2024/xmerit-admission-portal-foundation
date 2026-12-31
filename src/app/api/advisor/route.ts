@@ -8,6 +8,7 @@ import {
   evaluateFscCollegeOptions,
   getDeadlinesAndTestSchedule,
   lookupInstituteOrProgramme,
+  lookupPastPaperBlueprints,
 } from "@/lib/advisor/tools";
 import type { AdvisorApiResponse, AdvisorCard, AdvisorPrefillContext } from "@/lib/advisor/types";
 import { loadLiveLedger, type LiveLedgerSnapshot } from "@/lib/live-ledger";
@@ -231,6 +232,18 @@ const GEMINI_TOOLS = [
           },
         },
       },
+      {
+        name: "lookupPastPaperBlueprints",
+        description:
+          "Return KPK entrance-test past-paper blueprints: exact subject-wise MCQ distribution, total marks, duration, negative marking rule, and clickable /past-papers/[slug] links. Use for KMU-CAT/ETEA/MDCAT/NTS NAT/FAST/GIKI/UOP/ICP/AUP/AWKUM/BISE paper pattern or syllabus questions.",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            query: { type: "STRING", description: "Test name or question, e.g. 'KMU-CAT syllabus', 'FAST negative marking', 'ETEA MCQ distribution'." },
+          },
+          required: ["query"],
+        },
+      },
     ],
   },
 ];
@@ -312,6 +325,11 @@ async function executeToolCall(
       const res = await getDeadlinesAndTestSchedule(query, ledger);
       const { cards, ...rest } = res;
       return { toolOutput: rest, cards };
+    }
+    case "lookupPastPaperBlueprints": {
+      const query = typeof args.query === "string" ? args.query : "";
+      const res = await lookupPastPaperBlueprints(query);
+      return { toolOutput: { source: res.source, summary: res.summary }, cards: res.cards as unknown as AdvisorCard[] };
     }
     default:
       return { toolOutput: { error: `Unknown tool: ${name}` }, cards: [] };

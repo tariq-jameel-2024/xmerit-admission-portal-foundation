@@ -1371,3 +1371,67 @@ export async function getDeadlinesAndTestSchedule(
     cards,
   };
 }
+
+export interface PastPaperLookupResult {
+  source: "dataset";
+  summary: string;
+  cards: Array<{
+    type: "past_paper";
+    title: string;
+    detailHref: string;
+    testCode: string | null;
+    year: number;
+    totalMcqs: number;
+    durationMinutes: number;
+    negativeMarking: string;
+    sections: Array<{ subject: string; mcqs: number; marks: number }>;
+  }>;
+}
+
+export async function lookupPastPaperBlueprints(query: string): Promise<PastPaperLookupResult> {
+  const { PAST_PAPER_BLUEPRINTS } = await import("@/data/kpk-past-papers");
+  const q = query.toLowerCase();
+  const tokens = q.split(/[^a-z0-9]+/).filter(Boolean);
+  const wantsNegative = /negative/.test(q);
+  const wantsKmu = /kmu|cat\b|nursing|allied/.test(q);
+  const wantsEtea = /etea|engineering\s+test/.test(q);
+  const wantsMdcat = /mdcat/.test(q);
+  const wantsNts = /\bnts\b|\bnat\b/.test(q);
+  const wantsFast = /fast|nuces/.test(q);
+  const wantsGiki = /giki/.test(q);
+
+  let matches = PAST_PAPER_BLUEPRINTS.filter((p) => {
+    if (wantsKmu && p.testCode === "KMU-CAT") return true;
+    if (wantsEtea && p.testCode === "ETEA") return true;
+    if (wantsMdcat && p.testCode === "MDCAT") return true;
+    if (wantsNts && p.testCode === "NTS-NAT") return true;
+    if (wantsFast && p.slug.includes("fast-nuces")) return true;
+    if (wantsGiki && p.slug.includes("giki")) return true;
+    const hay = `${p.title} ${p.testCode ?? ""} ${p.track} ${p.conductingBody}`.toLowerCase();
+    return tokens.some((t) => t.length > 2 && hay.includes(t));
+  });
+  if (matches.length === 0) matches = PAST_PAPER_BLUEPRINTS.slice(0, 6);
+
+  const top = matches.slice(0, 6);
+  const lines = top.map((p) => {
+    const dist = p.sections.filter((s) => s.mcqs > 0).map((s) => `${s.subject} ${s.mcqs}`).join(", ");
+    return `- ${p.title} (${p.year}): ${p.totalMcqs} MCQs / ${p.totalMarks} marks, ${p.durationMinutes} min, negative marking: ${p.negativeMarking}. Distribution: ${dist}. Link: /past-papers/${p.slug}`;
+  });
+  const summary = `Past paper blueprints (verified pattern data, ${top.length} shown):\n${lines.join("\n")}${wantsNegative ? "\nNote: Negative marking varies by test (e.g. FAST-NU applies negative marking; ETEA/KMU-CAT/NTS NAT typically no negative marking — always verify current year policy)." : ""}`;
+
+  return {
+    source: "dataset",
+    summary,
+    cards: top.map((p) => ({
+      type: "past_paper" as const,
+      title: p.title,
+      detailHref: `/past-papers/${p.slug}`,
+      testCode: p.testCode,
+      year: p.year,
+      totalMcqs: p.totalMcqs,
+      durationMinutes: p.durationMinutes,
+      negativeMarking: p.negativeMarking,
+      sections: p.sections.map((s) => ({ subject: s.subject, mcqs: s.mcqs, marks: s.marks })),
+    })),
+  };
+}

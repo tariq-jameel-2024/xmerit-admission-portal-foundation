@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { PastPaperListClient } from "@/components/PastPaperListClient";
 import { formatPktDate, resolveEntranceTest, statusLabel } from "@/lib/deadlines-engine";
 import { getPastPapersByTestCode } from "@/lib/repository";
+import { getPastPaperBlueprintsByTestCode } from "@/data/kpk-past-papers";
 
 export const dynamic = "force-dynamic";
 
@@ -115,6 +116,35 @@ export default async function CentralTestPastPapersPage({ params }: PageProps) {
           </div>
         </div>
       </header>
+
+      {(() => {
+        const blueprints = getPastPaperBlueprintsByTestCode(test.testCode);
+        if (blueprints.length === 0) return null;
+        return (
+          <section className="bento-card p-5 sm:p-6">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626] dark:text-[#EF4444]">Blueprints &amp; Solved Practice</p>
+                <h2 className="mt-2 text-xl font-extrabold tracking-[-0.03em] text-ink">{test.shortTitle} Exam Blueprints</h2>
+                <p className="mt-1 text-[12px] text-body">Subject-wise pattern, negative marking, and interactive solved MCQs.</p>
+              </div>
+              <span className="rounded-[6px] border border-[#E2E4E8] bg-[#F6F6F4] px-2.5 py-1 font-mono text-[10px] font-semibold text-body dark:border-[#282C32] dark:bg-white/[0.03]">{blueprints.length}</span>
+            </div>
+            <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {blueprints.map((p) => (
+                <Link key={p.slug} href={`/past-papers/${p.slug}`} className="group rounded-[10px] border border-[#E2E4E8] bg-[#FAFAFA] p-4 transition-colors hover:border-[#DC2626]/30 dark:border-[#282C32] dark:bg-[#111214]">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-mono text-[10px] text-body tabular-nums">{p.year} · {p.session}</span>
+                    <span className="rounded-[5px] border border-[#E2E4E8] px-2 py-0.5 text-[9px] font-semibold text-body dark:border-[#282C32]">{p.totalMcqs > 0 ? `${p.totalMcqs} MCQs` : `${p.totalMarks} marks`}</span>
+                  </div>
+                  <p className="mt-2 text-sm font-semibold leading-snug text-ink group-hover:text-[#DC2626] dark:group-hover:text-[#EF4444]">{p.title}</p>
+                  <p className="mt-2 text-[10px] font-semibold text-[#166534] dark:text-[#86EFAC]">{p.pdfUrl ? "Official PDF Attached ↓" : "Blueprint + Solved MCQs Active"}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
 
       <PastPaperListClient
         papers={papers}

@@ -4,6 +4,7 @@ import { slugifyProgram } from "@/lib/format";
 import { loadLiveLedger } from "@/lib/live-ledger";
 import { getPastPapersSummary } from "@/lib/repository";
 import { absoluteUrl } from "@/lib/seo";
+import { PAST_PAPER_BLUEPRINTS } from "@/data/kpk-past-papers";
 
 export const revalidate = 3600;
 
@@ -91,6 +92,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: "weekly",
       priority: 0.7,
+    });
+  }
+
+  // Blueprint detail pages (offline-first catalog)
+  for (const p of PAST_PAPER_BLUEPRINTS) {
+    entries.push({
+      url: absoluteUrl(`/past-papers/${p.slug}`),
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.75,
     });
   }
 

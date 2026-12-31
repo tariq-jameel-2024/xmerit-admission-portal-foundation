@@ -260,6 +260,21 @@ export default async function InstituteDetailPage({ params }: PageProps) {
               <Calculator className="h-4 w-4" strokeWidth={2.4} />
               Calculate aggregate
             </Link>
+            {(() => {
+              const tests = new Set(programs.flatMap((p) => p.acceptedTests ?? []));
+              const pick = tests.has("ETEA") ? { code: "ETEA", label: "ETEA" }
+                : tests.has("KMU-CAT") || tests.has("KMU_CAT") ? { code: "KMU-CAT", label: "KMU-CAT" }
+                : tests.has("MDCAT") ? { code: "MDCAT", label: "MDCAT" }
+                : tests.has("NTS-NAT") || tests.has("NAT") ? { code: "NTS-NAT", label: "NTS NAT" }
+                : null;
+              if (!pick) return null;
+              return (
+                <Link href={`/past-papers?test=${encodeURIComponent(pick.code)}`} className="flex items-center justify-center gap-2 rounded-[8px] border border-[#E2E4E8] bg-transparent px-5 py-3 text-sm font-semibold text-body transition-colors hover:text-ink dark:border-white/[0.12]">
+                  <FileText className="h-4 w-4" strokeWidth={2} />
+                  Practice {pick.label} Past Papers →
+                </Link>
+              );
+            })()}
             <InstituteAdvisorTrigger
               prefill={{
                 source: "institute",

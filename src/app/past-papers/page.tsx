@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PastPapersHubClient } from "@/components/PastPapersHubClient";
 import { PageHeroShell } from "@/components/ui/PageHeroShell";
 import { getPastPapersSummary } from "@/lib/repository";
+import { PAST_PAPER_BLUEPRINTS } from "@/data/kpk-past-papers";
 
 export const dynamic = "force-dynamic";
 
@@ -99,6 +100,35 @@ export default async function PastPapersPage() {
         centralTests={summary.centralTests}
         universities={summary.universities}
       />
+
+      <section className="bento-card p-5 sm:p-6">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#DC2626] dark:text-[#EF4444]">Blueprints &amp; Solved Practice</p>
+            <h2 className="mt-2 text-xl font-extrabold tracking-[-0.03em] text-ink">Exam Blueprints (2022–2026)</h2>
+            <p className="mt-1 text-[12px] text-body">Exact pattern, subject-wise MCQ breakdown, negative marking, and interactive solved MCQs — available even when PDF is not uploaded.</p>
+          </div>
+          <span className="rounded-[6px] border border-[#E2E4E8] bg-[#F6F6F4] px-2.5 py-1 font-mono text-[10px] font-semibold text-body dark:border-[#282C32] dark:bg-white/[0.03]">{PAST_PAPER_BLUEPRINTS.length} blueprints</span>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {PAST_PAPER_BLUEPRINTS.map((p) => (
+            <Link key={p.slug} href={`/past-papers/${p.slug}`} className="group rounded-[10px] border border-[#E2E4E8] bg-[#FAFAFA] p-4 transition-colors hover:border-[#DC2626]/30 dark:border-[#282C32] dark:bg-[#111214]">
+              <div className="flex items-start justify-between gap-2">
+                <span className="rounded-[5px] border border-[#FECACA] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-[#B91C1C] dark:border-[rgba(239,68,68,0.3)] dark:bg-[rgba(239,68,68,0.12)] dark:text-[#FCA5A5]">{p.testCode ?? p.kind.replace(/_/g, " ")}</span>
+                <span className="font-mono text-[10px] text-body tabular-nums">{p.year}</span>
+              </div>
+              <p className="mt-2 text-sm font-semibold leading-snug text-ink group-hover:text-[#DC2626] dark:group-hover:text-[#EF4444]">{p.title}</p>
+              <p className="mt-1 text-[11px] text-body line-clamp-2">{p.conductingBody}</p>
+              <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] font-mono text-body">
+                <span className="rounded-[4px] border border-[#E2E4E8] px-1.5 py-0.5 dark:border-[#282C32]">{p.totalMcqs > 0 ? `${p.totalMcqs} MCQs` : `${p.totalMarks} marks`}</span>
+                <span className="rounded-[4px] border border-[#E2E4E8] px-1.5 py-0.5 dark:border-[#282C32]">{p.durationMinutes} min</span>
+                <span className="rounded-[4px] border border-[#E2E4E8] px-1.5 py-0.5 dark:border-[#282C32]">{p.negativeMarking.startsWith("None") ? "No -ve marking" : "-ve marking"}</span>
+              </div>
+              <p className="mt-2 text-[10px] font-semibold text-[#166534] dark:text-[#86EFAC]">{p.pdfUrl ? "Official PDF Attached ↓" : "Blueprint + Solved MCQs Active"}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
