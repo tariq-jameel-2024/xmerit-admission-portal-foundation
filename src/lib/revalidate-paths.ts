@@ -18,5 +18,7 @@ export function revalidateAllPublicPaths(): void {
   revalidatePath("/past-papers/universities/[slug]", "page");
   revalidatePath("/institutes/[slug]", "page");
   revalidatePath("/institutes/[slug]/programs/[programSlug]", "page");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/robots.txt");
   revalidatePath("/admin");
 }

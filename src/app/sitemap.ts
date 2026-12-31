@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next";
 
-import { buildSnapshotDataset } from "@/data/kpk-dataset";
-import { getAllFscColleges } from "@/data/kpk-fsc-colleges";
 import { slugifyProgram } from "@/lib/format";
+import { loadLiveLedger } from "@/lib/live-ledger";
+import { getPastPapersSummary } from "@/lib/repository";
 import { absoluteUrl } from "@/lib/seo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
   const staticRoutes: Array<{
@@ -32,8 +34,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: r.priority,
   }));
 
-  const institutes = buildSnapshotDataset();
-  for (const bundle of institutes) {
+  const [ledger, pastPapers] = await Promise.all([
+    loadLiveLedger(),
+    getPastPapersSummary(),
+  ]);
+
+  for (const bundle of ledger.institutes) {
     const inst = bundle.institute;
     entries.push({
       url: absoluteUrl(`/institutes/${inst.slug}`),
@@ -53,8 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  const fscColleges = getAllFscColleges();
-  for (const college of fscColleges) {
+  for (const college of ledger.fscColleges) {
     entries.push({
       url: absoluteUrl(`/fsc-colleges/${college.slug}`),
       lastModified: now,
@@ -69,6 +74,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.75,
       });
     }
+  }
+
+  // Past papers: centralized test pages + university past-paper pages
+  for (const t of pastPapers.centralTests) {
+    entries.push({
+      url: absoluteUrl(`/past-papers/tests/${t.test.testCode.toLowerCase()}`),
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.75,
+    });
+  }
+  for (const u of pastPapers.universities) {
+    entries.push({
+      url: absoluteUrl(`/past-papers/universities/${u.institute.slug}`),
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    });
   }
 
   // Deduplicate by URL (defensive)
