@@ -19,6 +19,8 @@ import { Reveal } from "@/components/ui/motion";
 import { InstituteAdvisorTrigger } from "@/components/InstituteAdvisorTrigger";
 import { InstituteProgramsDirectory } from "@/components/InstituteProgramsDirectory";
 import { NotifyDeadlineButton } from "@/components/NotifyDeadlineButton";
+import { CampusLocationCardClient } from "@/components/CampusLocationCardClient";
+import { getCampusCoordinate } from "@/data/kpk-campus-coordinates";
 import { cn, displayDomain, formatPkr, formatPercent, initialsFor } from "@/lib/format";
 import { getAdmissionCycleForInstitute, getInstituteBySlug, getInstituteDataset, getPastPapersByInstituteSlug } from "@/lib/repository";
 import { pastPaperTypeLabel } from "@/data/past-papers-tests";
@@ -214,6 +216,34 @@ export default async function InstituteDetailPage({ params }: PageProps) {
           </div>
         </div>
       </header>
+
+      {(() => {
+        const coord = getCampusCoordinate(institute.slug);
+        if (!coord) return null;
+        return (
+          <section className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+            <div className="bento-card p-5 sm:p-6">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Campus & Location</p>
+              <h2 className="mt-2 text-xl font-extrabold tracking-[-0.03em] text-ink">Visit {institute.shortName}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-body">{coord.address}</p>
+              <p className="mt-1.5 text-sm text-body">{coord.transitNote}</p>
+              <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
+                <span className="rounded-[6px] border border-[#E2E4E8] px-2.5 py-1 font-mono text-body dark:border-[#282C32]">{coord.lat.toFixed(4)}° N, {coord.lng.toFixed(4)}° E</span>
+                <span className="rounded-[6px] border border-[#E2E4E8] px-2.5 py-1 text-body dark:border-[#282C32]">{coord.areaLabel}</span>
+              </div>
+            </div>
+            <CampusLocationCardClient
+              slug={institute.slug}
+              name={institute.name}
+              lat={coord.lat}
+              lng={coord.lng}
+              address={coord.address}
+              transitNote={coord.transitNote}
+              kind={institute.type === "UNIVERSITY" ? "UNIVERSITY" : "BS_COLLEGE"}
+            />
+          </section>
+        );
+      })()}
 
       {cycle && cycleStatus ? (
         <section className="bento-card p-5 sm:p-6">

@@ -33,10 +33,11 @@ const NAV_ITEMS: NavItem[] = [
     href: "/universities",
     label: "Universities",
     children: [
-      { href: "/universities", label: "All 17 KPK Universities" },
+      { href: "/universities", label: "All 43 KPK Universities" },
       { href: "/universities?sector=PUBLIC", label: "Public Sector Flagships (UET, UOP, KMU, ICP, IMS)" },
       { href: "/universities?sector=PRIVATE", label: "Private + Merit Waivers (CECOS, FAST, GIKI, SUIT)" },
       { href: "/universities?district=Peshawar", label: "Peshawar Campus Hub" },
+      { href: "/map", label: "Campus Map (Exact Locations)" },
     ],
   },
   {
@@ -46,7 +47,7 @@ const NAV_ITEMS: NavItem[] = [
       { href: "/hed-bs-colleges", label: "All 13 KPK BS Colleges" },
       { href: "/hed-bs-colleges?sector=PUBLIC", label: "Public HED Colleges (No Entry Test · PKR 5.5k–7.5k/yr)" },
       { href: "/institutes/edwardes-college-peshawar", label: "Autonomous Flagship (Edwardes College Peshawar)" },
-      { href: "/hed-bs-colleges", label: "Peshawar, Mardan, Swat & Hazara Divisions" },
+      { href: "/map?focus=government-college-peshawar", label: "Campus Map (Exact Locations)" },
     ],
   },
   {
@@ -57,6 +58,7 @@ const NAV_ITEMS: NavItem[] = [
       { href: "/fsc-colleges?sector=AUTONOMOUS", label: "Historic & Autonomous (Islamia College, Edwardes, JCW)" },
       { href: "/fsc-colleges?sector=PUBLIC", label: "Public HED Govt FSc Colleges (PKR 5,000–7,500/yr)" },
       { href: "/fsc-colleges?sector=PRIVATE", label: "Private Networks + Matric Scholarships (Hadaf, PMDC, Peace)" },
+      { href: "/map", label: "Campus Map (Exact Locations)" },
     ],
   },
   {
@@ -100,6 +102,7 @@ const NAV_ITEMS: NavItem[] = [
       { href: "/past-papers/tests/NTS-NAT", label: "NTS-NAT General Archive" },
     ],
   },
+  { href: "/map", label: "Campus Map" },
 ];
 
 function isActive(pathname: string, href: string): boolean {

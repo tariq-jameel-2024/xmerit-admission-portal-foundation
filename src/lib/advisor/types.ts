@@ -92,6 +92,12 @@ export interface AdvisorInstituteCard {
   acceptedTests: string[];
   detailHref: string;
   officialUrl: string;
+  campusAddress?: string;
+  transitNote?: string;
+  lat?: number;
+  lng?: number;
+  mapHref?: string;
+  directionsUrl?: string;
 }
 
 export interface AdvisorDeadlineCard {

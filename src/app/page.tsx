@@ -6,6 +6,7 @@ import {
   CalendarDays,
   GraduationCap,
   Landmark,
+  MapPin,
   Percent,
   ShieldCheck,
   TrendingUp,
@@ -137,6 +138,13 @@ export default async function HomePage() {
                 className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E4E8] bg-transparent px-5 py-3 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-[#09090B]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
               >
                 Browse universities
+              </Link>
+              <Link
+                href="/map"
+                className="inline-flex items-center gap-2 rounded-[8px] border border-[#DC2626]/20 bg-[#DC2626]/[0.04] px-5 py-3 text-sm font-semibold text-[#DC2626] transition-colors duration-150 hover:bg-[#DC2626]/[0.08] dark:border-[#DC2626]/25 dark:bg-[#DC2626]/[0.08]"
+              >
+                <MapPin className="h-4 w-4" strokeWidth={1.8} />
+                Explore KPK Campus Map ↗
               </Link>
             </div>
 

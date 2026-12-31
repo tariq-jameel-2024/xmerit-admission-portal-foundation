@@ -17,6 +17,7 @@ import {
   statusLabel,
 } from "@/lib/deadlines-engine";
 import { slugifyProgram } from "@/lib/format";
+import { getCampusCoordinate, googleMapsDirectionsUrl } from "@/data/kpk-campus-coordinates";
 import { loadLiveLedger, type LiveLedgerSnapshot } from "@/lib/live-ledger";
 import {
   analyzeMerit,
@@ -792,13 +793,14 @@ export async function lookupInstituteOrProgramme(
   const matchedBundles: InstituteBundle[] = [];
   for (const bundle of ledger.institutes) {
     const inst = bundle.institute;
-    const hay = `${inst.name} ${inst.shortName} ${inst.slug} ${inst.district} ${inst.tagline}`.toLowerCase();
+    const campus = getCampusCoordinate(inst.slug);
+    const hay = `${inst.name} ${inst.shortName} ${inst.slug} ${inst.district} ${inst.tagline} ${inst.address} ${campus?.address ?? ""} ${campus?.transitNote ?? ""} ${campus?.areaLabel ?? ""} ${campus ? "campus map location directions" : ""}`.toLowerCase();
     const aliasMatch = aliasSlug ? inst.slug === aliasSlug : false;
     const tokenMatch =
       q.length > 0 &&
       q
         .split(/\s+/)
-        .filter((t) => !/scholarship|waiver|fee|fees|hostel|brt|location|bs|marks|par|kitni|net|kya|hogi/.test(t))
+        .filter((t) => !/scholarship|waiver|fee|fees|hostel|brt|location|located|where|near|campus|map|directions|bs|marks|par|kitni|net|kya|hogi|hai/.test(t))
         .every((tok) => hay.includes(tok) || bundle.programs.some((p) => p.name.toLowerCase().includes(tok)));
     if (aliasMatch || tokenMatch) {
       matchedBundles.push(bundle);
@@ -843,6 +845,7 @@ export async function lookupInstituteOrProgramme(
     const tests = Array.from(new Set(bundle.programs.flatMap((p) => p.acceptedTests)));
     const maxWaiver = bundle.scholarships.reduce((m, s) => Math.max(m, s.waiverPercentage), 0);
 
+    const campus = getCampusCoordinate(inst.slug);
     cards.push({
       kind: "institute",
       id: `inst:${inst.id}`,
@@ -862,6 +865,12 @@ export async function lookupInstituteOrProgramme(
       acceptedTests: tests,
       detailHref: `/institutes/${inst.slug}`,
       officialUrl: inst.applyUrl,
+      campusAddress: campus?.address,
+      transitNote: campus?.transitNote,
+      lat: campus?.lat,
+      lng: campus?.lng,
+      mapHref: campus ? `/map?focus=${encodeURIComponent(inst.slug)}` : undefined,
+      directionsUrl: campus ? googleMapsDirectionsUrl(campus.lat, campus.lng) : undefined,
     });
 
     const progBreakdown = progsToUse.slice(0, 10).map((p) => {
@@ -963,6 +972,14 @@ export async function lookupInstituteOrProgramme(
       applyUrl: inst.applyUrl,
       tagline: inst.tagline,
       totalPrograms: bundle.programs.length,
+      campusLocation: campus ? {
+        campusAddress: campus.address,
+        transitNote: campus.transitNote,
+        areaLabel: campus.areaLabel,
+        coordinates: { lat: campus.lat, lng: campus.lng },
+        mapHref: `/map?focus=${encodeURIComponent(inst.slug)}`,
+        googleMapsDirectionsUrl: googleMapsDirectionsUrl(campus.lat, campus.lng),
+      } : null,
       scholarships: bundle.scholarships.map((s) => ({
         title: s.title,
         minFscPercentage: s.minFscPercentage,

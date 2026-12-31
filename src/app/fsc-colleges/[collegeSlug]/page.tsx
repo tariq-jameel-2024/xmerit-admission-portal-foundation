@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { FscScholarshipSimulator } from "@/components/FscScholarshipSimulator";
+import { CampusLocationCardClient } from "@/components/CampusLocationCardClient";
+import { getCampusCoordinate } from "@/data/kpk-campus-coordinates";
 import { formatFscGender, formatFscSector, getAllFscColleges, trackLabel } from "@/data/kpk-fsc-colleges";
 import { formatPkr } from "@/lib/format";
 import { loadLiveLedger } from "@/lib/live-ledger";
@@ -94,6 +96,34 @@ export default async function FscCollegeOverviewPage({ params }: PageProps) {
           </div>
         </div>
       </header>
+
+      {(() => {
+        const coord = getCampusCoordinate(college.slug);
+        if (!coord) return null;
+        return (
+          <section className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+            <div className="bento-card p-5 sm:p-6">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Campus & Location</p>
+              <h2 className="mt-2 text-xl font-extrabold tracking-[-0.03em] text-ink">Visit {college.shortName}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-body">{coord.address}</p>
+              <p className="mt-1.5 text-sm text-body">{coord.transitNote}</p>
+              <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
+                <span className="rounded-[6px] border border-[#E2E4E8] px-2.5 py-1 font-mono text-body dark:border-[#282C32]">{coord.lat.toFixed(4)}° N, {coord.lng.toFixed(4)}° E</span>
+                <span className="rounded-[6px] border border-[#E2E4E8] px-2.5 py-1 text-body dark:border-[#282C32]">{coord.areaLabel}</span>
+              </div>
+            </div>
+            <CampusLocationCardClient
+              slug={college.slug}
+              name={college.name}
+              lat={coord.lat}
+              lng={coord.lng}
+              address={coord.address}
+              transitNote={coord.transitNote}
+              kind="FSC_COLLEGE"
+            />
+          </section>
+        );
+      })()}
 
       <section className="bento-card p-5 sm:p-6">
         <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-body">All FSc Groups (1st Year & 2nd Year)</p>
