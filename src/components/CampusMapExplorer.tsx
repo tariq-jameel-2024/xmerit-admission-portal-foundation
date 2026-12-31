@@ -365,7 +365,7 @@ export function CampusMapExplorer({ points }: { points: CampusMapPoint[] }) {
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link href={selected.href} className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#B91C1C]">View Full Profile →</Link>
-                <a href={googleMapsDirectionsUrl(selected.lat, selected.lng)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E4E8] bg-white px-4 py-2 text-[12px] font-semibold text-ink hover:bg-[#FAFAFA] dark:border-[#282C32] dark:bg-[#111214]">
+                <a href={googleMapsDirectionsUrl(selected.lat, selected.lng)} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E4E8] bg-white px-4 py-2 text-[12px] font-semibold text-ink hover:bg-[#FAFAFA] dark:border-[#282C32] dark:bg-[#111214]">
                   <Navigation className="h-3.5 w-3.5 text-[#DC2626]" /> Google Maps Directions ↗
                 </a>
               </div>

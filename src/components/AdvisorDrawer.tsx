@@ -329,7 +329,7 @@ function BsProgrammeActionCard({
         <a
           href={card.officialUrl}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener"
           className="ml-auto inline-flex items-center gap-1 rounded-[6px] border border-[#E2E4E8] px-2 py-1.5 text-[11px] font-medium text-[#5A6270] transition-colors hover:text-[#0B0D10] dark:border-[#282C32] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]"
         >
           Portal
@@ -449,7 +449,7 @@ function FscActionCard({
         <a
           href={card.officialUrl}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener"
           className="ml-auto inline-flex items-center gap-1 rounded-[6px] border border-[#E2E4E8] px-2 py-1.5 text-[11px] font-medium text-[#5A6270] transition-colors hover:text-[#0B0D10] dark:border-[#282C32] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]"
         >
           Portal
@@ -506,7 +506,7 @@ function InstituteSummaryCard({
         <a
           href={card.officialUrl}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener"
           className="ml-auto inline-flex items-center gap-1 rounded-[6px] border border-[#E2E4E8] px-2.5 py-1.5 text-[11px] font-medium text-[#5A6270] hover:text-[#0B0D10] dark:border-[#282C32] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]"
         >
           Apply
@@ -559,7 +559,7 @@ function DeadlineCardView({
         <a
           href={card.officialUrl}
           target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener"
           className="ml-auto inline-flex items-center gap-1 rounded-[6px] border border-[#E2E4E8] px-2.5 py-1.5 text-[11px] font-medium text-[#5A6270] hover:text-[#0B0D10] dark:border-[#282C32] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]"
         >
           Official Portal

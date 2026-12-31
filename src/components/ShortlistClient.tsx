@@ -105,7 +105,7 @@ export function ShortlistClient() {
             <Printer className="h-4 w-4" strokeWidth={1.8} />
             Download Parents PDF
           </button>
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] border border-[#E2E4E8] bg-white px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-[#09090B]/[0.03] dark:border-[#282C32] dark:bg-[#17191C] dark:hover:bg-[#22262A] sm:w-auto">
+          <a href={whatsappHref} target="_blank" rel="noopener" className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] border border-[#E2E4E8] bg-white px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-[#09090B]/[0.03] dark:border-[#282C32] dark:bg-[#17191C] dark:hover:bg-[#22262A] sm:w-auto">
             <MessageCircle className="h-4 w-4" strokeWidth={1.8} />
             Share on WhatsApp
           </a>
@@ -251,7 +251,7 @@ export function ShortlistClient() {
                         <td className="border-b border-[#E2E4E8] px-3 py-3 text-[11px] dark:border-white/[0.07]">{it.hostel === true ? "Yes" : it.hostel === false ? "No" : "Check portal"}</td>
                         <td className="border-b border-[#E2E4E8] px-3 py-3 dark:border-white/[0.07]">
                           {it.officialUrl ? (
-                            <a href={it.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#DC2626] hover:underline dark:text-[#EF4444]">
+                            <a href={it.officialUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#DC2626] hover:underline dark:text-[#EF4444]">
                               Verify <ExternalLink className="h-3 w-3" strokeWidth={1.7} />
                             </a>
                           ) : <span className="text-[11px] text-body">—</span>}

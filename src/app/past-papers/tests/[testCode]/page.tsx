@@ -89,7 +89,7 @@ export default async function CentralTestPastPapersPage({ params }: PageProps) {
             <a
               href={test.officialUrl}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener"
               className="flex items-center justify-center gap-2 rounded-[8px] bg-[#DC2626] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#B91C1C]"
             >
               Official {test.shortTitle} Portal

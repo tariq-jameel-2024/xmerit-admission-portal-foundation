@@ -8,6 +8,7 @@ import { SaveToPlanButton } from "@/components/SaveToPlanButton";
 import { formatPkr } from "@/lib/format";
 import { SSC_MATRIC_1200_REFERENCE, trackLabel, sectorLabel, genderLabel } from "@/data/kpk-fsc-colleges";
 import { loadLiveLedger } from "@/lib/live-ledger";
+import { absoluteUrl, SITE_NAME } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +22,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const college = ledger.fscColleges.find((c) => c.slug === collegeSlug);
   const group = college?.groups.find((g) => g.slug === groupSlug);
   if (!college || !group) return { title: "FSc Group Not Found" };
+  const title = `${group.name} at ${college.name} — 1st Year & 2nd Year Fees, Merit & BISE Subjects | ${SITE_NAME}`;
+  const description = `${group.name} at ${college.name} (${college.district}, KPK): 1st Year fee PKR ${group.firstYearFee.totalForYear.toLocaleString("en-PK")}, 2nd Year fee PKR ${group.secondYearFee.totalForYear.toLocaleString("en-PK")}, 2-year total PKR ${group.twoYearGrandTotal.toLocaleString("en-PK")}, BISE 1200-mark scheme, closing merit, migration policy, and scholarships.`;
+  const url = absoluteUrl(`/fsc-colleges/${college.slug}/${group.slug}`);
   return {
-    title: `${group.name} — ${college.shortName} (1st & 2nd Year)`,
-    description: `${group.name} at ${college.name}: 1st Year & 2nd Year fees, BISE subjects, migration policy, scholarships, and BS readiness.`,
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, type: "website", siteName: SITE_NAME, locale: "en_PK", images: [{ url: absoluteUrl("/icon"), width: 512, height: 512, alt: `${group.name} - ${college.shortName}` }] },
+    twitter: { card: "summary_large_image", title, description, images: [absoluteUrl("/icon")] },
   };
 }
 
@@ -42,8 +49,34 @@ export default async function FscGroupDetailPage({ params }: Props) {
     { label: "Other Annual Charges", y1: group.firstYearFee.otherAnnualCharges ?? 0, y2: group.secondYearFee.otherAnnualCharges ?? 0 },
   ];
 
+  const pageUrl = absoluteUrl(`/fsc-colleges/${college.slug}/${group.slug}`);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: `${group.name} (HSSC Part-I & Part-II)`,
+    description: `${group.name} at ${college.name}, ${college.district}, KPK. BISE ${college.biseBoard} 1200-mark scheme.`,
+    url: pageUrl,
+    provider: {
+      "@type": "CollegeOrUniversity",
+      name: college.name,
+      url: absoluteUrl(`/fsc-colleges/${college.slug}`),
+      sameAs: college.applyUrl || undefined,
+    },
+    offers: {
+      "@type": "Offer",
+      category: "2-year FSc program total fee",
+      price: group.twoYearGrandTotal,
+      priceCurrency: "PKR",
+      url: college.applyUrl || pageUrl,
+      availability: "https://schema.org/InStock",
+    },
+    educationalCredentialAwarded: "Higher Secondary School Certificate (HSSC / FSc)",
+    timeToComplete: "P2Y",
+  };
+
   return (
     <div className="space-y-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="flex flex-wrap items-center gap-2 text-[12px] text-body">
         <Link href="/fsc-colleges" className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-white px-3 py-1.5 hover:text-ink dark:border-[#282C32] dark:bg-[#17191C]">
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.8} /> FSc Colleges
@@ -72,7 +105,7 @@ export default async function FscGroupDetailPage({ params }: Props) {
             <p className="mt-4 max-w-3xl text-sm leading-relaxed text-body">{college.tagline}</p>
             {college.sector === "PUBLIC_HED" && college.meritListUrl && (
               <div className="mt-4">
-                <a href={college.meritListUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-transparent px-4 py-2.5 text-[12px] font-semibold text-body transition-colors hover:border-[#DC2626]/40 hover:text-ink dark:border-[#282C32] dark:hover:border-[#DC2626]/40 dark:hover:text-[#F9FAFB]">
+                <a href={college.meritListUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-transparent px-4 py-2.5 text-[12px] font-semibold text-body transition-colors hover:border-[#DC2626]/40 hover:text-ink dark:border-[#282C32] dark:hover:border-[#DC2626]/40 dark:hover:text-[#F9FAFB]">
                   HED Merit List <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               </div>
@@ -101,7 +134,7 @@ export default async function FscGroupDetailPage({ params }: Props) {
               </div>
             </div>
             <div>
-              <a href={college.applyUrl} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[#DC2626] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C]">
+              <a href={college.applyUrl} target="_blank" rel="noopener" className="flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[#DC2626] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C]">
                 Apply on official portal <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} />
               </a>
               <p className="mt-2 text-center font-mono text-[10px] tracking-[0.01em] text-body/80 dark:text-[#9CA3AF]">{college.applyDomainLabel}</p>
@@ -311,7 +344,7 @@ export default async function FscGroupDetailPage({ params }: Props) {
             <Link href="/merit-calculator" className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white">
               Open Merit Calculator <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
             </Link>
-            <a href={college.applyUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E4E8] px-4 py-2.5 text-xs font-semibold text-ink hover:bg-[#09090B]/[0.03] dark:border-[#282C32] dark:hover:bg-white/[0.04]">
+            <a href={college.applyUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E4E8] px-4 py-2.5 text-xs font-semibold text-ink hover:bg-[#09090B]/[0.03] dark:border-[#282C32] dark:hover:bg-white/[0.04]">
               Official portal <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
             </a>
           </div>

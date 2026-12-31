@@ -183,7 +183,7 @@ export function FscCollegesClient({ colleges }: { colleges: readonly FscCollege[
                     <School className="h-3.5 w-3.5" /> College profile <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                   {college.sector === "PUBLIC_HED" && college.meritListUrl && (
-                    <a href={college.meritListUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-transparent px-3.5 py-2 text-[12px] font-semibold text-body transition-all hover:border-[#DC2626]/40 hover:text-ink dark:border-[#282C32] dark:hover:border-[#DC2626]/40 dark:hover:text-[#F9FAFB]">
+                    <a href={college.meritListUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-transparent px-3.5 py-2 text-[12px] font-semibold text-body transition-all hover:border-[#DC2626]/40 hover:text-ink dark:border-[#282C32] dark:hover:border-[#DC2626]/40 dark:hover:text-[#F9FAFB]">
                       HED Merit List <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   )}
@@ -199,7 +199,7 @@ export function FscCollegesClient({ colleges }: { colleges: readonly FscCollege[
                   <p className="mt-1 text-[11px] text-body">1st Year + 2nd Year total</p>
                 </div>
                 <div className="flex flex-col items-stretch sm:items-start lg:items-stretch">
-                  <a href={college.applyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[#DC2626] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C] sm:w-auto">
+                  <a href={college.applyUrl} target="_blank" rel="noopener" className="inline-flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[#DC2626] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C] sm:w-auto">
                     Apply on official portal <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                   <p className="mt-1.5 font-mono text-[10px] tracking-[0.01em] text-body/80 dark:text-[#9CA3AF] text-center sm:text-left lg:text-center">{college.applyDomainLabel}</p>

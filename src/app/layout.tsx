@@ -6,6 +6,15 @@ import { AdvisorDockTrigger } from "@/components/AdvisorDockTrigger";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { ShortlistProvider } from "@/context/ShortlistContext";
+import {
+  SITE_DEFAULT_TITLE,
+  SITE_DESCRIPTION,
+  SITE_LOCALE,
+  SITE_NAME,
+  SITE_TITLE_TEMPLATE,
+  SITE_URL,
+  absoluteUrl,
+} from "@/lib/seo";
 import "./globals.css";
 
 const geistHeading = Geist({
@@ -27,22 +36,65 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "xMerit — KPK BS Merit & Scholarship Reference",
-    template: "%s · xMerit",
+    default: SITE_DEFAULT_TITLE,
+    template: SITE_TITLE_TEMPLATE,
   },
-  description:
-    "Calculate BS admission aggregates for KPK universities and HED Government Degree Colleges. Compare published weightages, closing merits, semester fees, and merit-based fee waivers.",
-  applicationName: "xMerit",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   keywords: [
     "KPK BS admissions",
-    "merit calculator",
+    "KPK merit calculator",
     "HED KPK colleges",
-    "ETEA",
-    "NAT",
-    "scholarship",
+    "FSc colleges KPK",
+    "ETEA merit",
+    "KMU CAT",
+    "MDCAT KPK",
+    "NAT admissions",
     "Peshawar universities",
+    "BS closing merit",
+    "KPK scholarship",
+    "BISE Peshawar",
   ],
+  alternates: {
+    canonical: "./",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    nocache: false,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    locale: SITE_LOCALE,
+    url: absoluteUrl("/"),
+    siteName: SITE_NAME,
+    title: SITE_DEFAULT_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: absoluteUrl("/icon"),
+        width: 512,
+        height: 512,
+        alt: "xMerit KP",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_DEFAULT_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [absoluteUrl("/icon")],
+  },
+  category: "education",
 };
 
 export const viewport: Viewport = {

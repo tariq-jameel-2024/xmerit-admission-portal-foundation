@@ -829,7 +829,7 @@ function InstituteWorkspace({
             </div>
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => onFilterProgrammes(row.id)} className="rounded-[8px] border border-[#E2E4E8] px-3 py-2 text-[11px] font-semibold text-ink hover:bg-[#FAFAFA] dark:border-[#282C32]">Filter in Full Table →</button>
-              <a href={`/institutes/${row.slug}`} target="_blank" rel="noreferrer" className="rounded-[8px] border border-[#E2E4E8] px-3 py-2 text-[11px] font-semibold text-ink hover:bg-[#FAFAFA] dark:border-[#282C32]">View Public Page ↗</a>
+              <a href={`/institutes/${row.slug}`} target="_blank" rel="noopener" className="rounded-[8px] border border-[#E2E4E8] px-3 py-2 text-[11px] font-semibold text-ink hover:bg-[#FAFAFA] dark:border-[#282C32]">View Public Page ↗</a>
               <button type="button" onClick={onClose} className="rounded-[8px] border border-[#E2E4E8] p-2 text-body hover:text-ink dark:border-[#282C32]"><X className="h-4 w-4" /></button>
             </div>
           </div>
@@ -1226,7 +1226,7 @@ function InstitutesTab({ rows, programmeRows, scholarshipRows, cycleRows, fscRow
                   <span className="line-clamp-2 max-w-[260px]">{row.bestForFields.join(", ") || "—"}</span>
                 </td>
                 <td className="px-4 py-3 text-body">
-                  <a href={row.applyUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex max-w-[220px] items-center gap-1 truncate text-[#DC2626] hover:underline">
+                  <a href={row.applyUrl} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()} className="inline-flex max-w-[220px] items-center gap-1 truncate text-[#DC2626] hover:underline">
                     <span className="truncate">{row.applyUrl}</span>
                     <ArrowUpRight className="h-3 w-3 shrink-0" />
                   </a>

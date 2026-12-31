@@ -249,7 +249,7 @@ export function MeritResultCard({ evaluation, highlight = false, compareSelected
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-[11px] font-medium text-body">{e.eligible ? "Eligible on published criteria." : "Not eligible — see reason above."}</p>
-        <a href={e.applyUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-[#DC2626] transition-colors hover:text-[#B91C1C] dark:text-[#EF4444]">
+        <a href={e.applyUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-xs font-bold text-[#DC2626] transition-colors hover:text-[#B91C1C] dark:text-[#EF4444]">
           Apply on official portal
           <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.6} />
         </a>

@@ -207,7 +207,7 @@ export function PastPaperListClient({
                   <a
                     href={`/api/past-papers/${paper.id}/file`}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="noopener"
                     className="inline-flex h-9 items-center gap-1.5 rounded-[7px] bg-[#DC2626] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#B91C1C] dark:hover:bg-[#EF4444]"
                   >
                     <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.9} />
@@ -216,7 +216,7 @@ export function PastPaperListClient({
                   <a
                     href={`/api/past-papers/${paper.id}/file?download=1`}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="noopener"
                     className="inline-flex h-9 items-center gap-1.5 rounded-[7px] border border-[#E2E4E8] bg-white px-3.5 text-[12px] font-semibold text-ink transition-colors hover:bg-[#F0F1F3] dark:border-[#282C32] dark:bg-[#1F2226] dark:hover:bg-[#282C32]"
                   >
                     <Download className="h-3.5 w-3.5" strokeWidth={1.8} />

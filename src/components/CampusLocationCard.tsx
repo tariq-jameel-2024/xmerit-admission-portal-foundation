@@ -82,7 +82,7 @@ export function CampusLocationCard({ slug, name, lat, lng, address, transitNote,
         <p className="font-mono text-[11px] tabular-nums text-body">{formatCoordinates(lat, lng)}</p>
         <div className="flex flex-wrap gap-2 pt-1">
           <Link href={`/map?focus=${encodeURIComponent(slug)}`} className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-white px-3 py-2 text-[11px] font-semibold text-ink hover:bg-[#FAFAFA] dark:border-[#282C32] dark:bg-[#111214]">Open on KPK Map →</Link>
-          <a href={googleMapsDirectionsUrl(lat, lng)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#DC2626] px-3 py-2 text-[11px] font-semibold text-white hover:bg-[#B91C1C]">
+          <a href={googleMapsDirectionsUrl(lat, lng)} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#DC2626] px-3 py-2 text-[11px] font-semibold text-white hover:bg-[#B91C1C]">
             <Navigation className="h-3.5 w-3.5" /> Turn-by-Turn Directions ↗
           </a>
         </div>

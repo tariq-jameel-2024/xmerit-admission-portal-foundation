@@ -30,6 +30,7 @@ import {
 } from "@/lib/repository";
 import { disciplineForCategory } from "@/data/field-guides";
 import type { ScholarshipRecord } from "@/lib/types";
+import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -101,8 +102,26 @@ export default async function HomePage() {
     },
   ];
 
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: absoluteUrl("/"),
+    description: SITE_DESCRIPTION,
+    inLanguage: "en-PK",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${absoluteUrl("/universities")}?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  };
+
   return (
     <div className="space-y-6 sm:space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
       <section className="glass-shell relative overflow-hidden p-5 sm:p-7 lg:p-10">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
@@ -389,7 +408,7 @@ export default async function HomePage() {
                     <a
                       href={deadline.portalUrl}
                       target="_blank"
-                      rel="noopener noreferrer"
+                      rel="noopener"
                       className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:text-brand-hover"
                     >
                       Official portal

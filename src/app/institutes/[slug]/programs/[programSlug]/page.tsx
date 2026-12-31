@@ -7,6 +7,7 @@ import { ProgramFeeSimulator } from "@/components/ProgramFeeSimulator";
 import { SaveToPlanButton } from "@/components/SaveToPlanButton";
 import { cn, displayDomain, formatPkr, formatPercent, initialsFor, slugifyProgram } from "@/lib/format";
 import { getProgramBySlug, getSameProgramAlternatives } from "@/lib/repository";
+import { absoluteUrl, SITE_NAME } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -19,9 +20,28 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const result = await getProgramBySlug(slug, programSlug);
   if (!result) return { title: "Programme not found" };
   const { bundle, program } = result;
+  const title = `${program.name} at ${bundle.institute.name} — Semester Fee, Closing Merit & Eligibility | ${SITE_NAME}`;
+  const description = `${program.name} at ${bundle.institute.name} (${bundle.institute.district}, KPK): semester fee ${program.semesterFee != null ? `PKR ${program.semesterFee.toLocaleString("en-PK")}` : "N/A"}, closing merit ${program.latestMerit ? `${program.latestMerit.closingAggregate}%` : "published when available"}, eligibility, weightage, and scholarship/waiver details.`;
+  const url = absoluteUrl(`/institutes/${bundle.institute.slug}/programs/${slugifyProgram(program.name)}`);
   return {
-    title: `${program.name} — ${bundle.institute.shortName}`,
-    description: `${program.name} at ${bundle.institute.name}: semester fee, admission fee, eligibility, weightage, closing merit and scholarship fee simulator.`,
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: "website",
+      siteName: SITE_NAME,
+      locale: "en_PK",
+      images: [{ url: absoluteUrl("/icon"), width: 512, height: 512, alt: `${program.name} - ${bundle.institute.shortName}` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [absoluteUrl("/icon")],
+    },
   };
 }
 
@@ -51,9 +71,38 @@ export default async function ProgramDetailPage({ params }: PageProps) {
 
   const backHref = `/institutes/${institute.slug}`;
   const hasWaivers = scholarships.length > 0;
+  const pageUrl = absoluteUrl(`/institutes/${institute.slug}/programs/${slugifyProgram(program.name)}`);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: program.name,
+    description: `${program.name} at ${institute.name} in ${institute.district}, Khyber Pakhtunkhwa.`,
+    url: pageUrl,
+    provider: {
+      "@type": "CollegeOrUniversity",
+      name: institute.name,
+      url: absoluteUrl(`/institutes/${institute.slug}`),
+      sameAs: institute.applyUrl || undefined,
+    },
+    ...(semFee != null
+      ? {
+          offers: {
+            "@type": "Offer",
+            category: "Semester tuition fee",
+            price: semFee,
+            priceCurrency: "PKR",
+            url: institute.applyUrl || pageUrl,
+            availability: "https://schema.org/InStock",
+          },
+        }
+      : {}),
+    educationalCredentialAwarded: `BS ${program.name}`,
+    timeToComplete: `P${program.durationYears ?? 4}Y`,
+  };
 
   return (
     <div className="space-y-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="flex flex-wrap items-center gap-2 px-1 text-[11px] font-medium text-body">
         <Link href="/universities" className="transition-colors hover:text-ink">Institutes</Link>
         <span className="opacity-40">/</span>
@@ -122,7 +171,7 @@ export default async function ProgramDetailPage({ params }: PageProps) {
               <a
                 href={institute.applyUrl}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener"
                 className="flex items-center justify-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C]"
               >
                 Apply on official portal

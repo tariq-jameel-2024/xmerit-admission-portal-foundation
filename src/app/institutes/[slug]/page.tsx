@@ -21,11 +21,12 @@ import { InstituteProgramsDirectory } from "@/components/InstituteProgramsDirect
 import { NotifyDeadlineButton } from "@/components/NotifyDeadlineButton";
 import { CampusLocationCardClient } from "@/components/CampusLocationCardClient";
 import { getCampusCoordinate } from "@/data/kpk-campus-coordinates";
-import { cn, displayDomain, formatPkr, formatPercent, initialsFor } from "@/lib/format";
+import { cn, displayDomain, formatPkr, formatPercent, initialsFor, slugifyProgram } from "@/lib/format";
 import { getAdmissionCycleForInstitute, getInstituteBySlug, getInstituteDataset, getPastPapersByInstituteSlug } from "@/lib/repository";
 import { pastPaperTypeLabel } from "@/data/past-papers-tests";
 import { disciplineForFieldLabel } from "@/data/field-guides";
 import { formatPktDate, resolveStatus, statusLabel } from "@/lib/deadlines-engine";
+import { absoluteUrl, SITE_NAME } from "@/lib/seo";
 import type { InstituteBundle, ProgramWithMerit } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -45,9 +46,30 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const bundle = await getInstituteBySlug(slug);
   if (!bundle) return { title: "Institute not found" };
 
+  const { institute, programs } = bundle;
+  const title = `${institute.name} Fee Structure, Merit & BS Admissions 2027 | ${SITE_NAME}`;
+  const description = `${institute.name} (${institute.district}, KPK): ${programs.length} BS programmes with published semester fees, closing merit aggregates, eligibility, weightages, scholarships, and official admission portal.`;
+  const url = absoluteUrl(`/institutes/${institute.slug}`);
+
   return {
-    title: bundle.institute.shortName,
-    description: `${bundle.institute.name} — ${bundle.programs.length} BS programmes, weightages, latest closing merits, semester fees and scholarships.`,
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: "website",
+      siteName: SITE_NAME,
+      locale: "en_PK",
+      images: [{ url: absoluteUrl("/icon"), width: 512, height: 512, alt: institute.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [absoluteUrl("/icon")],
+    },
   };
 }
 
@@ -81,8 +103,41 @@ export default async function InstituteDetailPage({ params }: PageProps) {
     .filter((item) => item.institute.id !== institute.id && item.institute.type === institute.type)
     .slice(0, 3);
 
+  const coord = getCampusCoordinate(institute.slug);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollegeOrUniversity",
+    name: institute.name,
+    alternateName: institute.shortName,
+    url: absoluteUrl(`/institutes/${institute.slug}`),
+    ...(institute.applyUrl ? { sameAs: [institute.applyUrl] } : {}),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: institute.address,
+      addressLocality: institute.district,
+      addressRegion: "Khyber Pakhtunkhwa",
+      addressCountry: "PK",
+    },
+    ...(coord
+      ? {
+          geo: {
+            "@type": "GeoCoordinates",
+            latitude: coord.lat,
+            longitude: coord.lng,
+          },
+        }
+      : {}),
+    department: programs.slice(0, 60).map((p) => ({
+      "@type": "EducationalOccupationalProgram",
+      name: p.name,
+      url: absoluteUrl(`/institutes/${institute.slug}/programs/${slugifyProgram(p.name)}`),
+      provider: { "@type": "CollegeOrUniversity", name: institute.name },
+    })),
+  };
+
   return (
     <div className="space-y-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Link
         href={backHref}
         className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-transparent px-4 py-2 text-xs font-semibold text-body transition-colors hover:bg-[#09090B]/[0.03] hover:text-ink dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
@@ -188,7 +243,7 @@ export default async function InstituteDetailPage({ params }: PageProps) {
               <a
                 href={institute.applyUrl}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener"
                 className="flex items-center justify-center gap-2 rounded-[8px] bg-[#DC2626] px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C]"
               >
                 Apply on official portal
@@ -218,7 +273,6 @@ export default async function InstituteDetailPage({ params }: PageProps) {
       </header>
 
       {(() => {
-        const coord = getCampusCoordinate(institute.slug);
         if (!coord) return null;
         return (
           <section className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
@@ -282,7 +336,7 @@ export default async function InstituteDetailPage({ params }: PageProps) {
               <a
                 href={cycle.officialPortalUrl}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener"
                 className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-transparent px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-[#09090B]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]"
               >
                 Official admissions page
@@ -386,7 +440,7 @@ export default async function InstituteDetailPage({ params }: PageProps) {
                 <a
                   href={`/api/past-papers/${paper.id}/file`}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener"
                   className="flex items-center justify-between gap-3 rounded-[10px] border border-[#E2E4E8] bg-[#F6F6F4] px-4 py-3 transition-colors hover:border-[#DC2626]/35 dark:border-[#282C32] dark:bg-white/[0.03]"
                 >
                   <span className="min-w-0">

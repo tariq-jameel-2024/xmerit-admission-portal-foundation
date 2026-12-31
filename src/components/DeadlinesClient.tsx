@@ -368,7 +368,7 @@ export function DeadlinesClient({
                     key={p.label}
                     href={p.href}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="noopener"
                     className="inline-flex cursor-pointer items-center justify-between gap-1 rounded-[10px] border border-[#09090B]/[0.09] bg-white px-2.5 py-2 font-mono text-[11px] font-semibold text-ink transition-colors hover:border-[#DC2626]/50 hover:text-[#DC2626] dark:border-[#282C32] dark:bg-[#17191C] dark:hover:border-[#DC2626]/50 dark:hover:text-[#DC2626]"
                   >
                     {p.label}
@@ -445,7 +445,7 @@ export function DeadlinesClient({
                   <a
                     href={t.officialUrl}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="noopener"
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:text-brand-hover"
                   >
                     Official portal
@@ -585,7 +585,7 @@ export function DeadlinesClient({
                           <a
                             href={c.officialPortalUrl}
                             target="_blank"
-                            rel="noopener noreferrer"
+                            rel="noopener"
                             className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:text-brand-hover"
                           >
                             Portal

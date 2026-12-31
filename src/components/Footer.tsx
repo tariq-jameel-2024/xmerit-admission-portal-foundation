@@ -114,7 +114,7 @@ export function Footer() {
                 <a
                   href={link.href}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener"
                   className={LINK_CLASS}
                 >
                   {link.label} <span aria-hidden="true">↗</span>
