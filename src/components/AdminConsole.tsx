@@ -5,6 +5,7 @@ import {
   Award,
   Bell,
   BookOpen,
+  Building2,
   CalendarClock,
   Database,
   Download,
@@ -21,10 +22,12 @@ import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 
 import {
+  createInstituteAction,
   createProgrammeAction,
   deleteScholarshipAction,
   updateAdmissionCycleAction,
   updateEntranceTestAction,
+  updateInstituteAction,
   updateProgrammeAction,
   upsertFscOverrideAction,
   upsertScholarshipAction,
@@ -41,6 +44,21 @@ export interface AdminInstituteOption {
   district: string;
   sector: string;
   type: string;
+}
+
+export interface AdminInstituteRow {
+  id: string;
+  name: string;
+  slug: string;
+  shortName: string;
+  type: "UNIVERSITY" | "COLLEGE";
+  sector: "PUBLIC" | "PRIVATE" | "SEMI_GOVT";
+  district: string;
+  address: string;
+  tagline: string;
+  bestForFields: string[];
+  hasHostel: boolean;
+  applyUrl: string;
 }
 
 export interface AdminProgrammeRow {
@@ -139,7 +157,7 @@ export interface AdminAlertRow {
   createdAt: string | null;
 }
 
-type TabId = "programmes" | "scholarships" | "cycles" | "fsc" | "pastPapers" | "alerts";
+type TabId = "institutes" | "programmes" | "scholarships" | "cycles" | "fsc" | "pastPapers" | "alerts";
 
 function toDateTimeLocal(iso: string | null): string {
   if (!iso) return "";
@@ -210,6 +228,7 @@ export function AdminConsole(props: {
     pastPapers: number;
   };
   institutes: AdminInstituteOption[];
+  instituteRows: AdminInstituteRow[];
   programmes: AdminProgrammeRow[];
   scholarships: AdminScholarshipRow[];
   cycles: AdminCycleRow[];
@@ -286,6 +305,12 @@ export function AdminConsole(props: {
           <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1">
             {([
               {
+                id: "institutes" as const,
+                label: "Institutes & Colleges",
+                icon: Building2,
+                count: props.stats.institutes,
+              },
+              {
                 id: "programmes" as const,
                 label: "BS Programmes & Merits",
                 icon: GraduationCap,
@@ -359,6 +384,7 @@ export function AdminConsole(props: {
           </div>
         ) : null}
 
+        {tab === "institutes" ? <InstitutesTab rows={props.instituteRows} /> : null}
         {tab === "programmes" ? <ProgrammesTab rows={props.programmes} institutes={props.institutes} /> : null}
         {tab === "scholarships" ? <ScholarshipsTab rows={props.scholarships} institutes={props.institutes} /> : null}
         {tab === "cycles" ? <CyclesTab cycles={props.cycles} tests={props.tests} /> : null}
@@ -372,6 +398,360 @@ export function AdminConsole(props: {
   );
 }
 
+
+function InstitutesTab({ rows }: { rows: AdminInstituteRow[] }) {
+  const [localRows, setLocalRows] = useState<AdminInstituteRow[]>(rows);
+  const [query, setQuery] = useState("");
+  const [sector, setSector] = useState("ALL");
+  const [typeFilter, setTypeFilter] = useState("ALL");
+  const [editing, setEditing] = useState<AdminInstituteRow | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const [draft, setDraft] = useState({
+    name: "",
+    sector: "PUBLIC" as "PUBLIC" | "PRIVATE" | "SEMI_GOVT",
+    district: "",
+    hasHostel: false,
+    bestForFields: "",
+    applyUrl: "",
+  });
+
+  const [newDraft, setNewDraft] = useState({
+    name: "",
+    shortName: "",
+    slug: "",
+    type: "UNIVERSITY" as "UNIVERSITY" | "COLLEGE",
+    sector: "PUBLIC" as "PUBLIC" | "PRIVATE" | "SEMI_GOVT",
+    district: "",
+    address: "",
+    tagline: "",
+    bestForFields: "",
+    hasHostel: false,
+    applyUrl: "",
+  });
+
+  const sectors = useMemo(() => ["ALL", ...Array.from(new Set(localRows.map((r) => r.sector))).sort()], [localRows]);
+  const types = useMemo(() => ["ALL", ...Array.from(new Set(localRows.map((r) => r.type))).sort()], [localRows]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return localRows.filter((r) => {
+      if (sector !== "ALL" && r.sector !== sector) return false;
+      if (typeFilter !== "ALL" && r.type !== typeFilter) return false;
+      if (!q) return true;
+      const hay = `${r.name} ${r.shortName} ${r.district} ${r.slug} ${r.type} ${r.sector} ${r.bestForFields.join(" ")}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [localRows, query, sector, typeFilter]);
+
+  function openEdit(row: AdminInstituteRow) {
+    setCreating(false);
+    setEditing(row);
+    setMsg(null);
+    setDraft({
+      name: row.name,
+      sector: row.sector,
+      district: row.district,
+      hasHostel: row.hasHostel,
+      bestForFields: row.bestForFields.join(", "),
+      applyUrl: row.applyUrl,
+    });
+  }
+
+  function openCreate() {
+    setEditing(null);
+    setMsg(null);
+    setNewDraft({
+      name: "",
+      shortName: "",
+      slug: "",
+      type: "UNIVERSITY",
+      sector: "PUBLIC",
+      district: "",
+      address: "",
+      tagline: "",
+      bestForFields: "",
+      hasHostel: false,
+      applyUrl: "https://",
+    });
+    setCreating(true);
+  }
+
+  function parseBestForFields(v: string): string[] {
+    return v.split(",").map((s) => s.trim()).filter(Boolean);
+  }
+
+  function saveEdit() {
+    if (!editing) return;
+    const payload = {
+      id: editing.id,
+      name: draft.name.trim(),
+      sector: draft.sector,
+      district: draft.district.trim(),
+      hasHostel: draft.hasHostel,
+      bestForFields: parseBestForFields(draft.bestForFields),
+      applyUrl: draft.applyUrl.trim(),
+    };
+    startTransition(async () => {
+      const res = await updateInstituteAction(payload);
+      if (res.ok) {
+        setLocalRows((prev) => prev.map((r) => (r.id === editing.id ? { ...r, ...payload } : r)));
+        setEditing(null);
+        setMsg({ type: "ok", text: res.message ?? "Saved." });
+      } else {
+        setMsg({ type: "err", text: res.error ?? "Save failed." });
+      }
+    });
+  }
+
+  function saveCreate() {
+    const payload = {
+      name: newDraft.name.trim(),
+      shortName: newDraft.shortName.trim(),
+      slug: newDraft.slug.trim() || undefined,
+      type: newDraft.type,
+      sector: newDraft.sector,
+      district: newDraft.district.trim(),
+      address: newDraft.address.trim(),
+      tagline: newDraft.tagline.trim(),
+      bestForFields: parseBestForFields(newDraft.bestForFields),
+      hasHostel: newDraft.hasHostel,
+      applyUrl: newDraft.applyUrl.trim(),
+    };
+    startTransition(async () => {
+      const res = await createInstituteAction(payload);
+      if (res.ok && res.id) {
+        const slug = (payload.slug && payload.slug.trim()) ? payload.slug.trim().toLowerCase().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-") : payload.name.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-");
+        const created: AdminInstituteRow = {
+          id: res.id,
+          name: payload.name,
+          slug,
+          shortName: payload.shortName,
+          type: payload.type,
+          sector: payload.sector,
+          district: payload.district,
+          address: payload.address,
+          tagline: payload.tagline,
+          bestForFields: payload.bestForFields,
+          hasHostel: payload.hasHostel,
+          applyUrl: payload.applyUrl,
+        };
+        setLocalRows((prev) => [...prev, created].sort((a, b) => a.name.localeCompare(b.name)));
+        setCreating(false);
+        setMsg({ type: "ok", text: res.message ?? "Created." });
+      } else {
+        setMsg({ type: "err", text: res.error ?? "Create failed." });
+      }
+    });
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#DC2626]">Institutes & Colleges</p>
+          <h2 className="mt-1 text-xl font-extrabold tracking-[-0.03em] text-ink sm:text-2xl">Manage universities and colleges</h2>
+          <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-body">
+            View all KPK institutes in one place, edit key details, or add new universities/colleges. Changes persist to PostgreSQL and revalidate public pages.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openCreate}
+            className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-4 py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#B91C1C]"
+          >
+            <Plus className="h-4 w-4" strokeWidth={1.8} />
+            Add Institute
+          </button>
+        </div>
+      </div>
+
+      {msg ? (
+        <div className={cn("rounded-[10px] border px-4 py-3 text-[12px]", msg.type === "ok" ? "border-[#BBF7D0] bg-[#F0FDF4] text-[#166534] dark:border-[#14532D] dark:bg-[#052e16]/40 dark:text-[#86EFAC]" : "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] dark:border-[rgba(239,68,68,0.28)] dark:bg-[rgba(239,68,68,0.10)] dark:text-[#FCA5A5]")}>
+          {msg.text}
+        </div>
+      ) : null}
+
+      <div className="grid gap-3 rounded-[14px] border border-[#E2E4E8] bg-white p-4 dark:border-[#282C32] dark:bg-[#17191C] md:grid-cols-[1fr_180px_180px_auto]">
+        <label className="block">
+          <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Search</span>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-body/60" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, district, field, slug..." className="field-input pl-9" />
+          </div>
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Sector</span>
+          <select value={sector} onChange={(e) => setSector(e.target.value)} className="field-input">
+            {sectors.map((s) => <option key={s} value={s}>{s === "ALL" ? "All sectors" : s}</option>)}
+          </select>
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Type</span>
+          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="field-input">
+            {types.map((t) => <option key={t} value={t}>{t === "ALL" ? "All types" : t}</option>)}
+          </select>
+        </label>
+        <div className="flex items-end">
+          <div className="rounded-[8px] border border-[#E2E4E8] bg-[#FAFAFA] px-3 py-2 font-mono text-[11px] text-body dark:border-[#282C32] dark:bg-[#111214]">
+            <span className="font-semibold text-ink">{filtered.length}</span> / {localRows.length}
+          </div>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto rounded-[14px] border border-[#E2E4E8] bg-white dark:border-[#282C32] dark:bg-[#17191C]">
+        <table className="min-w-full text-left text-[12px]">
+          <thead className="border-b border-[#E2E4E8] bg-[#FAFAFA] dark:border-[#282C32] dark:bg-[#111214]">
+            <tr className="font-mono text-[10px] uppercase tracking-[0.1em] text-body">
+              <th className="px-4 py-3 font-semibold">Institute</th>
+              <th className="px-4 py-3 font-semibold">Type</th>
+              <th className="px-4 py-3 font-semibold">Sector</th>
+              <th className="px-4 py-3 font-semibold">District</th>
+              <th className="px-4 py-3 font-semibold">Hostel</th>
+              <th className="px-4 py-3 font-semibold">Best for</th>
+              <th className="px-4 py-3 font-semibold">Apply URL</th>
+              <th className="px-4 py-3 font-semibold text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((row) => (
+              <tr key={row.id} className="border-b border-[#E2E4E8] last:border-b-0 hover:bg-[#FAFAFA] dark:border-[#282C32] dark:hover:bg-[#1A1C1F]">
+                <td className="px-4 py-3">
+                  <p className="font-semibold text-ink">{row.name}</p>
+                  <p className="mt-0.5 font-mono text-[10px] text-body">{row.slug}</p>
+                </td>
+                <td className="px-4 py-3 text-body">{row.type}</td>
+                <td className="px-4 py-3 text-body">{row.sector}</td>
+                <td className="px-4 py-3 text-body">{row.district}</td>
+                <td className="px-4 py-3 text-body">{row.hasHostel ? "Yes" : "No"}</td>
+                <td className="px-4 py-3 text-body">
+                  <span className="line-clamp-2 max-w-[260px]">{row.bestForFields.join(", ") || "—"}</span>
+                </td>
+                <td className="px-4 py-3 text-body">
+                  <a href={row.applyUrl} target="_blank" rel="noreferrer" className="inline-flex max-w-[220px] items-center gap-1 truncate text-[#DC2626] hover:underline">
+                    <span className="truncate">{row.applyUrl}</span>
+                    <ArrowUpRight className="h-3 w-3 shrink-0" />
+                  </a>
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <button type="button" onClick={() => openEdit(row)} className="inline-flex items-center gap-1.5 rounded-[7px] border border-[#E2E4E8] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-ink hover:bg-[#FAFAFA] dark:border-[#282C32] dark:bg-[#111214] dark:hover:bg-[#1A1C1F]">
+                    <Pencil className="h-3.5 w-3.5" /> Edit
+                  </button>
+                </td>
+              </tr>
+            ))}
+            {filtered.length === 0 ? (
+              <tr><td colSpan={8} className="px-4 py-10 text-center text-[13px] text-body">No institutes match this filter.</td></tr>
+            ) : null}
+          </tbody>
+        </table>
+      </div>
+
+      {(editing || creating) ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[16px] border border-[#E2E4E8] bg-white p-5 shadow-2xl dark:border-[#282C32] dark:bg-[#17191C]">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#DC2626]">{creating ? "Add Institute" : "Edit Institute"}</p>
+                <h3 className="mt-1 text-lg font-extrabold tracking-[-0.02em] text-ink">{creating ? "New university or college" : editing?.name}</h3>
+                {!creating && editing ? <p className="mt-1 font-mono text-[10px] text-body">{editing.id} · {editing.slug}</p> : null}
+              </div>
+              <button type="button" onClick={() => { setEditing(null); setCreating(false); }} className="rounded-[8px] border border-[#E2E4E8] p-2 text-body hover:text-ink dark:border-[#282C32]"><X className="h-4 w-4" /></button>
+            </div>
+
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <label className="block sm:col-span-2">
+                <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Name</span>
+                <input className="field-input" value={creating ? newDraft.name : draft.name} onChange={(e) => creating ? setNewDraft({ ...newDraft, name: e.target.value }) : setDraft({ ...draft, name: e.target.value })} />
+              </label>
+
+              {creating ? (
+                <>
+                  <label className="block">
+                    <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Short name</span>
+                    <input className="field-input" value={newDraft.shortName} onChange={(e) => setNewDraft({ ...newDraft, shortName: e.target.value })} />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Slug (optional)</span>
+                    <input className="field-input" value={newDraft.slug} onChange={(e) => setNewDraft({ ...newDraft, slug: e.target.value })} placeholder="auto from name" />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Type</span>
+                    <select className="field-input" value={newDraft.type} onChange={(e) => setNewDraft({ ...newDraft, type: e.target.value as "UNIVERSITY" | "COLLEGE" })}>
+                      <option value="UNIVERSITY">UNIVERSITY</option>
+                      <option value="COLLEGE">COLLEGE</option>
+                    </select>
+                  </label>
+                </>
+              ) : null}
+
+              <label className="block">
+                <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Sector</span>
+                <select className="field-input" value={creating ? newDraft.sector : draft.sector} onChange={(e) => {
+                  const v = e.target.value as "PUBLIC" | "PRIVATE" | "SEMI_GOVT";
+                  if (creating) setNewDraft({ ...newDraft, sector: v }); else setDraft({ ...draft, sector: v });
+                }}>
+                  <option value="PUBLIC">PUBLIC</option>
+                  <option value="PRIVATE">PRIVATE</option>
+                  <option value="SEMI_GOVT">SEMI_GOVT</option>
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">District</span>
+                <input className="field-input" value={creating ? newDraft.district : draft.district} onChange={(e) => creating ? setNewDraft({ ...newDraft, district: e.target.value }) : setDraft({ ...draft, district: e.target.value })} />
+              </label>
+
+              <label className="block">
+                <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Has hostel</span>
+                <select className="field-input" value={(creating ? newDraft.hasHostel : draft.hasHostel) ? "yes" : "no"} onChange={(e) => {
+                  const v = e.target.value === "yes";
+                  if (creating) setNewDraft({ ...newDraft, hasHostel: v }); else setDraft({ ...draft, hasHostel: v });
+                }}>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </label>
+
+              {creating ? (
+                <>
+                  <label className="block sm:col-span-2">
+                    <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Address</span>
+                    <input className="field-input" value={newDraft.address} onChange={(e) => setNewDraft({ ...newDraft, address: e.target.value })} />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Tagline</span>
+                    <input className="field-input" value={newDraft.tagline} onChange={(e) => setNewDraft({ ...newDraft, tagline: e.target.value })} />
+                  </label>
+                </>
+              ) : null}
+
+              <label className="block sm:col-span-2">
+                <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Best for fields (comma-separated)</span>
+                <input className="field-input" value={creating ? newDraft.bestForFields : draft.bestForFields} onChange={(e) => creating ? setNewDraft({ ...newDraft, bestForFields: e.target.value }) : setDraft({ ...draft, bestForFields: e.target.value })} placeholder="Computer Science, Engineering, Business" />
+              </label>
+
+              <label className="block sm:col-span-2">
+                <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-body">Apply URL</span>
+                <input className="field-input" value={creating ? newDraft.applyUrl : draft.applyUrl} onChange={(e) => creating ? setNewDraft({ ...newDraft, applyUrl: e.target.value }) : setDraft({ ...draft, applyUrl: e.target.value })} placeholder="https://..." />
+              </label>
+            </div>
+
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button type="button" onClick={() => { setEditing(null); setCreating(false); }} className="rounded-[8px] border border-[#E2E4E8] bg-white px-4 py-2 text-[12px] font-semibold text-ink dark:border-[#282C32] dark:bg-[#111214]">Cancel</button>
+              <button type="button" disabled={pending} onClick={creating ? saveCreate : saveEdit} className="inline-flex items-center gap-2 rounded-[8px] bg-[#DC2626] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#B91C1C] disabled:opacity-60">
+                {pending ? "Saving..." : (creating ? "Create institute" : "Save changes")}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
 function ProgrammesTab({
   rows,
   institutes,

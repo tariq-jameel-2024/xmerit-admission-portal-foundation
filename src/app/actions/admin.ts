@@ -8,6 +8,7 @@ import {
   admissionCycles,
   entranceTestSchedules,
   fscCollegeOverrides,
+  institutes,
   meritRecords,
   pastPaperFiles,
   pastPapers,
@@ -638,5 +639,123 @@ export async function togglePastPaperPublishAction(
   } catch (err) {
     console.error("togglePastPaperPublishAction error", err);
     return { ok: false, error: "Failed to update publish status." };
+  }
+}
+
+// ── 5. Institutes CRUD ──────────────────────────────────────────────────────
+
+function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+const InstituteUpdateSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(2).max(200),
+  sector: z.enum(["PUBLIC", "PRIVATE", "SEMI_GOVT"]),
+  district: z.string().trim().min(2).max(120),
+  hasHostel: z.boolean(),
+  bestForFields: z.array(z.string().trim().min(1)).max(20),
+  applyUrl: z.string().trim().url().max(500),
+});
+
+export type InstituteUpdateInput = z.input<typeof InstituteUpdateSchema>;
+
+export async function updateInstituteAction(
+  input: InstituteUpdateInput,
+): Promise<{ ok: boolean; error?: string; message?: string }> {
+  const parsed = InstituteUpdateSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid institute input." };
+  }
+  const conn = dbOrError();
+  if (!conn.ok) return conn;
+  const { db } = conn;
+  const v = parsed.data;
+
+  try {
+    await db
+      .update(institutes)
+      .set({
+        name: v.name,
+        sector: v.sector,
+        district: v.district,
+        hasHostel: v.hasHostel,
+        bestForFields: v.bestForFields,
+        applyUrl: v.applyUrl,
+        updatedAt: new Date(),
+      })
+      .where(eq(institutes.id, v.id));
+
+    revalidateAllPublicPaths();
+    return { ok: true, message: "Institute updated in PostgreSQL ✓ (live-synced)" };
+  } catch (err) {
+    console.error("updateInstituteAction error", err);
+    return { ok: false, error: "Failed to update institute." };
+  }
+}
+
+const InstituteCreateSchema = z.object({
+  name: z.string().trim().min(2).max(200),
+  shortName: z.string().trim().min(2).max(80),
+  slug: z.string().trim().max(200).optional(),
+  type: z.enum(["UNIVERSITY", "COLLEGE"]),
+  sector: z.enum(["PUBLIC", "PRIVATE", "SEMI_GOVT"]),
+  district: z.string().trim().min(2).max(120),
+  address: z.string().trim().min(2).max(300),
+  tagline: z.string().trim().min(2).max(240),
+  bestForFields: z.array(z.string().trim().min(1)).max(20),
+  hasHostel: z.boolean(),
+  applyUrl: z.string().trim().url().max(500),
+});
+
+export type InstituteCreateInput = z.input<typeof InstituteCreateSchema>;
+
+export async function createInstituteAction(
+  input: InstituteCreateInput,
+): Promise<{ ok: boolean; error?: string; message?: string; id?: string }> {
+  const parsed = InstituteCreateSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid institute input." };
+  }
+  const conn = dbOrError();
+  if (!conn.ok) return conn;
+  const { db } = conn;
+  const v = parsed.data;
+  const slug = (v.slug && v.slug.trim()) ? slugify(v.slug) : slugify(v.name);
+  if (!slug) return { ok: false, error: "A valid slug could not be generated from the name." };
+  const id = `inst-admin-${slug}`;
+
+  try {
+    await db.insert(institutes).values({
+      id,
+      name: v.name,
+      slug,
+      type: v.type,
+      sector: v.sector,
+      district: v.district,
+      address: v.address,
+      bestForFields: v.bestForFields,
+      hasHostel: v.hasHostel,
+      applyUrl: v.applyUrl,
+      shortName: v.shortName,
+      tagline: v.tagline,
+      updatedAt: new Date(),
+    });
+
+    revalidateAllPublicPaths();
+    return { ok: true, id, message: "Institute created in PostgreSQL ✓ (live-synced)" };
+  } catch (err) {
+    console.error("createInstituteAction error", err);
+    const msg = err instanceof Error ? err.message : "";
+    if (msg.includes("duplicate") || msg.includes("unique")) {
+      return { ok: false, error: "An institute with this slug/id already exists." };
+    }
+    return { ok: false, error: "Failed to create institute." };
   }
 }

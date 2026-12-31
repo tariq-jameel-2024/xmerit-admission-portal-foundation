@@ -7,6 +7,7 @@ import {
   type AdminCycleRow,
   type AdminFscRow,
   type AdminInstituteOption,
+  type AdminInstituteRow,
   type AdminProgrammeRow,
   type AdminScholarshipRow,
   type AdminTestRow,
@@ -45,6 +46,23 @@ export default async function AdminPage() {
       district: b.institute.district,
       sector: b.institute.sector,
       type: b.institute.type,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const instituteRows: AdminInstituteRow[] = ledger.institutes
+    .map((b) => ({
+      id: b.institute.id,
+      name: b.institute.name,
+      slug: b.institute.slug,
+      shortName: b.institute.shortName,
+      type: b.institute.type,
+      sector: b.institute.sector,
+      district: b.institute.district,
+      address: b.institute.address,
+      tagline: b.institute.tagline,
+      bestForFields: [...(b.institute.bestForFields ?? [])],
+      hasHostel: Boolean(b.institute.hasHostel),
+      applyUrl: b.institute.applyUrl,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -200,6 +218,7 @@ export default async function AdminPage() {
         syncedLabel={ledger.meta.label}
         stats={stats}
         institutes={instituteOptions}
+        instituteRows={instituteRows}
         programmes={programmeRows}
         scholarships={scholarshipRows}
         cycles={cycleRows}
