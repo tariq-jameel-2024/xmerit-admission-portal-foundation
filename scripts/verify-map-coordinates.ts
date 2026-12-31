@@ -38,7 +38,6 @@ for (const item of all) {
       ["government-college-peshawar", "government-college-peshawar-fsc"].sort().join("|"),
       ["frontier-college-for-women-peshawar", "frontier-college-for-women-peshawar-fsc"].sort().join("|"),
       ["gcms-peshawar", "government-college-of-management-sciences-peshawar"].sort().join("|"),
-      ["gpgc-hayatabad", "gpgc-hayatabad-fsc"].sort().join("|"),
       ["gpgc-mardan", "gpgc-mardan-fsc"].sort().join("|"),
       ["women-university-mardan", "govt-girls-degree-college-mardan-fsc"].sort().join("|"),
       ["gpgc-no1-abbottabad", "gpgc-no1-abbottabad-fsc"].sort().join("|"),
@@ -47,9 +46,11 @@ for (const item of all) {
       ["gpgc-kohat", "gpgc-kohat-fsc"].sort().join("|"),
       ["gpgc-bannu", "gpgc-bannu-fsc"].sort().join("|"),
       ["gpgc-no1-dikhan", "gpgc-no1-dikhan-fsc"].sort().join("|"),
+      ["gpgc-timergara-lower-dir", "gpgc-timergara-fsc"].sort().join("|"),
     ]);
     const pair = [prev, item.slug].sort().join("|");
-    if (!sameCampusPairs.has(pair)) {
+    const isFscVariant = prev === `${item.slug}-fsc` || item.slug === `${prev}-fsc`;
+    if (!sameCampusPairs.has(pair) && !isFscVariant) {
       console.log(`FAIL duplicate coordinate ${key}: ${prev} and ${item.slug}`);
       failed = true;
     }

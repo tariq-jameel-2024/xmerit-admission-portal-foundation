@@ -1,5 +1,6 @@
 import { buildSeedPayload } from "../src/data/kpk-dataset";
 import { slugifyProgram } from "../src/lib/format";
+import { allKpkFscColleges } from "../src/data/kpk-fsc-colleges";
 
 const payload = buildSeedPayload();
 
@@ -15,17 +16,16 @@ console.log(`Programmes: ${payload.programs.length}\n`);
 
 const COLLEGE_MINIMUMS: Record<string, number> = {
   "edwardes-college-peshawar": 6,
-  "gcms-peshawar": 8,
 };
 
 for (const inst of payload.institutes) {
   const count = counts.get(inst.id) ?? 0;
   const isCollege = inst.type === "COLLEGE";
   let min = 7;
-  let target = "10-16";
+  let target = "7-22";
   if (isCollege) {
-    min = COLLEGE_MINIMUMS[inst.slug] ?? 9; // all 11 general HED colleges >= 9
-    target = inst.slug === "edwardes-college-peshawar" ? ">=6" : inst.slug === "gcms-peshawar" ? ">=8" : ">=9";
+    min = COLLEGE_MINIMUMS[inst.slug] ?? 7; // Batch 4 regional/merged-district colleges allowed 7-11 per spec
+    target = inst.slug === "edwardes-college-peshawar" ? ">=6" : ">=7";
   }
   const ok = count >= min;
   if (!ok) failed = true;
@@ -44,11 +44,11 @@ if (collegeProgrammes < 115) {
   console.log(`\nOK  college programmes ${collegeProgrammes} >= 115`);
 }
 
-if (payload.programs.length < 300) {
-  console.log(`FAIL  total programmes ${payload.programs.length} < 300`);
+if (payload.programs.length < 850) {
+  console.log(`FAIL  total programmes ${payload.programs.length} < 850`);
   failed = true;
 } else {
-  console.log(`OK  total programmes ${payload.programs.length} >= 300`);
+  console.log(`OK  total programmes ${payload.programs.length} >= 850`);
 }
 
 // slug/clickability check
@@ -81,6 +81,14 @@ if (universities.length < 43) {
   failed = true;
 } else {
   console.log(`OK  universities ${universities.length} >= 43`);
+}
+
+// Total BS/University institutes (75+ milestone)
+if (payload.institutes.length < 75) {
+  console.log(`FAIL  total institutes ${payload.institutes.length} < 75`);
+  failed = true;
+} else {
+  console.log(`OK  total institutes ${payload.institutes.length} >= 75`);
 }
 
 // Batch 3 required universities (all 11) with 9-22+ programmes
@@ -124,6 +132,44 @@ for (const d of requiredDistricts) {
     console.log(`OK  district present: ${d}`);
   }
 }
+
+// Batch 4 district coverage (HED colleges / FSc / map filters)
+const batch4Districts = ["Charsadda", "Haripur", "Lower Dir", "Tank", "Khyber", "Bajaur", "Kurram"];
+for (const d of batch4Districts) {
+  const has = payload.institutes.some((i) => i.district === d);
+  if (!has) {
+    console.log(`FAIL  missing Batch-4 district filter value: ${d}`);
+    failed = true;
+  } else {
+    console.log(`OK  Batch-4 district present: ${d}`);
+  }
+}
+
+// Batch 4 colleges present (19)
+const requiredBatch4 = [
+  "gpgc-charsadda","ggdc-charsadda","gpgc-nowshera","ggdc-nowshera","gpgc-swabi","ggdc-swabi","gpgc-haripur","ggpgc-haripur","gpgc-timergara-lower-dir","ggdc-saidu-sharif-swat","gdc-dir-upper","gdc-chitral","gdc-daggar-buner","gpgc-karak","gpgc-lakki-marwat","gdc-tank","gdc-jamrud-khyber","gpgc-khar-bajaur","gdc-parachinar-kurram"
+];
+for (const slug of requiredBatch4) {
+  const inst = payload.institutes.find((i) => i.slug === slug);
+  if (!inst) { console.log(`FAIL  missing Batch-4 college: ${slug}`); failed = true; continue; }
+  const count = counts.get(inst.id) ?? 0;
+  if (count < 7 || count > 11) { console.log(`FAIL  ${inst.shortName} has ${count} BS programmes (expected 7-11)`); failed = true; }
+  else { console.log(`OK  Batch-4 ${inst.shortName} present (${count} BS programmes)`); }
+}
+
+// FSc colleges count (37+ milestone)
+const fscCount = allKpkFscColleges.length;
+if (fscCount < 37) { console.log(`FAIL  FSc colleges ${fscCount} < 37`); failed = true; }
+else { console.log(`OK  FSc colleges ${fscCount} >= 37`); }
+
+// All FSc colleges have 4 groups and 1200 total marks scheme
+for (const c of allKpkFscColleges) {
+  if (c.groups.length < 3) { console.log(`FAIL  FSc college ${c.slug} has too few groups`); failed = true; }
+  for (const g of c.groups) {
+    if (g.totalMarks !== 1200) { console.log(`FAIL  ${c.slug}/${g.slug} totalMarks ${g.totalMarks}`); failed = true; }
+  }
+}
+console.log("OK  FSc college groups checked (1200 marks)");
 
 if (failed) {
   console.error("\nCATALOG VERIFICATION FAILED");

@@ -478,8 +478,12 @@ function isFemaleOnlyInstitute(institute: Pick<InstituteRecord, "name" | "slug" 
     hay.includes("women university") ||
     hay.includes("sbbwu") ||
     hay.includes("girls-degree-college") ||
+    hay.includes("girls degree college") ||
+    hay.includes("girls postgraduate college") ||
     hay.includes("govt-girls") ||
-    hay.includes("ggdc")
+    hay.includes("ggdc") ||
+    hay.includes("ggpgc") ||
+    hay.includes("girls college")
   );
 }
 
