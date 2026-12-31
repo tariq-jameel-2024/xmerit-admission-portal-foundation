@@ -216,6 +216,7 @@ export default async function AdminPage() {
         dbConfigured={dbConfigured}
         dbStatus={dbStatus}
         syncedLabel={ledger.meta.label}
+        localOverridesActive={Boolean(ledger.meta.localOverridesActive)}
         stats={stats}
         institutes={instituteOptions}
         instituteRows={instituteRows}

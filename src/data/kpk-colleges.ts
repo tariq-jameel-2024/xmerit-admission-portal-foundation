@@ -52,7 +52,7 @@ const FCW: InstituteRecord = {
   address: "University Road, Peshawar, Khyber Pakhtunkhwa",
   bestForFields: ["BS Computer Science", "BS Zoology", "BS Psychology"],
   hasHostel: true,
-  applyUrl: "https://hed.gkp.pk/admissions",
+  applyUrl: "https://hed.gkp.pk",
   tagline:
     "Peshawar's flagship public women's college — no entry test, HED Hafiz/gap adjustments and Ehsaas scholarships across science and social science BS programmes.",
 };
@@ -68,7 +68,7 @@ const GCMS: InstituteRecord = {
   address: "Abdara Road, University Town, Peshawar, Khyber Pakhtunkhwa",
   bestForFields: ["BBA & Management", "BS Commerce", "Accounting & Finance"],
   hasHostel: false,
-  applyUrl: "https://hed.gkp.pk/admissions",
+  applyUrl: "https://hed.gkp.pk",
   tagline:
     "HED KPK's dedicated management and commerce college — direct FSc merit admission into BBA, BS Commerce and BS Accounting & Finance at public fees.",
 };
@@ -84,7 +84,7 @@ const GPGC_MARDAN: InstituteRecord = {
   address: "College Road, Mardan, Khyber Pakhtunkhwa",
   bestForFields: ["BS Computer Science", "BS Physics", "BS Mathematics"],
   hasHostel: true,
-  applyUrl: "https://hed.gkp.pk/admissions",
+  applyUrl: "https://hed.gkp.pk",
   tagline:
     "Mardan's largest public postgraduate college — pure FSc-merit BS Computer Science, Physics and Mathematics with hostel and Ehsaas support.",
 };
@@ -100,7 +100,7 @@ const GGDC_MARDAN_WOMEN: InstituteRecord = {
   address: "Shaheed-e-Millat Road, Mardan, Khyber Pakhtunkhwa",
   bestForFields: ["BS Computer Science", "BS English"],
   hasHostel: true,
-  applyUrl: "https://hed.gkp.pk/admissions",
+  applyUrl: "https://hed.gkp.pk",
   tagline:
     "Women-only public HED college in Mardan — direct FSc merit admission to BS programmes with dedicated girls' scholarships.",
 };
@@ -116,7 +116,7 @@ const JAHANZEB: InstituteRecord = {
   address: "Saidu Sharif, Swat, Khyber Pakhtunkhwa",
   bestForFields: ["BS Computer Science", "BS Botany", "BS Physics"],
   hasHostel: true,
-  applyUrl: "https://hed.gkp.pk/admissions",
+  applyUrl: "https://hed.gkp.pk",
   tagline:
     "Swat Valley's historic public college — BS Computer Science, Botany and Physics on direct FSc merit with affordable fees and hostel accommodation.",
 };
@@ -132,7 +132,7 @@ const GPGC_ABBOTTABAD: InstituteRecord = {
   address: "Mansehra Road, Abbottabad, Khyber Pakhtunkhwa",
   bestForFields: ["BS Computer Science", "BS Economics", "BS Chemistry"],
   hasHostel: true,
-  applyUrl: "https://hed.gkp.pk/admissions",
+  applyUrl: "https://hed.gkp.pk",
   tagline:
     "Hazara's flagship public postgraduate college — BS Computer Science, Economics and Chemistry on pure FSc merit in the heart of Abbottabad.",
 };
@@ -148,7 +148,7 @@ const GPGC_MANSEHRA: InstituteRecord = {
   address: "College Road, Mansehra, Khyber Pakhtunkhwa",
   bestForFields: ["BS Computer Science", "BBA"],
   hasHostel: true,
-  applyUrl: "https://hed.gkp.pk/admissions",
+  applyUrl: "https://hed.gkp.pk",
   tagline:
     "Mansehra's leading public degree college — BS Computer Science and BBA on direct FSc merit with low public fees and hostel facilities.",
 };
@@ -164,7 +164,7 @@ const GPGC_KOHAT: InstituteRecord = {
   address: "Jauharabad Road, Kohat, Khyber Pakhtunkhwa",
   bestForFields: ["BS Computer Science", "BS English"],
   hasHostel: true,
-  applyUrl: "https://hed.gkp.pk/admissions",
+  applyUrl: "https://hed.gkp.pk",
   tagline:
     "Kohat's main public postgraduate college — direct FSc merit BS Computer Science and BS English with hostel and Ehsaas scholarship support.",
 };
@@ -180,7 +180,7 @@ const GPGC_BANNU: InstituteRecord = {
   address: "Miran Shah Road, Bannu, Khyber Pakhtunkhwa",
   bestForFields: ["BS Computer Science", "BS Mathematics"],
   hasHostel: true,
-  applyUrl: "https://hed.gkp.pk/admissions",
+  applyUrl: "https://hed.gkp.pk",
   tagline:
     "Southern KPK's public degree college in Bannu — BS Computer Science and Mathematics on direct FSc merit with affordable fees and hostel.",
 };
@@ -196,7 +196,7 @@ const GPGC_DI_KHAN: InstituteRecord = {
   address: "Circular Road, Dera Ismail Khan, Khyber Pakhtunkhwa",
   bestForFields: ["BS Computer Science", "BBA"],
   hasHostel: true,
-  applyUrl: "https://hed.gkp.pk/admissions",
+  applyUrl: "https://hed.gkp.pk",
   tagline:
     "D.I. Khan's historic public college, affiliated with Gomal University — BS Computer Science and BBA on direct FSc merit with hostel support.",
 };

@@ -4,6 +4,7 @@ import { unstable_noStore as noStore } from "next/cache";
 import { buildSnapshotDataset } from "@/data/kpk-dataset";
 import { admissionCycleSeed, entranceTestScheduleSeed } from "@/data/kpk-deadlines";
 import { allKpkFscColleges, type FscCollege } from "@/data/kpk-fsc-colleges";
+import { applyOverridesToCycles, applyOverridesToFsc, applyOverridesToInstitutes, hasAnyOverrides, localOverridesEnabled, readAdminOverrides } from "./admin-overrides";
 import {
   admissionCycles,
   entranceTestSchedules,
@@ -37,6 +38,7 @@ export interface LiveLedgerMeta {
   syncedAtIso: string;
   syncedAtPkt: string;
   label: string;
+  localOverridesActive: boolean;
 }
 
 export interface LiveLedgerSnapshot {
@@ -343,14 +345,16 @@ async function queryFscWithOverrides(db: XMeritDatabase): Promise<readonly FscCo
   }
 }
 
-function buildMeta(source: DataSource, now = new Date()): LiveLedgerMeta {
+function buildMeta(source: DataSource, now = new Date(), localOverridesActive = false): LiveLedgerMeta {
   const syncedAtIso = now.toISOString();
   const syncedAtPkt = formatPktDateTime(syncedAtIso);
   const label =
     source === "database"
       ? `Ledger synced from live PostgreSQL · Updated ${syncedAtPkt}`
-      : `Ledger loaded from bundled KPK snapshot (PostgreSQL offline) · Checked ${syncedAtPkt}`;
-  return { source, syncedAtIso, syncedAtPkt, label };
+      : localOverridesActive
+        ? `Local override ledger active (PostgreSQL offline) · Updated ${syncedAtPkt}`
+        : `Ledger loaded from bundled KPK snapshot (PostgreSQL offline) · Checked ${syncedAtPkt}`;
+  return { source, syncedAtIso, syncedAtPkt, label, localOverridesActive };
 }
 
 /**
@@ -368,11 +372,13 @@ export async function loadLiveLedger(options?: { db?: XMeritDatabase | null }): 
 
   const db = options?.db !== undefined ? options.db : getDatabase();
   if (!db) {
+    const overrides = localOverridesEnabled() ? await readAdminOverrides() : null;
+    const active = Boolean(overrides && hasAnyOverrides(overrides));
     return {
-      meta: buildMeta("snapshot"),
-      institutes: snapshotInstitutes,
-      fscColleges: allKpkFscColleges,
-      admissionCycles: admissionCycleSeed,
+      meta: buildMeta("snapshot", new Date(), active),
+      institutes: active && overrides ? applyOverridesToInstitutes(snapshotInstitutes, overrides) : snapshotInstitutes,
+      fscColleges: active && overrides ? applyOverridesToFsc(allKpkFscColleges, overrides) : allKpkFscColleges,
+      admissionCycles: active && overrides ? applyOverridesToCycles(admissionCycleSeed, overrides) : admissionCycleSeed,
       entranceTests: entranceTestScheduleSeed,
     };
   }
@@ -402,11 +408,13 @@ export async function loadLiveLedger(options?: { db?: XMeritDatabase | null }): 
     // Unreachable database or unpushed schema — fall through cleanly to snapshot.
   }
 
+  const overrides = localOverridesEnabled() ? await readAdminOverrides() : null;
+  const active = Boolean(overrides && hasAnyOverrides(overrides));
   return {
-    meta: buildMeta("snapshot"),
-    institutes: snapshotInstitutes,
-    fscColleges: allKpkFscColleges,
-    admissionCycles: admissionCycleSeed,
+    meta: buildMeta("snapshot", new Date(), active),
+    institutes: active && overrides ? applyOverridesToInstitutes(snapshotInstitutes, overrides) : snapshotInstitutes,
+    fscColleges: active && overrides ? applyOverridesToFsc(allKpkFscColleges, overrides) : allKpkFscColleges,
+    admissionCycles: active && overrides ? applyOverridesToCycles(admissionCycleSeed, overrides) : admissionCycleSeed,
     entranceTests: entranceTestScheduleSeed,
   };
 }

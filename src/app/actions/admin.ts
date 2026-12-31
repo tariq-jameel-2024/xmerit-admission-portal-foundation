@@ -22,6 +22,7 @@ import {
   PastPaperUpdateSchema,
 } from "@/lib/past-paper-validation";
 import { revalidateAllPublicPaths } from "@/lib/revalidate-paths";
+import { clearAdminOverrides, hasAnyOverrides, localOverridesEnabled, readAdminOverrides, writeAdminOverrides } from "@/lib/admin-overrides";
 
 function dbOrError() {
   if (!isDatabaseConfigured()) return { ok: false as const, error: "DATABASE_URL is not configured." };
@@ -30,11 +31,24 @@ function dbOrError() {
   return { ok: true as const, db };
 }
 
+function canUseLocalOverrides() {
+  return localOverridesEnabled();
+}
+
+async function saveOverride(mutator: (ov: Awaited<ReturnType<typeof readAdminOverrides>>) => void | Promise<void>) {
+  const ov = await readAdminOverrides();
+  await mutator(ov);
+  await writeAdminOverrides(ov);
+  revalidateAllPublicPaths();
+}
+
 // ── 1. Programmes CRUD ──────────────────────────────────────────────────────
 
 const ProgrammeUpdateSchema = z
   .object({
     id: z.string().min(1),
+    name: z.string().trim().min(2).max(160).optional(),
+    category: z.enum(["CS & IT", "Engineering", "Business", "General Sciences"]).optional(),
     semesterFee: z.number().int().min(0).max(5_000_000),
     admissionFee: z.number().int().min(0).max(5_000_000),
     minInterPercentage: z.number().min(0).max(100),
@@ -64,10 +78,10 @@ export async function updateProgrammeAction(
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
   const conn = dbOrError();
-  if (!conn.ok) return conn;
-  const { db } = conn;
   const {
     id,
+    name,
+    category,
     semesterFee,
     admissionFee,
     minInterPercentage,
@@ -77,10 +91,39 @@ export async function updateProgrammeAction(
     closingAggregate,
   } = parsed.data;
 
+  if (!conn.ok) {
+    if (!canUseLocalOverrides()) return conn;
+    try {
+      await saveOverride((ov) => {
+        ov.programs[id] = {
+          ...(ov.programs[id] ?? {}),
+          ...(name ? { name } : {}),
+          ...(category ? { category } : {}),
+          semesterFee,
+          admissionFee,
+          minInterPercentage,
+          matricWeight,
+          interWeight,
+          testWeight,
+          closingAggregate,
+        };
+        // also update created programs if present
+        ov.programsCreated = ov.programsCreated.map((p) => p.id === id ? { ...p, ...(name?{name}:{}), ...(category?{category}:{}), semesterFee, admissionFee, minInterPercentage, matricWeight, interWeight, testWeight, closingAggregate } : p);
+      });
+      return { ok: true, message: "Saved to local override ledger ✓ (PostgreSQL offline)" };
+    } catch (err) {
+      console.error("updateProgrammeAction local override error", err);
+      return { ok: false, error: "Failed to save local override." };
+    }
+  }
+
+  const { db } = conn;
   try {
     await db
       .update(programs)
       .set({
+        ...(name ? { name } : {}),
+        ...(category ? { category } : {}),
         semesterFee,
         admissionFee,
         minInterPercentage,
@@ -161,11 +204,38 @@ export async function createProgrammeAction(
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
   const conn = dbOrError();
-  if (!conn.ok) return conn;
-  const { db } = conn;
   const v = parsed.data;
   const newId = `prog-admin-${randomUUID().slice(0, 8)}`;
 
+  if (!conn.ok) {
+    if (!canUseLocalOverrides()) return conn;
+    try {
+      await saveOverride((ov) => {
+        ov.programsCreated.push({
+          id: newId,
+          instituteId: v.instituteId,
+          name: v.name,
+          category: v.category,
+          minInterPercentage: v.minInterPercentage,
+          requiredGroup: v.requiredGroup,
+          semesterFee: v.semesterFee,
+          admissionFee: v.admissionFee,
+          matricWeight: v.matricWeight,
+          interWeight: v.interWeight,
+          testWeight: v.testWeight,
+          acceptedTests: v.acceptedTests,
+          durationYears: v.durationYears,
+          closingAggregate: v.closingAggregate,
+        });
+      });
+      return { ok: true, id: newId, message: "Programme created in local override ledger ✓" };
+    } catch (err) {
+      console.error("createProgrammeAction local override error", err);
+      return { ok: false, error: "Failed to save local override." };
+    }
+  }
+
+  const { db } = conn;
   try {
     await db.insert(programs).values({
       id: newId,
@@ -203,6 +273,36 @@ export async function createProgrammeAction(
   }
 }
 
+export async function deleteProgrammeAction(input: { id: string }): Promise<{ ok: boolean; error?: string; message?: string }> {
+  const id = String(input?.id ?? "").trim();
+  if (!id) return { ok: false, error: "Programme id is required." };
+  const conn = dbOrError();
+  if (!conn.ok) {
+    if (!canUseLocalOverrides()) return conn;
+    try {
+      await saveOverride((ov) => {
+        if (!ov.programsDeleted.includes(id)) ov.programsDeleted.push(id);
+        ov.programsCreated = ov.programsCreated.filter((p) => p.id !== id);
+        delete ov.programs[id];
+      });
+      return { ok: true, message: "Programme deleted in local override ledger ✓" };
+    } catch (err) {
+      console.error("deleteProgrammeAction local override error", err);
+      return { ok: false, error: "Failed to delete local override." };
+    }
+  }
+  const { db } = conn;
+  try {
+    await db.delete(meritRecords).where(eq(meritRecords.programId, id));
+    await db.delete(programs).where(eq(programs.id, id));
+    revalidateAllPublicPaths();
+    return { ok: true, message: "Programme deleted from PostgreSQL ✓" };
+  } catch (err) {
+    console.error("deleteProgrammeAction error", err);
+    return { ok: false, error: "Failed to delete programme." };
+  }
+}
+
 // ── 2. Scholarships CRUD ────────────────────────────────────────────────────
 
 const ScholarshipUpsertSchema = z.object({
@@ -226,10 +326,36 @@ export async function upsertScholarshipAction(
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid scholarship input." };
   }
   const conn = dbOrError();
-  if (!conn.ok) return conn;
-  const { db } = conn;
   const v = parsed.data;
-
+  if (!conn.ok) {
+    if (!canUseLocalOverrides()) return conn;
+    try {
+      const newId = v.id ?? `sch-admin-${randomUUID().slice(0, 8)}`;
+      await saveOverride((ov) => {
+        const record = {
+          id: newId,
+          instituteId: v.instituteId,
+          title: v.title,
+          minFscPercentage: v.minFscPercentage,
+          waiverPercentage: v.waiverPercentage,
+          applicableGender: v.applicableGender,
+          isAutomaticMeritWaiver: v.isAutomaticMeritWaiver,
+          conditions: v.conditions,
+        };
+        if (v.id) {
+          ov.scholarships[newId] = record;
+          ov.scholarshipsCreated = ov.scholarshipsCreated.map((s) => s.id === newId ? { ...s, ...record } : s);
+        } else {
+          ov.scholarshipsCreated.push(record);
+        }
+      });
+      return { ok: true, id: newId, message: v.id ? "Scholarship updated in local override ledger ✓" : "Scholarship added to local override ledger ✓" };
+    } catch (err) {
+      console.error("upsertScholarshipAction local override error", err);
+      return { ok: false, error: "Failed to save local override." };
+    }
+  }
+  const { db } = conn;
   try {
     if (v.id) {
       await db
@@ -272,7 +398,20 @@ export async function deleteScholarshipAction(
 ): Promise<{ ok: boolean; error?: string; message?: string }> {
   if (!id || !id.trim()) return { ok: false, error: "Scholarship ID is required." };
   const conn = dbOrError();
-  if (!conn.ok) return conn;
+  if (!conn.ok) {
+    if (!canUseLocalOverrides()) return conn;
+    try {
+      await saveOverride((ov) => {
+        if (!ov.scholarshipsDeleted.includes(id)) ov.scholarshipsDeleted.push(id);
+        ov.scholarshipsCreated = ov.scholarshipsCreated.filter((x) => x.id !== id);
+        delete ov.scholarships[id];
+      });
+      return { ok: true, message: "Scholarship deleted in local override ledger ✓" };
+    } catch (err) {
+      console.error("deleteScholarshipAction local override error", err);
+      return { ok: false, error: "Failed to delete local override." };
+    }
+  }
   const { db } = conn;
 
   try {
@@ -314,8 +453,6 @@ export async function updateAdmissionCycleAction(
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
   const conn = dbOrError();
-  if (!conn.ok) return conn;
-  const { db } = conn;
   const v = parsed.data;
 
   const opensAt = parseDateOrNull(v.opensAt);
@@ -327,6 +464,26 @@ export async function updateAdmissionCycleAction(
     return { ok: false, error: "Invalid date format. Use a valid date/time value." };
   }
 
+  if (!conn.ok) {
+    if (!canUseLocalOverrides()) return conn;
+    try {
+      await saveOverride((ov) => {
+        ov.cycles[v.id] = {
+          ...(ov.cycles[v.id] ?? {}),
+          intakeSession: v.intakeSession,
+          closesAt: closesAt ? closesAt.toISOString() : null,
+          isOfficialVerified: v.isOfficialVerified,
+          officialPortalUrl: v.officialPortalUrl,
+        };
+      });
+      return { ok: true, message: "Saved to local override ledger ✓ (PostgreSQL offline)" };
+    } catch (err) {
+      console.error("updateAdmissionCycleAction local override error", err);
+      return { ok: false, error: "Failed to save local override." };
+    }
+  }
+
+  const { db } = conn;
   try {
     await db
       .update(admissionCycles)
@@ -422,11 +579,27 @@ export async function upsertFscOverrideAction(
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid FSc override input." };
   }
   const conn = dbOrError();
-  if (!conn.ok) return conn;
-  const { db } = conn;
   const v = parsed.data;
   const id = `${v.collegeSlug}::${v.groupSlug}`;
-
+  if (!conn.ok) {
+    if (!canUseLocalOverrides()) return conn;
+    try {
+      await saveOverride((ov) => {
+        ov.fsc[id] = {
+          firstYearFee: v.firstYearFee,
+          secondYearFee: v.secondYearFee,
+          firstYearClosingMeritPercent: v.firstYearClosingMeritPercent ?? 0,
+          firstYearClosingMerit: v.firstYearClosingMerit,
+          acceptsSecondYearMigration: v.acceptsSecondYearMigration,
+        };
+      });
+      return { ok: true, message: "FSc override saved to local override ledger ✓" };
+    } catch (err) {
+      console.error("upsertFscOverrideAction local override error", err);
+      return { ok: false, error: "Failed to save local override." };
+    }
+  }
+  const { db } = conn;
   try {
     await db
       .insert(fscCollegeOverrides)
@@ -674,10 +847,28 @@ export async function updateInstituteAction(
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid institute input." };
   }
   const conn = dbOrError();
-  if (!conn.ok) return conn;
-  const { db } = conn;
   const v = parsed.data;
-
+  if (!conn.ok) {
+    if (!canUseLocalOverrides()) return conn;
+    try {
+      await saveOverride((ov) => {
+        ov.institutes[v.id] = {
+          ...(ov.institutes[v.id] ?? {}),
+          name: v.name,
+          sector: v.sector,
+          district: v.district,
+          hasHostel: v.hasHostel,
+          bestForFields: v.bestForFields,
+          applyUrl: v.applyUrl,
+        };
+      });
+      return { ok: true, message: "Institute saved to local override ledger ✓ (PostgreSQL offline)" };
+    } catch (err) {
+      console.error("updateInstituteAction local override error", err);
+      return { ok: false, error: "Failed to save local override." };
+    }
+  }
+  const { db } = conn;
   try {
     await db
       .update(institutes)
@@ -785,6 +976,86 @@ const BulkProgrammeSchema = z.object({
   }
 });
 
+
+export async function getAdminOverrideStatusAction(): Promise<{ ok: boolean; active: boolean; updatedAt: string | null; count: number }> {
+  if (!localOverridesEnabled()) return { ok: true, active: false, updatedAt: null, count: 0 };
+  const ov = await readAdminOverrides();
+  const count = Object.keys(ov.institutes).length + Object.keys(ov.programs).length + ov.programsCreated.length + ov.programsDeleted.length + Object.keys(ov.scholarships).length + ov.scholarshipsCreated.length + ov.scholarshipsDeleted.length + Object.keys(ov.cycles).length + Object.keys(ov.fsc).length;
+  return { ok: true, active: hasAnyOverrides(ov), updatedAt: ov.updatedAt, count };
+}
+
+export async function pushLocalOverridesToDbAction(): Promise<{ ok: boolean; error?: string; message?: string }> {
+  if (!localOverridesEnabled()) return { ok: false, error: "Local overrides are only available in development." };
+  const conn = dbOrError();
+  if (!conn.ok) return { ok: false, error: "PostgreSQL is still offline. Connect DB first, then push." };
+  const { db } = conn;
+  const ov = await readAdminOverrides();
+  if (!hasAnyOverrides(ov)) return { ok: true, message: "No local overrides to push." };
+
+  try {
+    for (const [id, v] of Object.entries(ov.institutes)) {
+      const patch: any = { ...v, updatedAt: new Date() };
+      if (v.bestForFields) patch.bestForFields = [...v.bestForFields];
+      await db.update(institutes).set(patch).where(eq(institutes.id, id));
+    }
+    for (const [id, v] of Object.entries(ov.programs)) {
+      const { closingAggregate, ...prog } = v;
+      if (Object.keys(prog).length > 0) {
+        const patch: any = { ...prog };
+        if (prog.requiredGroup) patch.requiredGroup = [...prog.requiredGroup];
+        if (prog.acceptedTests) patch.acceptedTests = [...prog.acceptedTests];
+        await db.update(programs).set(patch).where(eq(programs.id, id));
+      }
+      if (closingAggregate !== undefined && closingAggregate !== null) {
+        const latest = await db.select({ id: meritRecords.id }).from(meritRecords).where(eq(meritRecords.programId, id)).orderBy(desc(meritRecords.year), desc(meritRecords.listNumber)).limit(1);
+        if (latest[0]) {
+          await db.update(meritRecords).set({ closingAggregate }).where(eq(meritRecords.id, latest[0].id));
+        } else {
+          await db.insert(meritRecords).values({ id: `mr-admin-${id}`, programId: id, year: new Date().getFullYear(), session: "Fall", listNumber: 1, quota: "Open Merit", closingAggregate });
+        }
+      }
+    }
+    for (const p of ov.programsCreated) {
+      const exists = await db.select({ id: programs.id }).from(programs).where(eq(programs.id, p.id)).limit(1);
+      if (!exists[0]) {
+        await db.insert(programs).values({ id: p.id, instituteId: p.instituteId, name: p.name, category: p.category as any, minInterPercentage: p.minInterPercentage, requiredGroup: [...p.requiredGroup] as any, semesterFee: p.semesterFee, admissionFee: p.admissionFee, matricWeight: p.matricWeight, interWeight: p.interWeight, testWeight: p.testWeight, acceptedTests: [...p.acceptedTests] as any, durationYears: p.durationYears });
+        if (p.closingAggregate != null) {
+          await db.insert(meritRecords).values({ id: `mr-admin-${p.id}`, programId: p.id, year: new Date().getFullYear(), session: "Fall", listNumber: 1, quota: "Open Merit", closingAggregate: p.closingAggregate });
+        }
+      }
+    }
+    for (const id of ov.programsDeleted) {
+      await db.delete(meritRecords).where(eq(meritRecords.programId, id));
+      await db.delete(programs).where(eq(programs.id, id));
+    }
+    for (const [id, v] of Object.entries(ov.scholarships)) {
+      const exists = await db.select({ id: scholarships.id }).from(scholarships).where(eq(scholarships.id, id)).limit(1);
+      if (exists[0]) await db.update(scholarships).set(v).where(eq(scholarships.id, id));
+      else await db.insert(scholarships).values({ id, instituteId: v.instituteId!, title: v.title!, minFscPercentage: v.minFscPercentage ?? null, waiverPercentage: v.waiverPercentage ?? 0, applicableGender: (v.applicableGender ?? "ANY") as any, isAutomaticMeritWaiver: v.isAutomaticMeritWaiver ?? false, conditions: v.conditions ?? null });
+    }
+    for (const sc of ov.scholarshipsCreated) {
+      const exists = await db.select({ id: scholarships.id }).from(scholarships).where(eq(scholarships.id, sc.id)).limit(1);
+      if (!exists[0]) await db.insert(scholarships).values({ ...sc, applicableGender: sc.applicableGender as any });
+    }
+    for (const id of ov.scholarshipsDeleted) {
+      await db.delete(scholarships).where(eq(scholarships.id, id));
+    }
+    for (const [id, v] of Object.entries(ov.cycles)) {
+      await db.update(admissionCycles).set({ ...v, closesAt: v.closesAt ? new Date(v.closesAt) : undefined, lastVerifiedAt: new Date() }).where(eq(admissionCycles.id, id));
+    }
+    for (const [id, v] of Object.entries(ov.fsc)) {
+      const [collegeSlug, groupSlug] = id.split("::");
+      await db.insert(fscCollegeOverrides).values({ id, collegeSlug, groupSlug, ...v, updatedAt: new Date() }).onConflictDoUpdate({ target: fscCollegeOverrides.id, set: { ...v, updatedAt: new Date() } });
+    }
+
+    await clearAdminOverrides();
+    revalidateAllPublicPaths();
+    return { ok: true, message: "Local overrides pushed to PostgreSQL ✓ (ledger cleared)" };
+  } catch (err) {
+    console.error("pushLocalOverridesToDbAction error", err);
+    return { ok: false, error: "Failed to push some overrides to PostgreSQL." };
+  }
+}
 export async function bulkImportProgrammesAction(
   rows: unknown[],
 ): Promise<{ ok: boolean; error?: string; message?: string; created?: number; errors?: string[] }> {

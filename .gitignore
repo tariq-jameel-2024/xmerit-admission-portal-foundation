@@ -4,3 +4,6 @@ node_modules/
 .env
 .env*.local
 *.tsbuildinfo
+
+# Local admin override ledger (dev fallback)
+data/admin-overrides.json

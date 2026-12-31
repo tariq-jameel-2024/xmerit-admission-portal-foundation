@@ -11,21 +11,25 @@ import {
   Download,
   FileText,
   GraduationCap,
+  Loader2,
   Pencil,
   Plus,
+  Save,
   Search,
   ShieldCheck,
   Trash2,
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 
 import {
   bulkImportProgrammesAction,
   createInstituteAction,
   createProgrammeAction,
+  deleteProgrammeAction,
   deleteScholarshipAction,
+  pushLocalOverridesToDbAction,
   updateAdmissionCycleAction,
   updateEntranceTestAction,
   updateInstituteAction,
@@ -219,6 +223,7 @@ export function AdminConsole(props: {
   dbConfigured: boolean;
   dbStatus: "connected" | "fallback";
   syncedLabel: string;
+  localOverridesActive?: boolean;
   stats: {
     institutes: number;
     programmes: number;
@@ -240,6 +245,16 @@ export function AdminConsole(props: {
 }) {
   const [tab, setTab] = useState<TabId>("institutes");
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [pushMsg, setPushMsg] = useState<string | null>(null);
+  const [isPushing, startPush] = useTransition();
+
+  async function handlePushOverrides() {
+    startPush(async () => {
+      const res = await pushLocalOverridesToDbAction();
+      setPushMsg(res.message ?? res.error ?? null);
+      if (res.ok) window.location.reload();
+    });
+  }
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-ink dark:bg-[#111214]">
@@ -267,11 +282,20 @@ export function AdminConsole(props: {
                 )}
               >
                 {props.dbStatus === "connected"
-                  ? "PostgreSQL Live"
-                  : props.dbConfigured
-                    ? "DB Fallback"
-                    : "DB Not Configured"}
+                  ? "Live PostgreSQL"
+                  : props.localOverridesActive
+                    ? "Local Override Ledger Active"
+                    : props.dbConfigured
+                      ? "DB Fallback"
+                      : "DB Not Configured"}
               </span>
+              {props.localOverridesActive ? (
+                <button type="button" onClick={handlePushOverrides} disabled={isPushing} className="inline-flex items-center gap-1.5 rounded-[7px] border border-[#DC2626]/25 bg-[#DC2626]/[0.06] px-2.5 py-1.5 text-[10px] font-semibold text-[#DC2626] disabled:opacity-50 dark:text-[#EF4444]">
+                  {isPushing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
+                  Push Local Edits to PostgreSQL
+                </button>
+              ) : null}
+              {pushMsg ? <span className="text-[10px] text-body">{pushMsg}</span> : null}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -385,16 +409,18 @@ export function AdminConsole(props: {
 
       <main className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8">
         {props.dbStatus !== "connected" ? (
-          <div className="mb-4 rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[12px] leading-relaxed text-[#B91C1C] dark:border-[rgba(239,68,68,0.28)] dark:bg-[rgba(239,68,68,0.10)] dark:text-[#FCA5A5]">
-            <span className="font-semibold">Read-only fallback mode.</span>{" "}
+          <div className={cn("mb-4 rounded-[10px] border px-4 py-3 text-[12px] leading-relaxed", props.localOverridesActive ? "border-[#FDE68A] bg-[#FFFBEB] text-[#92400E] dark:border-[#78350F] dark:bg-[#451A03]/30 dark:text-[#FCD34D]" : "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] dark:border-[rgba(239,68,68,0.28)] dark:bg-[rgba(239,68,68,0.10)] dark:text-[#FCA5A5]")}>
+            <span className="font-semibold">{props.localOverridesActive ? "Local override ledger mode." : "Read-only fallback mode."}</span>{" "}
             {props.dbConfigured
               ? "Database is configured but could not be reached right now."
               : "DATABASE_URL is not configured."}{" "}
-            The console is showing snapshot/seed data; save actions require a live PostgreSQL connection.
+            {props.localOverridesActive
+              ? "Edits are being saved to data/admin-overrides.json and merged into the live site locally. Push to PostgreSQL when DB is connected."
+              : "The console is showing snapshot/seed data; save actions require a live PostgreSQL connection or local dev fallback."}
           </div>
         ) : null}
 
-        {tab === "institutes" ? <InstitutesTab rows={props.instituteRows} programmeRows={props.programmes} /> : null}
+        {tab === "institutes" ? <InstitutesTab rows={props.instituteRows} programmeRows={props.programmes} scholarshipRows={props.scholarships} cycleRows={props.cycles} fscRows={props.fscGroups} onFilterProgrammes={(id) => { (window as any).__adminFilterInstitute = id; setTab("programmes"); }} /> : null}
         {tab === "programmes" ? <ProgrammesTab rows={props.programmes} institutes={props.institutes} /> : null}
         {tab === "scholarships" ? <ScholarshipsTab rows={props.scholarships} institutes={props.institutes} /> : null}
         {tab === "cycles" ? <CyclesTab cycles={props.cycles} tests={props.tests} /> : null}
@@ -477,6 +503,8 @@ function BulkImportDrawer({ onClose }: { onClose: () => void }) {
   const [mode, setMode] = useState<"json" | "csv">("json");
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string; errors?: string[] } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [workspaceRow, setWorkspaceRow] = useState<AdminInstituteRow | null>(null);
+  const [workspaceTab, setWorkspaceTab] = useState<"programmes"|"fsc"|"scholarships"|"info">("programmes");
   const [previewCount, setPreviewCount] = useState<number | null>(null);
 
   function parseInput(): unknown[] | null {
@@ -569,7 +597,393 @@ function BulkImportDrawer({ onClose }: { onClose: () => void }) {
     </div>
   );
 }
-function InstitutesTab({ rows, programmeRows }: { rows: AdminInstituteRow[]; programmeRows: AdminProgrammeRow[] }) {
+
+function InstituteWorkspace({
+  row,
+  programmeRows,
+  scholarshipRows,
+  cycleRows,
+  fscRows,
+  initialTab,
+  onClose,
+  onFilterProgrammes,
+}: {
+  row: AdminInstituteRow;
+  programmeRows: AdminProgrammeRow[];
+  scholarshipRows: AdminScholarshipRow[];
+  cycleRows: AdminCycleRow[];
+  fscRows: AdminFscRow[];
+  initialTab: "programmes" | "fsc" | "scholarships" | "info";
+  onClose: () => void;
+  onFilterProgrammes: (id: string) => void;
+}) {
+  const [tab, setTab] = useState(initialTab);
+  const [localPrograms, setLocalPrograms] = useState(() => programmeRows.filter((p) => p.instituteId === row.id));
+  const [localScholarships, setLocalScholarships] = useState(() => scholarshipRows.filter((s) => s.instituteId === row.id));
+  const [localCycles, setLocalCycles] = useState(() => cycleRows.filter((c) => c.instituteId === row.id));
+  const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const [instDraft, setInstDraft] = useState({
+    name: row.name,
+    sector: row.sector,
+    district: row.district,
+    hasHostel: row.hasHostel,
+    bestForFields: row.bestForFields.join(", "),
+    applyUrl: row.applyUrl,
+  });
+
+  const [newProg, setNewProg] = useState({
+    name: "",
+    category: "CS & IT" as "CS & IT" | "Engineering" | "Business" | "General Sciences",
+    semesterFee: 0,
+    admissionFee: 0,
+    minInterPercentage: 60,
+    matricWeight: 10,
+    interWeight: 40,
+    testWeight: 50,
+    closingAggregate: "" as string,
+  });
+
+  const [newSch, setNewSch] = useState({
+    title: "",
+    waiverPercentage: 25,
+    minFscPercentage: "" as string,
+    applicableGender: "ANY" as "ANY" | "FEMALE" | "MALE",
+    isAutomaticMeritWaiver: false,
+    conditions: "",
+  });
+
+  const matchingFsc = useMemo(() => {
+    // match by slug prefix or name tokens
+    const token = row.slug.toLowerCase().replace(/-fsc$/, "");
+    return fscRows.filter((f) => f.collegeSlug === token || f.collegeSlug.startsWith(token) || token.startsWith(f.collegeSlug) || f.collegeName.toLowerCase().includes(row.shortName.toLowerCase()) || row.name.toLowerCase().includes(f.collegeShortName.toLowerCase().replace(" (fsc)", "")));
+  }, [fscRows, row.slug, row.shortName, row.name]);
+
+  function updateProgramLocal(id: string, patch: Partial<AdminProgrammeRow>) {
+    setLocalPrograms((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+  }
+
+  function saveProgram(p: AdminProgrammeRow) {
+    startTransition(async () => {
+      const res = await updateProgrammeAction({
+        id: p.id,
+        name: p.name,
+        category: p.category as any,
+        semesterFee: Math.round(Number(p.semesterFee)) || 0,
+        admissionFee: Math.round(Number(p.admissionFee)) || 0,
+        minInterPercentage: Number(p.minInterPercentage) || 0,
+        matricWeight: Number(p.matricWeight) || 0,
+        interWeight: Number(p.interWeight) || 0,
+        testWeight: Number(p.testWeight) || 0,
+        closingAggregate: p.latestClosingAggregate == null || p.latestClosingAggregate === ("" as any) ? null : Number(p.latestClosingAggregate),
+      });
+      setMsg({ type: res.ok ? "ok" : "err", text: res.message ?? res.error ?? "Done" });
+    });
+  }
+
+  function deleteProgram(id: string) {
+    if (!confirm("Delete this programme?")) return;
+    startTransition(async () => {
+      const res = await deleteProgrammeAction({ id });
+      if (res.ok) setLocalPrograms((prev) => prev.filter((p) => p.id !== id));
+      setMsg({ type: res.ok ? "ok" : "err", text: res.message ?? res.error ?? "Done" });
+    });
+  }
+
+  function addProgram() {
+    startTransition(async () => {
+      const res = await createProgrammeAction({
+        instituteId: row.id,
+        name: newProg.name.trim(),
+        category: newProg.category,
+        minInterPercentage: Number(newProg.minInterPercentage),
+        requiredGroup: ["Pre-Medical", "Pre-Engineering", "ICS"],
+        semesterFee: Math.round(Number(newProg.semesterFee)),
+        admissionFee: Math.round(Number(newProg.admissionFee)),
+        matricWeight: Number(newProg.matricWeight),
+        interWeight: Number(newProg.interWeight),
+        testWeight: Number(newProg.testWeight),
+        acceptedTests: row.type === "COLLEGE" ? ["None - Direct FSc Merit"] : ["ETEA"],
+        durationYears: 4,
+        closingAggregate: newProg.closingAggregate === "" ? null : Number(newProg.closingAggregate),
+      });
+      if (res.ok && res.id) {
+        setLocalPrograms((prev) => [...prev, {
+          id: res.id!,
+          name: newProg.name.trim(),
+          category: newProg.category,
+          instituteId: row.id,
+          instituteName: row.name,
+          instituteSlug: row.slug,
+          instituteDistrict: row.district,
+          instituteSector: row.sector,
+          instituteType: row.type,
+          semesterFee: Math.round(Number(newProg.semesterFee)),
+          admissionFee: Math.round(Number(newProg.admissionFee)),
+          minInterPercentage: Number(newProg.minInterPercentage),
+          matricWeight: Number(newProg.matricWeight),
+          interWeight: Number(newProg.interWeight),
+          testWeight: Number(newProg.testWeight),
+          latestClosingAggregate: newProg.closingAggregate === "" ? null : Number(newProg.closingAggregate),
+          latestMeritYear: null, latestMeritSession: null, latestMeritListNumber: null,
+        }]);
+        setNewProg({ name: "", category: "CS & IT", semesterFee: 0, admissionFee: 0, minInterPercentage: 60, matricWeight: 10, interWeight: 40, testWeight: 50, closingAggregate: "" });
+      }
+      setMsg({ type: res.ok ? "ok" : "err", text: res.message ?? res.error ?? "Done" });
+    });
+  }
+
+  function saveInstitute() {
+    startTransition(async () => {
+      const res = await updateInstituteAction({
+        id: row.id,
+        name: instDraft.name.trim(),
+        sector: instDraft.sector,
+        district: instDraft.district.trim(),
+        hasHostel: instDraft.hasHostel,
+        bestForFields: instDraft.bestForFields.split(",").map((x) => x.trim()).filter(Boolean),
+        applyUrl: instDraft.applyUrl.trim(),
+      });
+      setMsg({ type: res.ok ? "ok" : "err", text: res.message ?? res.error ?? "Done" });
+    });
+  }
+
+  function saveCycle(c: AdminCycleRow) {
+    startTransition(async () => {
+      const res = await updateAdmissionCycleAction({
+        id: c.id,
+        intakeSession: c.intakeSession,
+        opensAt: c.opensAt ?? null,
+        closesAt: c.closesAt ?? null,
+        entryTestDate: c.entryTestDate ?? null,
+        officialPortalUrl: c.officialPortalUrl,
+        isOfficialVerified: c.isOfficialVerified,
+      });
+      setMsg({ type: res.ok ? "ok" : "err", text: res.message ?? res.error ?? "Done" });
+    });
+  }
+
+  function saveScholarship(s: AdminScholarshipRow) {
+    startTransition(async () => {
+      const res = await upsertScholarshipAction({
+        id: s.id,
+        instituteId: row.id,
+        title: s.title,
+        minFscPercentage: s.minFscPercentage,
+        waiverPercentage: s.waiverPercentage,
+        applicableGender: s.applicableGender,
+        isAutomaticMeritWaiver: s.isAutomaticMeritWaiver,
+        conditions: s.conditions,
+      });
+      setMsg({ type: res.ok ? "ok" : "err", text: res.message ?? res.error ?? "Done" });
+    });
+  }
+
+  function addScholarship() {
+    startTransition(async () => {
+      const res = await upsertScholarshipAction({
+        instituteId: row.id,
+        title: newSch.title.trim(),
+        minFscPercentage: newSch.minFscPercentage === "" ? null : Number(newSch.minFscPercentage),
+        waiverPercentage: Number(newSch.waiverPercentage),
+        applicableGender: newSch.applicableGender,
+        isAutomaticMeritWaiver: newSch.isAutomaticMeritWaiver,
+        conditions: newSch.conditions.trim() || null,
+      });
+      if (res.ok && res.id) {
+        setLocalScholarships((prev) => [...prev, { id: res.id!, instituteId: row.id, instituteName: row.name, instituteSector: row.sector, title: newSch.title.trim(), minFscPercentage: newSch.minFscPercentage === "" ? null : Number(newSch.minFscPercentage), waiverPercentage: Number(newSch.waiverPercentage), applicableGender: newSch.applicableGender, isAutomaticMeritWaiver: newSch.isAutomaticMeritWaiver, conditions: newSch.conditions.trim() || null }]);
+        setNewSch({ title: "", waiverPercentage: 25, minFscPercentage: "", applicableGender: "ANY", isAutomaticMeritWaiver: false, conditions: "" });
+      }
+      setMsg({ type: res.ok ? "ok" : "err", text: res.message ?? res.error ?? "Done" });
+    });
+  }
+
+  function saveFsc(r: AdminFscRow) {
+    startTransition(async () => {
+      const res = await upsertFscOverrideAction({
+        collegeSlug: r.collegeSlug,
+        groupSlug: r.groupSlug,
+        firstYearFee: Math.round(Number(r.firstYearFee)),
+        secondYearFee: Math.round(Number(r.secondYearFee)),
+        firstYearClosingMeritPercent: r.firstYearClosingMeritPercent,
+        firstYearClosingMerit: r.firstYearClosingMerit,
+        acceptsSecondYearMigration: r.acceptsSecondYearMigration,
+      });
+      setMsg({ type: res.ok ? "ok" : "err", text: res.message ?? res.error ?? "Done" });
+    });
+  }
+
+  const [localFsc, setLocalFsc] = useState<AdminFscRow[]>(() => matchingFsc);
+  useEffect(() => { setLocalFsc(matchingFsc); }, [matchingFsc]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
+      <div className="h-full w-full max-w-6xl overflow-y-auto border-l border-[#E2E4E8] bg-white shadow-2xl dark:border-[#282C32] dark:bg-[#141618]">
+        <div className="sticky top-0 z-10 border-b border-[#E2E4E8] bg-white/95 px-5 py-4 backdrop-blur dark:border-[#282C32] dark:bg-[#141618]/95">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#DC2626]">Institute Workspace</p>
+              <h3 className="mt-1 text-xl font-extrabold tracking-[-0.02em] text-ink">{row.name}</h3>
+              <p className="mt-1 font-mono text-[10px] text-body">{row.slug} · {row.district} · {row.sector} · {row.type}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => onFilterProgrammes(row.id)} className="rounded-[8px] border border-[#E2E4E8] px-3 py-2 text-[11px] font-semibold text-ink hover:bg-[#FAFAFA] dark:border-[#282C32]">Filter in Full Table →</button>
+              <a href={`/institutes/${row.slug}`} target="_blank" rel="noreferrer" className="rounded-[8px] border border-[#E2E4E8] px-3 py-2 text-[11px] font-semibold text-ink hover:bg-[#FAFAFA] dark:border-[#282C32]">View Public Page ↗</a>
+              <button type="button" onClick={onClose} className="rounded-[8px] border border-[#E2E4E8] p-2 text-body hover:text-ink dark:border-[#282C32]"><X className="h-4 w-4" /></button>
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {([
+              ["programmes", `BS Departments & Fees (${localPrograms.length})`],
+              ["fsc", `FSc Groups & Annual Fees (${localFsc.length})`],
+              ["scholarships", `Scholarships & Waivers (${localScholarships.length})`],
+              ["info", "Institute Info & Admission Cycle"],
+            ] as const).map(([id, label]) => (
+              <button key={id} type="button" onClick={() => setTab(id)} className={cn("rounded-[8px] px-3 py-2 text-[11px] font-semibold", tab === id ? "bg-[#DC2626] text-white" : "border border-[#E2E4E8] bg-white text-ink dark:border-[#282C32] dark:bg-[#17191C]")}>{label}</button>
+            ))}
+          </div>
+          {msg ? <div className={cn("mt-3 rounded-[8px] border px-3 py-2 text-[11px]", msg.type === "ok" ? "border-[#BBF7D0] bg-[#F0FDF4] text-[#166534] dark:border-[#14532D] dark:bg-[#052e16]/30 dark:text-[#86EFAC]" : "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] dark:border-[rgba(239,68,68,0.28)] dark:bg-[rgba(239,68,68,0.10)] dark:text-[#FCA5A5]")}>{msg.text}</div> : null}
+        </div>
+
+        <div className="p-5 space-y-4">
+          {tab === "programmes" ? (
+            <div className="space-y-4">
+              <div className="overflow-x-auto rounded-[12px] border border-[#E2E4E8] dark:border-[#282C32]">
+                <table className="min-w-full text-left text-[11px]">
+                  <thead className="bg-[#FAFAFA] dark:bg-[#111214]"><tr className="border-b border-[#E2E4E8] dark:border-[#282C32] font-mono text-[9px] uppercase tracking-[0.08em] text-body">
+                    <th className="px-3 py-2">Programme</th><th className="px-3 py-2">Category</th><th className="px-3 py-2">Sem Fee</th><th className="px-3 py-2">Adm Fee</th><th className="px-3 py-2">Min %</th><th className="px-3 py-2">Wts M/I/T</th><th className="px-3 py-2">Closing %</th><th className="px-3 py-2">Action</th>
+                  </tr></thead>
+                  <tbody>
+                    {localPrograms.map((p) => (
+                      <tr key={p.id} className="border-b border-[#E2E4E8] last:border-b-0 dark:border-[#282C32]">
+                        <td className="px-2 py-2"><input className="field-input min-w-[180px]" value={p.name} onChange={(e) => updateProgramLocal(p.id, { name: e.target.value })} /></td>
+                        <td className="px-2 py-2"><select className="field-input min-w-[120px]" value={p.category} onChange={(e) => updateProgramLocal(p.id, { category: e.target.value })}><option>CS & IT</option><option>Engineering</option><option>Business</option><option>General Sciences</option></select></td>
+                        <td className="px-2 py-2"><input type="number" className="field-input w-24" value={p.semesterFee ?? 0} onChange={(e) => updateProgramLocal(p.id, { semesterFee: Number(e.target.value) })} /></td>
+                        <td className="px-2 py-2"><input type="number" className="field-input w-24" value={p.admissionFee ?? 0} onChange={(e) => updateProgramLocal(p.id, { admissionFee: Number(e.target.value) })} /></td>
+                        <td className="px-2 py-2"><input type="number" className="field-input w-20" value={p.minInterPercentage} onChange={(e) => updateProgramLocal(p.id, { minInterPercentage: Number(e.target.value) })} /></td>
+                        <td className="px-2 py-2"><div className="flex gap-1"><input type="number" className="field-input w-14" value={p.matricWeight} onChange={(e) => updateProgramLocal(p.id, { matricWeight: Number(e.target.value) })} /><input type="number" className="field-input w-14" value={p.interWeight} onChange={(e) => updateProgramLocal(p.id, { interWeight: Number(e.target.value) })} /><input type="number" className="field-input w-14" value={p.testWeight} onChange={(e) => updateProgramLocal(p.id, { testWeight: Number(e.target.value) })} /></div></td>
+                        <td className="px-2 py-2"><input type="number" step="0.1" className="field-input w-20" value={p.latestClosingAggregate ?? ""} onChange={(e) => updateProgramLocal(p.id, { latestClosingAggregate: e.target.value === "" ? null : Number(e.target.value) })} /></td>
+                        <td className="px-2 py-2"><div className="flex gap-1"><button type="button" disabled={pending} onClick={() => saveProgram(p)} className="rounded-[6px] bg-[#DC2626] px-2.5 py-1.5 text-[10px] font-semibold text-white disabled:opacity-50">Save</button><button type="button" disabled={pending} onClick={() => deleteProgram(p.id)} className="rounded-[6px] border border-[#FECACA] px-2.5 py-1.5 text-[10px] font-semibold text-[#B91C1C]">Delete</button></div></td>
+                      </tr>
+                    ))}
+                    {localPrograms.length === 0 ? <tr><td colSpan={8} className="px-4 py-8 text-center text-body">No BS programmes for this institute yet.</td></tr> : null}
+                  </tbody>
+                </table>
+              </div>
+              <div className="rounded-[12px] border border-[#E2E4E8] p-4 dark:border-[#282C32]">
+                <p className="text-[12px] font-semibold text-ink">+ Add New Department/Programme</p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-4">
+                  <input className="field-input sm:col-span-2" placeholder="Programme name" value={newProg.name} onChange={(e) => setNewProg({ ...newProg, name: e.target.value })} />
+                  <select className="field-input" value={newProg.category} onChange={(e) => setNewProg({ ...newProg, category: e.target.value as any })}><option>CS & IT</option><option>Engineering</option><option>Business</option><option>General Sciences</option></select>
+                  <input type="number" className="field-input" placeholder="Min Inter %" value={newProg.minInterPercentage} onChange={(e) => setNewProg({ ...newProg, minInterPercentage: Number(e.target.value) })} />
+                  <input type="number" className="field-input" placeholder="Semester fee (PKR)" value={newProg.semesterFee} onChange={(e) => setNewProg({ ...newProg, semesterFee: Number(e.target.value) })} />
+                  <input type="number" className="field-input" placeholder="Admission fee (PKR)" value={newProg.admissionFee} onChange={(e) => setNewProg({ ...newProg, admissionFee: Number(e.target.value) })} />
+                  <input type="number" className="field-input" placeholder="Matric wt" value={newProg.matricWeight} onChange={(e) => setNewProg({ ...newProg, matricWeight: Number(e.target.value) })} />
+                  <input type="number" className="field-input" placeholder="Inter wt" value={newProg.interWeight} onChange={(e) => setNewProg({ ...newProg, interWeight: Number(e.target.value) })} />
+                  <input type="number" className="field-input" placeholder="Test wt" value={newProg.testWeight} onChange={(e) => setNewProg({ ...newProg, testWeight: Number(e.target.value) })} />
+                  <input type="number" className="field-input" placeholder="Closing merit %" value={newProg.closingAggregate} onChange={(e) => setNewProg({ ...newProg, closingAggregate: e.target.value })} />
+                  <button type="button" disabled={pending || !newProg.name.trim()} onClick={addProgram} className="rounded-[8px] bg-[#DC2626] px-4 py-2 text-[12px] font-semibold text-white disabled:opacity-50">Add Programme</button>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {tab === "fsc" ? (
+            <div className="space-y-3">
+              <p className="text-[12px] text-body">Edit FSc 1st/2nd year fees and closing merit for groups mapped to this institute.</p>
+              <div className="overflow-x-auto rounded-[12px] border border-[#E2E4E8] dark:border-[#282C32]">
+                <table className="min-w-full text-left text-[11px]">
+                  <thead className="bg-[#FAFAFA] dark:bg-[#111214]"><tr className="border-b border-[#E2E4E8] dark:border-[#282C32] font-mono text-[9px] uppercase tracking-[0.08em] text-body">
+                    <th className="px-3 py-2">Group</th><th className="px-3 py-2">1st Year Fee</th><th className="px-3 py-2">2nd Year Fee</th><th className="px-3 py-2">Closing Merit %</th><th className="px-3 py-2">Closing Merit Text</th><th className="px-3 py-2">Migration</th><th className="px-3 py-2">Action</th>
+                  </tr></thead>
+                  <tbody>
+                    {localFsc.map((f, idx) => (
+                      <tr key={f.id} className="border-b border-[#E2E4E8] last:border-b-0 dark:border-[#282C32]">
+                        <td className="px-3 py-2 font-medium text-ink">{f.groupName}<div className="font-mono text-[9px] text-body">{f.collegeShortName}</div></td>
+                        <td className="px-2 py-2"><input type="number" className="field-input w-24" value={f.firstYearFee} onChange={(e) => setLocalFsc((p) => p.map((x,i)=>i===idx?{...x,firstYearFee:Number(e.target.value)}:x))} /></td>
+                        <td className="px-2 py-2"><input type="number" className="field-input w-24" value={f.secondYearFee} onChange={(e) => setLocalFsc((p) => p.map((x,i)=>i===idx?{...x,secondYearFee:Number(e.target.value)}:x))} /></td>
+                        <td className="px-2 py-2"><input type="number" step="0.1" className="field-input w-20" value={f.firstYearClosingMeritPercent ?? ""} onChange={(e) => setLocalFsc((p) => p.map((x,i)=>i===idx?{...x,firstYearClosingMeritPercent:e.target.value===""?null:Number(e.target.value)}:x))} /></td>
+                        <td className="px-2 py-2"><input className="field-input min-w-[180px]" value={f.firstYearClosingMerit} onChange={(e) => setLocalFsc((p) => p.map((x,i)=>i===idx?{...x,firstYearClosingMerit:e.target.value}:x))} /></td>
+                        <td className="px-2 py-2"><label className="inline-flex items-center gap-2 text-[11px]"><input type="checkbox" checked={f.acceptsSecondYearMigration} onChange={(e) => setLocalFsc((p) => p.map((x,i)=>i===idx?{...x,acceptsSecondYearMigration:e.target.checked}:x))} />Yes</label></td>
+                        <td className="px-2 py-2"><button type="button" disabled={pending} onClick={() => saveFsc(f)} className="rounded-[6px] bg-[#DC2626] px-2.5 py-1.5 text-[10px] font-semibold text-white disabled:opacity-50">Save</button></td>
+                      </tr>
+                    ))}
+                    {localFsc.length === 0 ? <tr><td colSpan={7} className="px-4 py-8 text-center text-body">No FSc groups matched this institute (FSc wing may use a separate college slug).</td></tr> : null}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : null}
+
+          {tab === "scholarships" ? (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                {localScholarships.map((sc, idx) => (
+                  <div key={sc.id} className="grid gap-2 rounded-[10px] border border-[#E2E4E8] p-3 dark:border-[#282C32] md:grid-cols-[1.5fr_100px_100px_130px_110px_auto]">
+                    <input className="field-input" value={sc.title} onChange={(e) => setLocalScholarships((p)=>p.map((x,i)=>i===idx?{...x,title:e.target.value}:x))} />
+                    <input type="number" className="field-input" value={sc.waiverPercentage} onChange={(e) => setLocalScholarships((p)=>p.map((x,i)=>i===idx?{...x,waiverPercentage:Number(e.target.value)}:x))} placeholder="Waiver %" />
+                    <input type="number" className="field-input" value={sc.minFscPercentage ?? ""} onChange={(e) => setLocalScholarships((p)=>p.map((x,i)=>i===idx?{...x,minFscPercentage:e.target.value===""?null:Number(e.target.value)}:x))} placeholder="Min FSc %" />
+                    <select className="field-input" value={sc.applicableGender} onChange={(e) => setLocalScholarships((p)=>p.map((x,i)=>i===idx?{...x,applicableGender:e.target.value as any}:x))}><option value="ANY">Any</option><option value="MALE">Male</option><option value="FEMALE">Female</option></select>
+                    <label className="inline-flex items-center gap-2 text-[11px] text-body"><input type="checkbox" checked={sc.isAutomaticMeritWaiver} onChange={(e) => setLocalScholarships((p)=>p.map((x,i)=>i===idx?{...x,isAutomaticMeritWaiver:e.target.checked}:x))} />Automatic</label>
+                    <button type="button" disabled={pending} onClick={() => saveScholarship(sc)} className="rounded-[6px] bg-[#DC2626] px-3 py-2 text-[10px] font-semibold text-white disabled:opacity-50">Save</button>
+                  </div>
+                ))}
+                {localScholarships.length === 0 ? <p className="text-[12px] text-body">No scholarships for this institute yet.</p> : null}
+              </div>
+              <div className="rounded-[12px] border border-[#E2E4E8] p-4 dark:border-[#282C32]">
+                <p className="text-[12px] font-semibold text-ink">+ Add Scholarship / Waiver</p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                  <input className="field-input sm:col-span-2" placeholder="Title" value={newSch.title} onChange={(e) => setNewSch({ ...newSch, title: e.target.value })} />
+                  <input type="number" className="field-input" placeholder="Waiver %" value={newSch.waiverPercentage} onChange={(e) => setNewSch({ ...newSch, waiverPercentage: Number(e.target.value) })} />
+                  <input type="number" className="field-input" placeholder="Min FSc % (optional)" value={newSch.minFscPercentage} onChange={(e) => setNewSch({ ...newSch, minFscPercentage: e.target.value })} />
+                  <select className="field-input" value={newSch.applicableGender} onChange={(e) => setNewSch({ ...newSch, applicableGender: e.target.value as any })}><option value="ANY">Any gender</option><option value="MALE">Male</option><option value="FEMALE">Female</option></select>
+                  <label className="inline-flex items-center gap-2 text-[11px] text-body"><input type="checkbox" checked={newSch.isAutomaticMeritWaiver} onChange={(e) => setNewSch({ ...newSch, isAutomaticMeritWaiver: e.target.checked })} />Automatic merit waiver</label>
+                  <input className="field-input sm:col-span-2" placeholder="Conditions (optional)" value={newSch.conditions} onChange={(e) => setNewSch({ ...newSch, conditions: e.target.value })} />
+                  <button type="button" disabled={pending || !newSch.title.trim()} onClick={addScholarship} className="rounded-[8px] bg-[#DC2626] px-4 py-2 text-[12px] font-semibold text-white disabled:opacity-50">Add Scholarship</button>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {tab === "info" ? (
+            <div className="space-y-4">
+              <div className="rounded-[12px] border border-[#E2E4E8] p-4 dark:border-[#282C32]">
+                <p className="text-[12px] font-semibold text-ink">Institute Info</p>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <label className="block sm:col-span-2"><span className="field-label">Institute name</span><input className="field-input mt-1.5" value={instDraft.name} onChange={(e) => setInstDraft({ ...instDraft, name: e.target.value })} /></label>
+                  <label className="block"><span className="field-label">District</span><input className="field-input mt-1.5" value={instDraft.district} onChange={(e) => setInstDraft({ ...instDraft, district: e.target.value })} /></label>
+                  <label className="block"><span className="field-label">Sector</span><select className="field-input mt-1.5" value={instDraft.sector} onChange={(e) => setInstDraft({ ...instDraft, sector: e.target.value as any })}><option value="PUBLIC">PUBLIC</option><option value="PRIVATE">PRIVATE</option><option value="SEMI_GOVT">SEMI_GOVT</option></select></label>
+                  <label className="block"><span className="field-label">Hostel</span><select className="field-input mt-1.5" value={instDraft.hasHostel ? "yes" : "no"} onChange={(e) => setInstDraft({ ...instDraft, hasHostel: e.target.value === "yes" })}><option value="yes">Yes</option><option value="no">No</option></select></label>
+                  <label className="block"><span className="field-label">Apply portal URL</span><input className="field-input mt-1.5" value={instDraft.applyUrl} onChange={(e) => setInstDraft({ ...instDraft, applyUrl: e.target.value })} /></label>
+                  <label className="block sm:col-span-2"><span className="field-label">Best for fields (comma separated)</span><input className="field-input mt-1.5" value={instDraft.bestForFields} onChange={(e) => setInstDraft({ ...instDraft, bestForFields: e.target.value })} /></label>
+                </div>
+                <div className="mt-3"><button type="button" disabled={pending} onClick={saveInstitute} className="rounded-[8px] bg-[#DC2626] px-4 py-2 text-[12px] font-semibold text-white disabled:opacity-50">Save Institute Info</button></div>
+              </div>
+
+              <div className="rounded-[12px] border border-[#E2E4E8] p-4 dark:border-[#282C32]">
+                <p className="text-[12px] font-semibold text-ink">Admission Cycle</p>
+                <div className="mt-3 space-y-3">
+                  {localCycles.map((c, idx) => (
+                    <div key={c.id} className="grid gap-2 rounded-[10px] border border-[#E2E4E8] p-3 dark:border-[#282C32] sm:grid-cols-2">
+                      <label className="block"><span className="field-label">Intake session</span><input className="field-input mt-1.5" value={c.intakeSession} onChange={(e) => setLocalCycles((p)=>p.map((x,i)=>i===idx?{...x,intakeSession:e.target.value}:x))} /></label>
+                      <label className="block"><span className="field-label">Official deadline (ISO/date)</span><input className="field-input mt-1.5" value={c.closesAt ?? ""} onChange={(e) => setLocalCycles((p)=>p.map((x,i)=>i===idx?{...x,closesAt:e.target.value||null}:x))} placeholder="2026-08-15T00:00:00+05:00" /></label>
+                      <label className="block sm:col-span-2"><span className="field-label">Official portal URL</span><input className="field-input mt-1.5" value={c.officialPortalUrl} onChange={(e) => setLocalCycles((p)=>p.map((x,i)=>i===idx?{...x,officialPortalUrl:e.target.value}:x))} /></label>
+                      <label className="inline-flex items-center gap-2 text-[12px] text-body"><input type="checkbox" checked={c.isOfficialVerified} onChange={(e) => setLocalCycles((p)=>p.map((x,i)=>i===idx?{...x,isOfficialVerified:e.target.checked}:x))} />Officially verified</label>
+                      <div className="flex items-end"><button type="button" disabled={pending} onClick={() => saveCycle(c)} className="rounded-[8px] bg-[#DC2626] px-4 py-2 text-[12px] font-semibold text-white disabled:opacity-50">Save Cycle</button></div>
+                    </div>
+                  ))}
+                  {localCycles.length === 0 ? <p className="text-[12px] text-body">No admission cycle record found for this institute.</p> : null}
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+function InstitutesTab({ rows, programmeRows, scholarshipRows, cycleRows, fscRows, onFilterProgrammes }: { rows: AdminInstituteRow[]; programmeRows: AdminProgrammeRow[]; scholarshipRows: AdminScholarshipRow[]; cycleRows: AdminCycleRow[]; fscRows: AdminFscRow[]; onFilterProgrammes: (instituteId: string) => void }) {
   const [localRows, setLocalRows] = useState<AdminInstituteRow[]>(rows);
   const [query, setQuery] = useState("");
   const [sector, setSector] = useState("ALL");
@@ -578,6 +992,8 @@ function InstitutesTab({ rows, programmeRows }: { rows: AdminInstituteRow[]; pro
   const [creating, setCreating] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [workspaceRow, setWorkspaceRow] = useState<AdminInstituteRow | null>(null);
+  const [workspaceTab, setWorkspaceTab] = useState<"programmes"|"fsc"|"scholarships"|"info">("programmes");
 
   const [draft, setDraft] = useState({
     name: "",
@@ -787,17 +1203,19 @@ function InstitutesTab({ rows, programmeRows }: { rows: AdminInstituteRow[]; pro
             </tr>
           </thead>
           <tbody>
-            {filtered.map((row) => (
-              <tr key={row.id} className="border-b border-[#E2E4E8] last:border-b-0 hover:bg-[#FAFAFA] dark:border-[#282C32] dark:hover:bg-[#1A1C1F]">
+            {filtered.map((row) => {
+              const count = programmeRows.filter((p) => p.instituteId === row.id).length;
+              return (
+              <tr key={row.id} onClick={() => { setWorkspaceRow(row); setWorkspaceTab("programmes"); }} className="cursor-pointer border-b border-[#E2E4E8] last:border-b-0 hover:bg-[#F8F9FA] dark:border-[#282C32] dark:hover:bg-[#1E2126]">
                 <td className="px-4 py-3">
                   <div className="flex items-start gap-2">
                     <div>
-                      <p className="font-semibold text-ink">{row.name}</p>
+                      <p className="font-semibold text-ink hover:text-[#DC2626] dark:hover:text-[#EF4444]">{row.name}</p>
                       <p className="mt-0.5 font-mono text-[10px] text-body">{row.slug}</p>
                     </div>
-                    <span className="mt-0.5 inline-flex shrink-0 rounded-[5px] border border-[#E2E4E8] bg-[#FAFAFA] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-body dark:border-[#282C32] dark:bg-[#111214]">
-                      {programmeRows.filter((p) => p.instituteId === row.id).length} programmes
-                    </span>
+                    <button type="button" onClick={(e) => { e.stopPropagation(); setWorkspaceRow(row); setWorkspaceTab("programmes"); }} className="mt-0.5 inline-flex shrink-0 rounded-[5px] border border-[#DC2626]/20 bg-[#DC2626]/[0.04] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#DC2626] hover:bg-[#DC2626]/[0.08] dark:border-[#DC2626]/25 dark:text-[#EF4444]">
+                      {count} programmes
+                    </button>
                   </div>
                 </td>
                 <td className="px-4 py-3 text-body">{row.type}</td>
@@ -808,18 +1226,23 @@ function InstitutesTab({ rows, programmeRows }: { rows: AdminInstituteRow[]; pro
                   <span className="line-clamp-2 max-w-[260px]">{row.bestForFields.join(", ") || "—"}</span>
                 </td>
                 <td className="px-4 py-3 text-body">
-                  <a href={row.applyUrl} target="_blank" rel="noreferrer" className="inline-flex max-w-[220px] items-center gap-1 truncate text-[#DC2626] hover:underline">
+                  <a href={row.applyUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex max-w-[220px] items-center gap-1 truncate text-[#DC2626] hover:underline">
                     <span className="truncate">{row.applyUrl}</span>
                     <ArrowUpRight className="h-3 w-3 shrink-0" />
                   </a>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <button type="button" onClick={() => openEdit(row)} className="inline-flex items-center gap-1.5 rounded-[7px] border border-[#E2E4E8] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-ink hover:bg-[#FAFAFA] dark:border-[#282C32] dark:bg-[#111214] dark:hover:bg-[#1A1C1F]">
-                    <Pencil className="h-3.5 w-3.5" /> Edit
-                  </button>
+                  <div className="flex items-center justify-end gap-2">
+                    <button type="button" onClick={(e) => { e.stopPropagation(); setWorkspaceRow(row); setWorkspaceTab("programmes"); }} className="inline-flex items-center gap-1.5 rounded-[7px] border border-[#DC2626]/20 bg-[#DC2626]/[0.04] px-2.5 py-1.5 text-[11px] font-semibold text-[#DC2626] hover:bg-[#DC2626]/[0.08] dark:border-[#DC2626]/25 dark:text-[#EF4444]">
+                      Open Workspace
+                    </button>
+                    <button type="button" onClick={(e) => { e.stopPropagation(); openEdit(row); }} className="inline-flex items-center gap-1.5 rounded-[7px] border border-[#E2E4E8] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-ink hover:bg-[#FAFAFA] dark:border-[#282C32] dark:bg-[#111214] dark:hover:bg-[#1A1C1F]">
+                      <Pencil className="h-3.5 w-3.5" /> Edit
+                    </button>
+                  </div>
                 </td>
               </tr>
-            ))}
+            ); })}
             {filtered.length === 0 ? (
               <tr><td colSpan={8} className="px-4 py-10 text-center text-[13px] text-body">No institutes match this filter.</td></tr>
             ) : null}
@@ -827,6 +1250,19 @@ function InstitutesTab({ rows, programmeRows }: { rows: AdminInstituteRow[]; pro
         </table>
       </div>
 
+
+      {workspaceRow ? (
+        <InstituteWorkspace
+          row={workspaceRow}
+          programmeRows={programmeRows}
+          scholarshipRows={scholarshipRows}
+          cycleRows={cycleRows}
+          fscRows={fscRows}
+          initialTab={workspaceTab}
+          onClose={() => setWorkspaceRow(null)}
+          onFilterProgrammes={(id) => { onFilterProgrammes(id); setWorkspaceRow(null); }}
+        />
+      ) : null}
       {(editing || creating) ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[16px] border border-[#E2E4E8] bg-white p-5 shadow-2xl dark:border-[#282C32] dark:bg-[#17191C]">
@@ -968,6 +1404,8 @@ function ProgrammesTab({
   });
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [workspaceRow, setWorkspaceRow] = useState<AdminInstituteRow | null>(null);
+  const [workspaceTab, setWorkspaceTab] = useState<"programmes"|"fsc"|"scholarships"|"info">("programmes");
 
   const districts = useMemo(
     () => ["ALL", ...Array.from(new Set(localRows.map((r) => r.instituteDistrict))).sort()],
@@ -1618,6 +2056,8 @@ function ScholarshipsTab({
   });
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [workspaceRow, setWorkspaceRow] = useState<AdminInstituteRow | null>(null);
+  const [workspaceTab, setWorkspaceTab] = useState<"programmes"|"fsc"|"scholarships"|"info">("programmes");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -1996,6 +2436,8 @@ function CyclesTab({ cycles, tests }: { cycles: AdminCycleRow[]; tests: AdminTes
   });
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [workspaceRow, setWorkspaceRow] = useState<AdminInstituteRow | null>(null);
+  const [workspaceTab, setWorkspaceTab] = useState<"programmes"|"fsc"|"scholarships"|"info">("programmes");
 
   const q = query.trim().toLowerCase();
   const filteredCycles = useMemo(
@@ -2296,6 +2738,8 @@ function FscTab({ rows }: { rows: AdminFscRow[] }) {
   });
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [workspaceRow, setWorkspaceRow] = useState<AdminInstituteRow | null>(null);
+  const [workspaceTab, setWorkspaceTab] = useState<"programmes"|"fsc"|"scholarships"|"info">("programmes");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
