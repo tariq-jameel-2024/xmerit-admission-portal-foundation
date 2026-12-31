@@ -14,8 +14,8 @@ import { useShortlist } from "@/context/ShortlistContext";
 import { openAdvisorDrawer } from "@/lib/advisor/events";
 import { cn } from "@/lib/format";
 
-type NavChild = { href: string; label: string; note?: string };
-type NavItem = { href: string; label: string; children?: NavChild[] };
+type NavChild = { href: string; label: string; note?: string; kind?: "shortlist" };
+type NavItem = { href: string; label: string; children?: NavChild[]; dropdownOnly?: boolean };
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home" },
@@ -25,8 +25,8 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { href: "/merit-calculator?mode=bs", label: "BS Admissions (After FSc)" },
       { href: "/merit-calculator?mode=bs-part1", label: "1st Year BS Provisional (Part-I /600)" },
-      { href: "/merit-calculator?mode=fsc", label: "FSc 1st Year (After Matric /1200)" },
-      { href: "/merit-calculator?mode=fsc-part2", label: "FSc 2nd Year Migration & Waivers" },
+      { href: "/merit-calculator?mode=fsc-matric", label: "FSc / FA 1st-Year Estimate (9th Marks)" },
+      { href: "/merit-calculator?mode=fsc-migration", label: "FSc 2nd-Year Migration (1st Year /600)" },
     ],
   },
   {
@@ -34,81 +34,66 @@ const NAV_ITEMS: NavItem[] = [
     label: "Universities",
     children: [
       { href: "/universities", label: "All 43 KPK Universities" },
-      { href: "/universities?sector=PUBLIC", label: "Public Sector Flagships (UET, UOP, KMU, ICP, IMS)" },
-      { href: "/universities?sector=PRIVATE", label: "Private + Merit Waivers (CECOS, FAST, GIKI, SUIT)" },
-      { href: "/universities?district=Peshawar", label: "Peshawar Campus Hub" },
-      { href: "/map", label: "Campus Map (Exact Locations)" },
+      { href: "/universities?sector=PUBLIC", label: "Public Flagships (ETEA / NET)" },
+      { href: "/universities?sector=PRIVATE", label: "Private (Scholarships & Waivers)" },
+      { href: "/universities?district=Peshawar", label: "Peshawar Hub" },
     ],
   },
   {
     href: "/hed-bs-colleges",
     label: "BS Colleges",
     children: [
-      { href: "/hed-bs-colleges", label: "All 13 KPK BS Colleges" },
-      { href: "/hed-bs-colleges?sector=PUBLIC", label: "Public HED Colleges (No Entry Test · PKR 5.5k–7.5k/yr)" },
-      { href: "/institutes/edwardes-college-peshawar", label: "Autonomous Flagship (Edwardes College Peshawar)" },
-      { href: "/map?focus=government-college-peshawar", label: "Campus Map (Exact Locations)" },
+      { href: "/hed-bs-colleges", label: "All KPK BS Colleges" },
+      { href: "/hed-bs-colleges?kind=hed", label: "Public HED Colleges" },
+      { href: "/hed-bs-colleges?kind=autonomous", label: "Autonomous Edwardes College" },
     ],
   },
   {
     href: "/fsc-colleges",
     label: "FSc Colleges",
     children: [
-      { href: "/fsc-colleges", label: "All FSc 1st & 2nd Year Colleges" },
-      { href: "/fsc-colleges?sector=AUTONOMOUS", label: "Historic & Autonomous (Islamia College, Edwardes, JCW)" },
-      { href: "/fsc-colleges?sector=PUBLIC", label: "Public HED Govt FSc Colleges (PKR 5,000–7,500/yr)" },
-      { href: "/fsc-colleges?sector=PRIVATE", label: "Private Networks + Matric Scholarships (Hadaf, PMDC, Peace)" },
-      { href: "/map", label: "Campus Map (Exact Locations)" },
+      { href: "/fsc-colleges", label: "All 1st & 2nd Year FSc Colleges" },
+      { href: "/fsc-colleges?kind=hed", label: "Public HED Colleges" },
+      { href: "/fsc-colleges?kind=autonomous", label: "Historic / Autonomous Colleges" },
+      { href: "/fsc-colleges?kind=private", label: "Private Colleges (Scholarships & Waivers)" },
     ],
   },
   {
-    href: "/fields",
-    label: "Fields",
+    href: "#resources",
+    label: "Resources",
+    dropdownOnly: true,
     children: [
-      { href: "/fields?discipline=cs-ai", label: "CS, AI & Software Engineering" },
-      { href: "/fields?discipline=cyber-it", label: "Cyber Security & Data Science" },
-      { href: "/fields?discipline=engineering", label: "Core Engineering (Civil, Electrical, Mech)" },
-      { href: "/fields?discipline=medical-allied", label: "Allied Health, BSN, DPT & Pharm-D" },
-      { href: "/fields?discipline=business", label: "Business (BBA), Accounting & Sciences" },
-    ],
-  },
-  {
-    href: "/compare",
-    label: "Compare",
-    children: [
-      { href: "/compare", label: "Open Custom Side-by-Side Matrix" },
-      { href: "/compare?preset=cs", label: "CECOS vs FAST vs IMSciences (CS)" },
-      { href: "/compare?preset=engineering", label: "UET vs GIKI vs CECOS (Engineering)" },
-      { href: "/compare?preset=colleges", label: "ICP vs Edwardes vs GC Peshawar" },
-    ],
-  },
-  {
-    href: "/deadlines",
-    label: "Deadlines",
-    children: [
-      { href: "/deadlines", label: "All KPK Admission Cycles (Spring / Fall 2027)" },
-      { href: "/deadlines?tab=tests", label: "Entrance Tests (ETEA, KMU-CAT, MDCAT, NAT)" },
-      { href: "/deadlines?intake=spring", label: "Spring Intake Universities" },
-    ],
-  },
-  {
-    href: "/past-papers",
-    label: "Past Papers",
-    children: [
-      { href: "/past-papers", label: "Past Papers Hub (Central & Universities)" },
-      { href: "/past-papers/tests/ETEA", label: "ETEA Engineering / Medical Archive" },
-      { href: "/past-papers/tests/KMU-CAT", label: "KMU-CAT Nursing & Allied Archive" },
-      { href: "/past-papers/tests/MDCAT", label: "MDCAT Medical & Dental Archive" },
-      { href: "/past-papers/tests/NTS-NAT", label: "NTS-NAT General Archive" },
+      { href: "/fields", label: "Academic Fields & Rankings" },
+      { href: "/compare", label: "Side-by-Side Compare" },
+      { href: "/deadlines", label: "Admission Deadlines & Tests" },
+      { href: "/past-papers", label: "Past Papers & Solved Guides" },
+      { href: "/map", label: "Interactive KPK Campus Map" },
+      { href: "/shortlist", label: "Saved Shortlist & Parents PDF", kind: "shortlist" },
     ],
   },
 ];
 
-function isActive(pathname: string, href: string): boolean {
+function isActive(pathname: string, href: string, children?: NavChild[]) {
   if (href === "/") return pathname === "/";
-  const base = href.split("?")[0] || href;
-  if (base === "/") return pathname === "/";
-  return pathname === base || pathname.startsWith(`${base}/`);
+  if (href.startsWith("#")) {
+    return Boolean(children?.some((c) => pathname === c.href || pathname.startsWith(c.href + "/")));
+  }
+  if (href === "/hed-bs-colleges") {
+    return pathname === "/hed-bs-colleges";
+  }
+  if (href === "/fsc-colleges") {
+    return pathname === "/fsc-colleges";
+  }
+  if (href === "/past-papers") {
+    return pathname === "/past-papers" || pathname.startsWith("/past-papers/");
+  }
+  if (href === "/compare") {
+    return pathname === "/compare";
+  }
+  if (href === "/fields") {
+    return pathname === "/fields" || pathname.startsWith("/fields/");
+  }
+  return pathname === href || pathname.startsWith(href + "/");
 }
 
 function DesktopNavItem({
@@ -118,6 +103,7 @@ function DesktopNavItem({
   setHoveredHref,
   openDropdown,
   setOpenDropdown,
+  savedCount,
 }: {
   item: NavItem;
   pathname: string;
@@ -125,77 +111,110 @@ function DesktopNavItem({
   setHoveredHref: Dispatch<SetStateAction<string | null>>;
   openDropdown: string | null;
   setOpenDropdown: Dispatch<SetStateAction<string | null>>;
+  savedCount: number;
 }) {
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hasChildren = !!item.children?.length;
-  const active = isActive(pathname, item.href);
-  const isOpen = openDropdown === item.href;
+  const active = isActive(pathname, item.href, item.children);
   const hovered = hoveredHref === item.href;
+  const hasChildren = !!item.children?.length;
+  const isOpen = openDropdown === item.href;
+  const timerRef = useRef<number | null>(null);
 
-  const clearTimer = () => {
+  function clearTimer() {
     if (timerRef.current) {
-      clearTimeout(timerRef.current);
+      window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-  };
-
-  const openNow = () => {
+  }
+  function scheduleClose() {
     clearTimer();
-    setHoveredHref(item.href);
-    if (hasChildren) setOpenDropdown(item.href);
-  };
-
-  const closeSoon = () => {
-    clearTimer();
-    timerRef.current = setTimeout(() => {
-      setHoveredHref((current) => (current === item.href ? null : current));
+    timerRef.current = window.setTimeout(() => {
       setOpenDropdown((current) => (current === item.href ? null : current));
-    }, 120);
-  };
+    }, 140);
+  }
 
   useEffect(() => () => clearTimer(), []);
 
   return (
     <li
-      className="relative flex h-[60px] items-center"
-      onMouseEnter={openNow}
-      onMouseLeave={closeSoon}
-      onFocus={openNow}
-      onBlur={(e) => {
+      className="relative"
+      onMouseEnter={() => {
+        clearTimer();
+        setHoveredHref(item.href);
+        if (hasChildren) setOpenDropdown(item.href);
+      }}
+      onMouseLeave={() => {
+        setHoveredHref(null);
+        scheduleClose();
+      }}
+      onFocusCapture={() => {
+        clearTimer();
+        if (hasChildren) setOpenDropdown(item.href);
+      }}
+      onBlurCapture={(e) => {
         const next = e.relatedTarget as Node | null;
-        if (next && (e.currentTarget as HTMLElement).contains(next)) return;
-        closeSoon();
+        if (!e.currentTarget.contains(next)) scheduleClose();
       }}
     >
       <div className="relative flex items-center">
-        <Link
-          href={item.href}
-          aria-current={active ? "page" : undefined}
-          aria-haspopup={hasChildren ? "menu" : undefined}
-          aria-expanded={hasChildren ? isOpen : undefined}
-          className={cn(
-            "relative inline-flex items-center gap-1 whitespace-nowrap rounded-[6px] px-1.5 py-1.5 text-[12px] font-medium transition-colors duration-150 xl:px-2.5 xl:text-[13px]",
-            active
-              ? "text-[#0B0D10] dark:text-[#F9FAFB]"
-              : "text-[#5A6270] hover:text-[#0B0D10] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]",
-          )}
-          onClick={() => setOpenDropdown(null)}
-        >
-          {hovered ? (
-            <motion.span
-              layoutId="nav-hover-tile"
-              className="absolute inset-0 -z-10 rounded-[6px] bg-[#DC2626]/[0.07] dark:bg-[#EF4444]/[0.12]"
-              transition={{ type: "spring", stiffness: 460, damping: 36 }}
-            />
-          ) : null}
-          <span className="relative z-10 whitespace-nowrap">{item.label}</span>
-          {active ? (
-            <span
-              aria-hidden="true"
-              className="relative z-10 h-1.5 w-1.5 rounded-[2px] bg-[#DC2626] dark:bg-[#EF4444]"
-            />
-          ) : null}
-        </Link>
+        {item.dropdownOnly ? (
+          <button
+            type="button"
+            aria-current={active ? "page" : undefined}
+            aria-haspopup={hasChildren ? "menu" : undefined}
+            aria-expanded={hasChildren ? isOpen : undefined}
+            className={cn(
+              "relative inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-[6px] px-1.5 py-1.5 text-[13px] font-medium transition-colors duration-150 xl:px-2.5",
+              active
+                ? "text-[#0B0D10] dark:text-[#F9FAFB]"
+                : "text-[#5A6270] hover:text-[#0B0D10] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]",
+            )}
+            onClick={() => setOpenDropdown(isOpen ? null : item.href)}
+          >
+            {hovered ? (
+              <motion.span
+                layoutId="nav-hover-tile"
+                className="absolute inset-0 -z-10 rounded-[6px] bg-[#DC2626]/[0.07] dark:bg-[#EF4444]/[0.12]"
+                transition={{ type: "spring", stiffness: 460, damping: 36 }}
+              />
+            ) : null}
+            <span className="relative z-10 whitespace-nowrap">{item.label}</span>
+            {savedCount > 0 ? (
+              <span
+                aria-label={`${savedCount} saved items`}
+                className="relative z-10 ml-0.5 inline-flex h-1.5 w-1.5 rounded-full bg-[#DC2626] dark:bg-[#EF4444]"
+              />
+            ) : null}
+          </button>
+        ) : (
+          <Link
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            aria-haspopup={hasChildren ? "menu" : undefined}
+            aria-expanded={hasChildren ? isOpen : undefined}
+            className={cn(
+              "relative inline-flex items-center gap-1 whitespace-nowrap rounded-[6px] px-1.5 py-1.5 text-[13px] font-medium transition-colors duration-150 xl:px-2.5",
+              active
+                ? "text-[#0B0D10] dark:text-[#F9FAFB]"
+                : "text-[#5A6270] hover:text-[#0B0D10] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]",
+            )}
+            onClick={() => setOpenDropdown(null)}
+          >
+            {hovered ? (
+              <motion.span
+                layoutId="nav-hover-tile"
+                className="absolute inset-0 -z-10 rounded-[6px] bg-[#DC2626]/[0.07] dark:bg-[#EF4444]/[0.12]"
+                transition={{ type: "spring", stiffness: 460, damping: 36 }}
+              />
+            ) : null}
+            <span className="relative z-10 whitespace-nowrap">{item.label}</span>
+            {active && !hasChildren ? (
+              <span
+                aria-hidden="true"
+                className="relative z-10 h-1.5 w-1.5 rounded-[2px] bg-[#DC2626] dark:bg-[#EF4444]"
+              />
+            ) : null}
+          </Link>
+        )}
 
         {hasChildren ? (
           <button
@@ -239,12 +258,7 @@ function DesktopNavItem({
             transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
               "absolute top-[calc(100%+1px)] z-[70] w-[328px]",
-              item.label === "Deadlines" ||
-              item.label === "Past Papers" ||
-              item.label === "Compare" ||
-              item.label === "Fields"
-                ? "right-0"
-                : "left-0",
+              item.label === "Resources" ? "right-0" : "left-0",
             )}
           >
             <div className="rounded-[10px] border border-[#E2E4E8] bg-white p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.12)] dark:border-[#282C32] dark:bg-[#17191C] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
@@ -263,8 +277,13 @@ function DesktopNavItem({
                     className="group/item flex items-start gap-2.5 rounded-[7px] px-2.5 py-2 text-left transition-colors hover:bg-[#FEF2F2] dark:hover:bg-[rgba(239,68,68,0.10)]"
                   >
                     <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-[2px] bg-[#C6CAD2] transition-colors group-hover/item:bg-[#DC2626] dark:bg-[#3A3F47] dark:group-hover/item:bg-[#EF4444]" />
-                    <span className="text-[12.5px] font-medium leading-snug text-[#1F242D] group-hover/item:text-[#B91C1C] dark:text-[#E5E7EB] dark:group-hover/item:text-[#FCA5A5]">
-                      {child.label}
+                    <span className="flex min-w-0 flex-1 items-center justify-between gap-2 text-[12.5px] font-medium leading-snug text-[#1F242D] group-hover/item:text-[#B91C1C] dark:text-[#E5E7EB] dark:group-hover/item:text-[#FCA5A5]">
+                      <span>{child.label}</span>
+                      {child.kind === "shortlist" && savedCount > 0 ? (
+                        <span className="inline-flex shrink-0 items-center rounded-[4px] bg-[#DC2626] px-1.5 py-0.5 font-mono text-[9px] font-bold text-white tabular-nums dark:bg-[#EF4444]">
+                          Saved ({savedCount})
+                        </span>
+                      ) : null}
                     </span>
                   </Link>
                 ))}
@@ -391,7 +410,7 @@ export function Navbar() {
             <XMeritBrandLogo iconClassName="h-[26px] w-auto sm:h-[28px]" />
           </Link>
 
-          <ul className="hidden items-center gap-0 lg:flex xl:gap-0.5">
+          <ul className="hidden items-center gap-1.5 lg:flex xl:gap-2.5">
             {NAV_ITEMS.map((item) => (
               <DesktopNavItem
                 key={item.href}
@@ -401,26 +420,12 @@ export function Navbar() {
                 setHoveredHref={setHoveredHref}
                 openDropdown={openDropdown}
                 setOpenDropdown={setOpenDropdown}
+                savedCount={shortlistCount}
               />
             ))}
           </ul>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 xl:gap-2">
-            {/* Desktop Shortlist utility */}
-            <Link
-              href="/shortlist"
-              aria-label={shortlistCount > 0 ? `Saved Shortlist (${shortlistCount})` : "Saved Shortlist"}
-              title="Saved Shortlist"
-              className="relative hidden h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border border-[#E2E4E8] bg-[#FFFFFF] text-[#5A6270] transition-colors hover:border-[#C6CAD2] hover:bg-[#F0F1F3] hover:text-[#0B0D10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626] dark:border-[#282C32] dark:bg-[#17191C] dark:text-[#9CA3AF] dark:hover:border-[#3A3F47] dark:hover:bg-[#1F2226] dark:hover:text-[#F9FAFB] lg:inline-flex"
-            >
-              <Bookmark className="h-[15px] w-[15px]" strokeWidth={1.75} />
-              {shortlistCount > 0 ? (
-                <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-[4px] bg-[#DC2626] px-1 font-mono text-[9px] font-bold leading-none text-white tabular-nums ring-2 ring-white dark:bg-[#EF4444] dark:ring-[#141618]">
-                  {shortlistCount}
-                </span>
-              ) : null}
-            </Link>
-
             {/* Search utility */}
             <button
               type="button"
@@ -433,13 +438,13 @@ export function Navbar() {
             </button>
 
             {/* Desktop precision theme toggle */}
-            <div className="hidden lg:block">
+            <div className="hidden shrink-0 lg:block">
               <ThemeToggle />
             </div>
 
             <Link
               href="/merit-calculator"
-              className="hidden h-8 shrink-0 items-center whitespace-nowrap rounded-[7px] bg-[#DC2626] px-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#B91C1C] active:bg-[#991B1B] dark:hover:bg-[#EF4444] lg:inline-flex xl:px-3.5 xl:text-[12.5px]"
+              className="hidden h-8 shrink-0 items-center whitespace-nowrap rounded-[7px] bg-[#DC2626] px-3.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#B91C1C] active:bg-[#991B1B] dark:hover:bg-[#EF4444] lg:inline-flex"
             >
               Check Merit
             </Link>
@@ -505,7 +510,7 @@ export function Navbar() {
 
                   <ul className="space-y-0.5">
                     {NAV_ITEMS.map((item) => {
-                      const active = isActive(pathname, item.href);
+                      const active = isActive(pathname, item.href, item.children);
                       const hasChildren = !!item.children?.length;
                       const expanded = mobileExpanded === item.href;
 
@@ -548,25 +553,52 @@ export function Navbar() {
                                 : "hover:bg-[#F0F1F3] dark:hover:bg-[#1F2226]",
                             )}
                           >
-                            <Link
-                              href={item.href}
-                              onClick={() => setOpen(false)}
-                              className={cn(
-                                "flex min-h-[42px] flex-1 items-center gap-2.5 rounded-[6px] px-2 py-2 text-[14px] font-medium",
-                                active
-                                  ? "text-[#B91C1C] dark:text-[#FCA5A5]"
-                                  : "text-[#1F242D] dark:text-[#E5E7EB]",
-                              )}
-                            >
-                              <span
+                            {item.dropdownOnly ? (
+                              <button
+                                type="button"
+                                onClick={() => setMobileExpanded(expanded ? null : item.href)}
                                 className={cn(
-                                  "h-1.5 w-1.5 rounded-[2px]",
-                                  active ? "bg-[#DC2626] dark:bg-[#EF4444]" : "bg-transparent",
+                                  "flex min-h-[42px] flex-1 items-center gap-2.5 rounded-[6px] px-2 py-2 text-left text-[14px] font-medium",
+                                  active
+                                    ? "text-[#B91C1C] dark:text-[#FCA5A5]"
+                                    : "text-[#1F242D] dark:text-[#E5E7EB]",
                                 )}
-                                aria-hidden="true"
-                              />
-                              {item.label}
-                            </Link>
+                              >
+                                <span
+                                  className={cn(
+                                    "h-1.5 w-1.5 rounded-[2px]",
+                                    active ? "bg-[#DC2626] dark:bg-[#EF4444]" : "bg-transparent",
+                                  )}
+                                  aria-hidden="true"
+                                />
+                                <span className="flex items-center gap-2">
+                                  {item.label}
+                                  {item.label === "Resources" && shortlistCount > 0 ? (
+                                    <span className="inline-flex h-1.5 w-1.5 rounded-full bg-[#DC2626] dark:bg-[#EF4444]" />
+                                  ) : null}
+                                </span>
+                              </button>
+                            ) : (
+                              <Link
+                                href={item.href}
+                                onClick={() => setOpen(false)}
+                                className={cn(
+                                  "flex min-h-[42px] flex-1 items-center gap-2.5 rounded-[6px] px-2 py-2 text-[14px] font-medium",
+                                  active
+                                    ? "text-[#B91C1C] dark:text-[#FCA5A5]"
+                                    : "text-[#1F242D] dark:text-[#E5E7EB]",
+                                )}
+                              >
+                                <span
+                                  className={cn(
+                                    "h-1.5 w-1.5 rounded-[2px]",
+                                    active ? "bg-[#DC2626] dark:bg-[#EF4444]" : "bg-transparent",
+                                  )}
+                                  aria-hidden="true"
+                                />
+                                {item.label}
+                              </Link>
+                            )}
                             <button
                               type="button"
                               aria-label={expanded ? `Collapse ${item.label}` : `Expand ${item.label}`}
@@ -599,7 +631,14 @@ export function Navbar() {
                                       className="flex min-h-[38px] items-start gap-2.5 rounded-[6px] px-3 py-2 text-[12.5px] leading-snug text-[#5A6270] hover:bg-[#F0F1F3] hover:text-[#0B0D10] dark:text-[#9CA3AF] dark:hover:bg-[#1F2226] dark:hover:text-[#F9FAFB]"
                                     >
                                       <span className="mt-[7px] h-1 w-1 shrink-0 rounded-[1px] bg-[#C6CAD2] dark:bg-[#3A3F47]" aria-hidden="true" />
-                                      <span>{child.label}</span>
+                                      <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                                        <span>{child.label}</span>
+                                        {child.kind === "shortlist" && shortlistCount > 0 ? (
+                                          <span className="inline-flex shrink-0 items-center rounded-[4px] bg-[#DC2626] px-1.5 py-0.5 font-mono text-[9px] font-bold text-white tabular-nums dark:bg-[#EF4444]">
+                                            Saved ({shortlistCount})
+                                          </span>
+                                        ) : null}
+                                      </span>
                                     </Link>
                                   ))}
                                 </div>
