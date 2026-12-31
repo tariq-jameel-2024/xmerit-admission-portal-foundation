@@ -102,7 +102,6 @@ const NAV_ITEMS: NavItem[] = [
       { href: "/past-papers/tests/NTS-NAT", label: "NTS-NAT General Archive" },
     ],
   },
-  { href: "/map", label: "Campus Map" },
 ];
 
 function isActive(pathname: string, href: string): boolean {
@@ -383,7 +382,7 @@ export function Navbar() {
           />
         </div>
 
-        <nav className="relative z-10 mx-auto flex h-[60px] w-full max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+        <nav className="relative z-10 mx-auto flex h-[60px] w-full max-w-7xl items-center justify-between gap-1.5 px-4 sm:px-5 lg:px-6 xl:px-8">
           <Link
             href="/"
             className="mr-2 flex shrink-0 items-center rounded-[6px] py-1 transition-opacity hover:opacity-85 xl:mr-4"
@@ -392,7 +391,7 @@ export function Navbar() {
             <XMeritBrandLogo iconClassName="h-[26px] w-auto sm:h-[28px]" />
           </Link>
 
-          <ul className="hidden items-center gap-0.5 lg:flex xl:gap-1">
+          <ul className="hidden items-center gap-0 lg:flex xl:gap-0.5">
             {NAV_ITEMS.map((item) => (
               <DesktopNavItem
                 key={item.href}
@@ -406,7 +405,7 @@ export function Navbar() {
             ))}
           </ul>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 xl:gap-2">
             {/* Desktop Shortlist utility */}
             <Link
               href="/shortlist"
@@ -440,7 +439,7 @@ export function Navbar() {
 
             <Link
               href="/merit-calculator"
-              className="hidden h-8 shrink-0 items-center whitespace-nowrap rounded-[7px] bg-[#DC2626] px-3.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#B91C1C] active:bg-[#991B1B] dark:hover:bg-[#EF4444] lg:inline-flex"
+              className="hidden h-8 shrink-0 items-center whitespace-nowrap rounded-[7px] bg-[#DC2626] px-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#B91C1C] active:bg-[#991B1B] dark:hover:bg-[#EF4444] lg:inline-flex xl:px-3.5 xl:text-[12.5px]"
             >
               Check Merit
             </Link>

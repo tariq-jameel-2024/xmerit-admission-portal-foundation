@@ -405,3 +405,18 @@ input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+/* Leaflet OSM tiles — enterprise light/dark styling (no API key / no watermark) */
+.leaflet-container {
+  background: #f3f4f6;
+}
+.dark .leaflet-container {
+  background: #141618;
+}
+.leaflet-tile-pane {
+  filter: grayscale(0.25) contrast(1.03);
+}
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.88) contrast(1.08) grayscale(0.35);
+}
+/* Keep markers/controls crisp (not filtered) — tiles are in .leaflet-tile-pane only */
