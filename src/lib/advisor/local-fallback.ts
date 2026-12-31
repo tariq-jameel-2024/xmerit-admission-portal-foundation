@@ -39,10 +39,11 @@ function isOffTopic(text: string): boolean {
 const KNOWN_INSTITUTE_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
   { label: "CECOS", pattern: /\bcecos\b/i },
   { label: "FAST", pattern: /\bfast\b|\bnuces\b/i },
-  { label: "UET Peshawar", pattern: /\buet\b/i },
+  { label: "UET Peshawar", pattern: /\buetp\b|\buet\s*peshawar\b|\buet\b/i },
+  { label: "UET Mardan", pattern: /\buetm\b|\buet\s*mardan\b/i },
   { label: "IMSciences", pattern: /\bims\b|\bimsciences\b/i },
   { label: "Islamia College", pattern: /\bicp\b|\bislamia\b/i },
-  { label: "Edwardes", pattern: /\bedwardes\b/i },
+  { label: "Edwardes", pattern: /\bedwardes\b|\becp\b/i },
   { label: "GIKI", pattern: /\bgiki\b/i },
   { label: "KMU", pattern: /\bkmu\b|\bkhyber medical\b/i },
   { label: "UoP", pattern: /\buop\b|\buniversity of peshawar\b|\bpeshawar university\b/i },
@@ -51,8 +52,19 @@ const KNOWN_INSTITUTE_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
   { label: "SUIT", pattern: /\bsuit\b|\bsarhad university\b/i },
   { label: "COMSATS", pattern: /\bcomsats\b/i },
   { label: "AWKUM", pattern: /\bawkum\b|\babdul wali khan\b/i },
-  { label: "KUST", pattern: /\bkust\b/i },
-  { label: "GC Peshawar", pattern: /\bgc\s*peshawar\b|\bgovt\.?\s*college peshawar\b|\bgovernment college peshawar\b/i },
+  { label: "KUST", pattern: /\bkust\b|\bkohat university of science\b/i },
+  { label: "SBBWU", pattern: /\bsbbwu\b|\bshaheed benazir bhutto women university\b/i },
+  { label: "WUM", pattern: /\bwum\b|\bwomen university mardan\b/i },
+  { label: "WUS", pattern: /\bwus\b|\bwomen university swabi\b/i },
+  { label: "INU", pattern: /\binu\b|\biqra national university\b/i },
+  { label: "PAF-IAST", pattern: /\bpaf[-\s]?iast\b|\bpaf iast\b/i },
+  { label: "UEAS Swat", pattern: /\bueas\b|\buniversity of engineering and applied sciences\b/i },
+  { label: "SBBU Sheringal", pattern: /\bsbbu\b|\bbenazir bhutto university sheringal\b/i },
+  { label: "KKKUK", pattern: /\bkkkuk\b|\bkhushal khan khattak university\b/i },
+  { label: "ULM", pattern: /\bulm\b|\buniversity of lakki marwat\b/i },
+  { label: "UAD", pattern: /\buad\b|\bagriculture university d\.?i\.?\s*khan\b/i },
+  { label: "FATA University", pattern: /\bfata university\b|\bfu\b|\bfata uni\b/i },
+  { label: "GC Peshawar", pattern: /\bgc\s*peshawar\b|\bgcms\b|\bgovt\.?\s*college peshawar\b|\bgovernment college peshawar\b/i },
   { label: "GPGC Hayatabad", pattern: /\bgpgc\s*hayatabad\b/i },
   { label: "GPGC Mardan", pattern: /\bgpgc\s*mardan\b/i },
   { label: "Jahanzeb Swat", pattern: /\bjahanzeb\b/i },
@@ -63,6 +75,14 @@ const KNOWN_INSTITUTE_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
   { label: "Concordia", pattern: /\bconcordia\b/i },
   { label: "MEC", pattern: /\bmec\b|\bmuslim educational\b/i },
   { label: "JCW", pattern: /\bjcw\b|\bjinnah college\b/i },
+  { label: "GPGC Haripur", pattern: /\bgpgc\s*haripur\b/i },
+  { label: "GPGC Charsadda", pattern: /\bgpgc\s*charsadda\b/i },
+  { label: "GPGC Nowshera", pattern: /\bgpgc\s*nowshera\b/i },
+  { label: "GPGC Khar Bajaur", pattern: /\bgpgc\s*khar\b|\bkhar\s*bajaur\b|\bbajaur college\b/i },
+  { label: "GPGC Jamrud", pattern: /\bgpgc\s*jamrud\b|\bjamrud college\b/i },
+  { label: "GPGC Parachinar", pattern: /\bgpgc\s*parachinar\b|\bparachinar college\b/i },
+  { label: "GPGC Lakki Marwat", pattern: /\bgpgc\s*lakki\b|\blakki marwat college\b/i },
+  { label: "GPGC Buner", pattern: /\bgpgc\s*buner\b/i },
 ];
 
 function extractInstitutes(text: string): string[] {
@@ -172,6 +192,42 @@ export async function parseStudentQueryLocally(
   const discipline = extractDiscipline(query);
   const tests = extractTests(query);
   const noTestOnly = /\b(no\s*entry\s*test|no\s*test|bina\s*entry\s*test|bina\s*test|without\s*test|direct\s*fsc|direct\s*merit)\b/i.test(query);
+
+  // Past paper / blueprint / syllabus / negative marking queries
+  if (/\b(past\s*paper|paper\s*pattern|mcq|syllabus|negative\s*marking|blueprint|solved\s*paper|sample\s*paper)\b/i.test(query)) {
+    const { lookupPastPaperBlueprints } = await import("./tools");
+    const res = await lookupPastPaperBlueprints(query);
+    return {
+      reply: res.summary,
+      toolsUsed: ["lookupPastPaperBlueprints"],
+      cards: res.cards as unknown as AdvisorCard[],
+      followUpSuggestions: ["ETEA MCQ distribution", "KMU-CAT negative marking?", "FAST test pattern"],
+    };
+  }
+
+  // Campus map / location / directions queries
+  if (/\b(map|location|address|directions|where\s+is|kahan|route|campus)\b/i.test(query)) {
+    const { getCampusCoordinate } = await import("@/data/kpk-campus-coordinates");
+    const q = query.toLowerCase();
+    const inst = ledger.institutes.find((b) => {
+      const hay = `${b.institute.slug} ${b.institute.name} ${b.institute.shortName}`.toLowerCase();
+      return institutes.some((name) => hay.includes(name.toLowerCase())) || q.includes(b.institute.slug) || q.includes(b.institute.shortName.toLowerCase());
+    }) ?? (institutes.length > 0 ? ledger.institutes.find((b) => query.toLowerCase().includes(b.institute.shortName.toLowerCase().split(" ")[0]!)) : null);
+    if (inst) {
+      const c = getCampusCoordinate(inst.institute.slug);
+      if (c) {
+        const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`;
+        return {
+          reply: ru
+            ? `**${inst.institute.name}** ka campus: ${c.address}. Transit: ${c.transitNote}. Map: /map?focus=${inst.institute.slug} · Directions: ${gmaps}`
+            : `**${inst.institute.name}** campus: ${c.address}. Transit: ${c.transitNote}. Map: /map?focus=${inst.institute.slug} · Directions: ${gmaps}`,
+          toolsUsed: ["campusLocationLookup"],
+          cards: [],
+          followUpSuggestions: [`${inst.institute.shortName} fees`, `${inst.institute.shortName} deadlines`],
+        };
+      }
+    }
+  }
 
   // Extract Matric / FSc / Part-I / Percentage numbers
   const matricFrac = query.match(/\bmatric[^0-9]{0,20}(\d{3,4})\s*\/\s*(\d{3,4})/i);

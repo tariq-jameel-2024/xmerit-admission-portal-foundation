@@ -1391,31 +1391,43 @@ export interface PastPaperLookupResult {
 export async function lookupPastPaperBlueprints(query: string): Promise<PastPaperLookupResult> {
   const { PAST_PAPER_BLUEPRINTS } = await import("@/data/kpk-past-papers");
   const q = query.toLowerCase();
-  const tokens = q.split(/[^a-z0-9]+/).filter(Boolean);
-  const wantsNegative = /negative/.test(q);
-  const wantsKmu = /kmu|cat\b|nursing|allied/.test(q);
-  const wantsEtea = /etea|engineering\s+test/.test(q);
-  const wantsMdcat = /mdcat/.test(q);
-  const wantsNts = /\bnts\b|\bnat\b/.test(q);
-  const wantsFast = /fast|nuces/.test(q);
-  const wantsGiki = /giki/.test(q);
+  const wantsNegative = /\bnegative\b/.test(q);
+  const wantsKmu = /\b(kmu|kmu[-\s]*cat|nursing|allied health)\b/.test(q);
+  const wantsEtea = /\b(etea|engineering\s+test)\b/.test(q);
+  const wantsMdcat = /\bmdcat\b/.test(q);
+  const wantsNts = /\b(nts|nat|nat-?ie|nat-?ics|nat-?im|nat-?icom)\b/.test(q);
+  const wantsFast = /\b(fast|nuces|nu test)\b/.test(q);
+  const wantsGiki = /\bgiki\b/.test(q);
+  const wantsUop = /\b(uop|university of peshawar)\b/.test(q);
+  const wantsIcp = /\b(icp|islamia college)\b/.test(q);
+  const wantsAup = /\b(aup|agriculture university)\b/.test(q);
+  const wantsAwkum = /\bawkum\b/.test(q);
+  const wantsBise = /\b(bise|board|hssc|matric|ssc|slo)\b/.test(q);
+
+  const hasSpecific = wantsKmu || wantsEtea || wantsMdcat || wantsNts || wantsFast || wantsGiki || wantsUop || wantsIcp || wantsAup || wantsAwkum || wantsBise;
 
   let matches = PAST_PAPER_BLUEPRINTS.filter((p) => {
     if (wantsKmu && p.testCode === "KMU-CAT") return true;
     if (wantsEtea && p.testCode === "ETEA") return true;
     if (wantsMdcat && p.testCode === "MDCAT") return true;
     if (wantsNts && p.testCode === "NTS-NAT") return true;
-    if (wantsFast && p.slug.includes("fast-nuces")) return true;
-    if (wantsGiki && p.slug.includes("giki")) return true;
-    const hay = `${p.title} ${p.testCode ?? ""} ${p.track} ${p.conductingBody}`.toLowerCase();
-    return tokens.some((t) => t.length > 2 && hay.includes(t));
+    if (wantsFast && /fast|nuces/.test(p.slug)) return true;
+    if (wantsGiki && /giki/.test(p.slug)) return true;
+    if (wantsUop && /uop|university-of-peshawar/.test(p.slug)) return true;
+    if (wantsIcp && /icp|islamia|edwardes/.test(p.slug)) return true;
+    if (wantsAup && /aup|agriculture/.test(p.slug)) return true;
+    if (wantsAwkum && /awkum/.test(p.slug)) return true;
+    if (wantsBise && (p.kind === "BISE_BOARD" || p.kind === "SCHOLARSHIP_TEST")) return true;
+    if (hasSpecific) return false;
+    const hay = `${p.title} ${p.slug} ${p.testCode ?? ""} ${p.track}`.toLowerCase();
+    return q.split(/[^a-z0-9]+/).filter((t) => t.length > 3).some((t) => hay.includes(t));
   });
   if (matches.length === 0) matches = PAST_PAPER_BLUEPRINTS.slice(0, 6);
 
-  const top = matches.slice(0, 6);
+  const top = matches.slice(0, 8);
   const lines = top.map((p) => {
     const dist = p.sections.filter((s) => s.mcqs > 0).map((s) => `${s.subject} ${s.mcqs}`).join(", ");
-    return `- ${p.title} (${p.year}): ${p.totalMcqs} MCQs / ${p.totalMarks} marks, ${p.durationMinutes} min, negative marking: ${p.negativeMarking}. Distribution: ${dist}. Link: /past-papers/${p.slug}`;
+    return `- ${p.title} (${p.year}): ${p.totalMcqs > 0 ? `${p.totalMcqs} MCQs / ${p.totalMarks} marks` : `${p.totalMarks} marks`}, ${p.durationMinutes} min, negative marking: ${p.negativeMarking}. Distribution: ${dist}. Link: /past-papers/${p.slug}`;
   });
   const summary = `Past paper blueprints (verified pattern data, ${top.length} shown):\n${lines.join("\n")}${wantsNegative ? "\nNote: Negative marking varies by test (e.g. FAST-NU applies negative marking; ETEA/KMU-CAT/NTS NAT typically no negative marking — always verify current year policy)." : ""}`;
 
@@ -1433,5 +1445,21 @@ export async function lookupPastPaperBlueprints(query: string): Promise<PastPape
       negativeMarking: p.negativeMarking,
       sections: p.sections.map((s) => ({ subject: s.subject, mcqs: s.mcqs, marks: s.marks })),
     })),
+  };
+}
+
+export async function lookupCampusLocation(query: string, ledgerOverride?: LiveLedgerSnapshot) {
+  const { getCampusCoordinate, googleMapsDirectionsUrl } = await import("@/data/kpk-campus-coordinates");
+  const ledger = ledgerOverride ?? (await loadLiveLedger());
+  const q = query.toLowerCase();
+  const inst = ledger.institutes.find((b) => q.includes(b.institute.slug) || q.includes(b.institute.shortName.toLowerCase()) || q.includes(b.institute.name.toLowerCase()));
+  if (!inst) return { source: "dataset" as const, summary: "Institute not found for location lookup. Ask with institute name (e.g. UET Peshawar, CECOS, GIKI).", cards: [] };
+  const c = getCampusCoordinate(inst.institute.slug);
+  if (!c) return { source: "dataset" as const, summary: `Campus coordinates not published for ${inst.institute.name} in the verified ledger. Official portal: ${inst.institute.applyUrl}`, cards: [] };
+  const directions = googleMapsDirectionsUrl(c.lat, c.lng);
+  return {
+    source: "dataset" as const,
+    summary: `${inst.institute.name} campus: ${c.address}. Transit: ${c.transitNote}. Map: /map?focus=${inst.institute.slug}. Directions: ${directions}`,
+    cards: [{ type: "campus_location" as const, title: inst.institute.name, detailHref: `/map?focus=${inst.institute.slug}`, directionsUrl: directions, address: c.address, transitNote: c.transitNote, lat: c.lat, lng: c.lng }],
   };
 }

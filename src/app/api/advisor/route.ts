@@ -9,6 +9,7 @@ import {
   getDeadlinesAndTestSchedule,
   lookupInstituteOrProgramme,
   lookupPastPaperBlueprints,
+  lookupCampusLocation,
 } from "@/lib/advisor/tools";
 import type { AdvisorApiResponse, AdvisorCard, AdvisorPrefillContext } from "@/lib/advisor/types";
 import { loadLiveLedger, type LiveLedgerSnapshot } from "@/lib/live-ledger";
@@ -119,7 +120,8 @@ STRICT TONE & ZERO-SUGARCOATING MANDATE:
    - Latest Closing Merit & Exact Deficit/Surplus
    - Verified Scholarships (Automatic vs Need/Quota-Verified)
    - Hostel / Shift Info
-6. FORMAT & DATES: Format fees as "PKR 120,000" and percentages as "81.67%". Pass total=100 for standalone test scores like "ETEA 65" unless a denominator like "/200" or "/800" is explicitly written. Never invent dates for AWAITING_OFFICIAL_NOTICE entries. Zero greeting fluff, zero emojis, zero sparkles.`;
+6. VERBATIM NUMBER RULE (MANDATORY): Every PKR fee, admission fee, closing percentage, computed aggregate, MCQ count, duration, and weightage in prose MUST match the tool JSON output character-for-character. Never round/approximate (write "PKR 68,200", never "~PKR 68k" / "around 70,000"). If a figure is not in tool output (unpublished hostel mess menu, unannounced exact test date), state bluntly that it is not published in the verified 2026–27 ledger and give the official applyUrl.
+7. FORMAT & DATES: Format fees as "PKR 120,000" and percentages as "81.67%". Pass total=100 for standalone test scores like "ETEA 65" unless a denominator like "/200" or "/800" is explicitly written. Never invent dates for AWAITING_OFFICIAL_NOTICE entries. Zero greeting fluff, zero emojis, zero sparkles.`;
 
 const GEMINI_TOOLS = [
   {
@@ -244,6 +246,18 @@ const GEMINI_TOOLS = [
           required: ["query"],
         },
       },
+      {
+        name: "lookupCampusLocation",
+        description:
+          "Return exact campus address, transit note, /map?focus=slug link, and Google Maps directions URL for a KPK university/college from the verified campus coordinate ledger.",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            query: { type: "STRING", description: "Institute name/slug, e.g. 'UET Peshawar location', 'CECOS map'." },
+          },
+          required: ["query"],
+        },
+      },
     ],
   },
 ];
@@ -329,6 +343,11 @@ async function executeToolCall(
     case "lookupPastPaperBlueprints": {
       const query = typeof args.query === "string" ? args.query : "";
       const res = await lookupPastPaperBlueprints(query);
+      return { toolOutput: { source: res.source, summary: res.summary }, cards: res.cards as unknown as AdvisorCard[] };
+    }
+    case "lookupCampusLocation": {
+      const query = typeof args.query === "string" ? args.query : "";
+      const res = await lookupCampusLocation(query, ledger);
       return { toolOutput: { source: res.source, summary: res.summary }, cards: res.cards as unknown as AdvisorCard[] };
     }
     default:
@@ -423,7 +442,7 @@ async function runGeminiWithModel(
           contents,
           tools: GEMINI_TOOLS,
           generationConfig: {
-            temperature: 0.15,
+            temperature: 0.1,
             maxOutputTokens: 1024,
           },
         }),
