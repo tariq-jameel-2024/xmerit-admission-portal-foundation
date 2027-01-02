@@ -238,7 +238,7 @@ const UOMALAKAND: InstituteRecord = {
   address: "Chakdara, Lower Dir, Khyber Pakhtunkhwa",
   bestForFields: ["Computer Science", "Information Technology", "Biotechnology"],
   hasHostel: true,
-  applyUrl: "https://uom.edu.pk",
+  applyUrl: "https://cms.uom.edu.pk",
   tagline:
     "Public university at Chakdara serving Malakand Division — low-cost BS Computer Science, IT and Biotechnology programmes.",
 };
@@ -526,7 +526,7 @@ const UEAS_SWAT: InstituteRecord = {
   address: "Kanju Township, Swat, Khyber Pakhtunkhwa",
   bestForFields: ["Electrical & Mechanical Engineering", "AI, CS & Cyber Security", "Data Science & Bioinformatics"],
   hasHostel: true,
-  applyUrl: "https://ueas.edu.pk",
+  applyUrl: "https://hed.gkp.pk",
   tagline:
     "Swat's public applied engineering & technology university — PEC engineering and computing programmes with ETEA/NAT-based admission.",
 };

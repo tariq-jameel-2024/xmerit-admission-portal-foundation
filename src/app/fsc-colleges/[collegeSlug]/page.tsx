@@ -197,7 +197,7 @@ export default async function FscCollegeOverviewPage({ params }: PageProps) {
             <div className="w-full max-w-sm shrink-0">
               <div className="rounded-[10px] border border-[#E2E4E8] bg-[#FAFAFA] p-4 dark:border-[#2F333B] dark:bg-[#141619]">
                 <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.1em] text-body">Official Apply Portal</p>
-                <p className="mt-1.5 font-mono text-[12px] font-medium text-ink">{college.applyDomainLabel}</p>
+                <p className="mt-1.5 font-mono text-[12px] font-medium text-ink">{displayDomain(college.applyUrl) || college.applyDomainLabel}</p>
                 <a
                   href={college.applyUrl}
                   target="_blank"

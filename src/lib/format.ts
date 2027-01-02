@@ -106,13 +106,12 @@ export function slugifyProgram(name: string): string {
     .replace(/-{2,}/g, "-");
 }
 
-/** Clean, verifiable display form of a URL (host + path), e.g. "hed.gkp.pk" or "nu.edu.pk/apply". */
+/** Clean, verifiable display form of a URL (hostname + non-root pathname), e.g. "hed.gkp.pk" or "edwardes.edu.pk/OnlineAdmission". */
 export function displayDomain(url: string): string {
   try {
     const u = new URL(url);
-    const host = u.hostname.replace(/^www\./i, "");
-    const path = u.pathname.replace(/\/+$/, "");
-    return `${host}${path && path !== "/" ? path : ""}`;
+    const path = u.pathname !== "/" ? u.pathname.replace(/\/+$/, "") : "";
+    return `${u.hostname}${path}`;
   } catch {
     return url.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
   }

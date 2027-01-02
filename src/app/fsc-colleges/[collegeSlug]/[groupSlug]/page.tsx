@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowUpRight, BookOpen, Bus, Calculator, GraduationCap, MapP
 
 import { FscScholarshipSimulator } from "@/components/FscScholarshipSimulator";
 import { SaveToPlanButton } from "@/components/SaveToPlanButton";
-import { formatPkr } from "@/lib/format";
+import { displayDomain, formatPkr } from "@/lib/format";
 import { SSC_MATRIC_1200_REFERENCE, trackLabel, sectorLabel, genderLabel } from "@/data/kpk-fsc-colleges";
 import { loadLiveLedger } from "@/lib/live-ledger";
 import { absoluteUrl, SITE_NAME } from "@/lib/seo";
@@ -137,7 +137,7 @@ export default async function FscGroupDetailPage({ params }: Props) {
               <a href={college.applyUrl} target="_blank" rel="noopener" className="flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[#DC2626] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C]">
                 Apply on official portal <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} />
               </a>
-              <p className="mt-2 text-center font-mono text-[10px] tracking-[0.01em] text-body/80 dark:text-[#9CA3AF]">{college.applyDomainLabel}</p>
+              <p className="mt-2 text-center font-mono text-[10px] tracking-[0.01em] text-body/80 dark:text-[#9CA3AF]">{displayDomain(college.applyUrl) || college.applyDomainLabel}</p>
             </div>
             <Link href={`/merit-calculator?mode=fsc&college=${encodeURIComponent(college.slug)}`} className="flex w-full items-center justify-center gap-2 rounded-[8px] border border-[#E2E4E8] bg-transparent px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-[#09090B]/[0.03] dark:border-white/[0.12] dark:hover:bg-white/[0.04]">
               <Calculator className="h-4 w-4" strokeWidth={2.2} />

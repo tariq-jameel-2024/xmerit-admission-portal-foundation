@@ -356,8 +356,8 @@ export const kpkFscColleges: readonly FscCollege[] = [
   {
     id:"fsc_jcw_peshawar", slug:"jinnah-college-for-women-peshawar", name:"Jinnah College for Women (JCW — UOP Constituent, Girls Flagship)", shortName:"JCW (UoP)",
     sector:"AUTONOMOUS", district:"Peshawar", city:"Peshawar", biseBoard:"BISE Peshawar", gender:"GIRLS",
-    address:"University of Peshawar Campus, Peshawar", applyUrl:"https://admissions.uop.edu.pk", applyDomainLabel:"admissions.uop.edu.pk",
-    officialSourceNote:"University of Peshawar / JCW admissions (https://uop.edu.pk, https://admissions.uop.edu.pk). Verify current prospectus before applying.",
+    address:"University of Peshawar Campus, Peshawar", applyUrl:"https://www.uop.edu.pk", applyDomainLabel:"www.uop.edu.pk",
+    officialSourceNote:"University of Peshawar / JCW admissions (https://www.uop.edu.pk). Verify current prospectus before applying.",
     tagline:"UoP's flagship girls college — trusted FSc pathways with affordable public-sector fees and strong university progression.",
     hasHostel:true, hostelNote:"University hostel allotment subject to availability (separate dues as per UoP hostel rules).",
     highlights:["Girls-only constituent college of UoP","Exact 1st Year / 2nd Year annual fee breakdown","Pre-Medical to MD/Pharm-D pathway"],
@@ -416,7 +416,7 @@ export const kpkFscColleges: readonly FscCollege[] = [
   {
     id:"fsc_peace_group", slug:"the-peace-group-of-colleges", name:"The Peace Group of Colleges (KPK Network)", shortName:"Peace Colleges",
     sector:"PRIVATE", district:"Peshawar", city:"Peshawar / Mardan / Nowshera / Swabi / Charsadda / Abbottabad / Haripur / Mansehra / Swat", biseBoard:"BISE Peshawar", gender:"CO_ED",
-    address:"KPK multi-city network (Peshawar main campus)", applyUrl:"https://thepeace.edu.pk/admissions", applyDomainLabel:"thepeace.edu.pk/admissions",
+    address:"KPK multi-city network (Peshawar main campus)", applyUrl:"https://thepeace.edu.pk", applyDomainLabel:"thepeace.edu.pk",
     officialSourceNote:"Peace Group official website (indicative). Fees vary slightly by city/campus.",
     tagline:"Wide KPK network with 1st & 2nd year scholarships, hostel availability, and migration-friendly admissions.",
     hasHostel:true, hostelNote:"Hostel available at selected campuses (separate charges).",
@@ -430,7 +430,7 @@ export const kpkFscColleges: readonly FscCollege[] = [
   {
     id:"fsc_mec_peshawar", slug:"muslim-educational-complex-mec-peshawar", name:"Muslim Educational Complex (MEC Peshawar)", shortName:"MEC Peshawar",
     sector:"PRIVATE", district:"Peshawar", city:"Peshawar", biseBoard:"BISE Peshawar", gender:"CO_ED",
-    address:"Peshawar, Khyber Pakhtunkhwa", applyUrl:"https://mec.edu.pk/admissions", applyDomainLabel:"mec.edu.pk/admissions",
+    address:"Peshawar, Khyber Pakhtunkhwa", applyUrl:"https://themuslim.edu.pk", applyDomainLabel:"themuslim.edu.pk",
     officialSourceNote:"MEC official channels (indicative). Verify current fee/merit policy.",
     tagline:"Private Peshawar college with intensive 2nd-year ETEA/MDCAT board-cum-entry-test prep and lateral transfer options.",
     hasHostel:false, highlights:["Intensive 2nd-Year ETEA/MDCAT prep track","2nd-year lateral transfer rules","Pre-Medical/Pre-Engineering/FCS"],
@@ -443,7 +443,7 @@ export const kpkFscColleges: readonly FscCollege[] = [
   {
     id:"fsc_concordia_kpk", slug:"concordia-colleges-kpk", name:"Concordia Colleges KPK", shortName:"Concordia Colleges",
     sector:"PRIVATE", district:"Peshawar", city:"Peshawar / KPK campuses", biseBoard:"BISE Peshawar", gender:"CO_ED",
-    address:"KPK campus network (Peshawar)", applyUrl:"https://concordia.edu.pk/admissions", applyDomainLabel:"concordia.edu.pk/admissions",
+    address:"KPK campus network (Peshawar)", applyUrl:"https://concordia.edu.pk", applyDomainLabel:"concordia.edu.pk",
     officialSourceNote:"Concordia Colleges official channels (indicative). Confirm campus-specific policy.",
     tagline:"Private KPK network with board-cum-entry-test prep, 1st-year and 2nd-year transfer options.",
     hasHostel:false, highlights:["Intensive 2nd-Year ETEA/MDCAT prep track","1st Year & 2nd Year admissions","Scholarship on Matric/Part-I"],
@@ -547,8 +547,23 @@ function makeHedCollege(spec: HedSpec): FscCollege {
   };
 }
 
+function deriveApplyDomainLabel(applyUrl: string, fallback: string): string {
+  try {
+    const u = new URL(applyUrl);
+    const path = u.pathname !== "/" ? u.pathname.replace(/\/+$/, "") : "";
+    return `${u.hostname}${path}`;
+  } catch {
+    return fallback;
+  }
+}
+
 export const kpkFscHedColleges: readonly FscCollege[] = HED_SPECS.map(makeHedCollege);
-export const allKpkFscColleges: readonly FscCollege[] = [...kpkFscColleges, ...kpkFscHedColleges];
+export const allKpkFscColleges: readonly FscCollege[] = [...kpkFscColleges, ...kpkFscHedColleges].map(
+  (college) => ({
+    ...college,
+    applyDomainLabel: deriveApplyDomainLabel(college.applyUrl, college.applyDomainLabel),
+  }),
+);
 
 // Back-compat aliases for scripts/tools
 export const fscCollegeCount = allKpkFscColleges.length;

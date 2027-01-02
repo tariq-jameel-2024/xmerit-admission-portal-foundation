@@ -101,7 +101,7 @@ const ICU: InstituteRecord = {
   address: "Grand Trunk Road, Peshawar Cantt, Peshawar",
   bestForFields: ["BS Sciences", "Software Engineering", "English & Social Sciences"],
   hasHostel: true,
-  applyUrl: "https://icp.edu.pk",
+  applyUrl: "https://admissions.icp.edu.pk",
   tagline:
     "Historic public university where a modest entry-test score still unlocks affordable BS Science and English seats.",
 };
