@@ -1,23 +1,33 @@
 "use client";
 
-import { ArrowUpRight, Building2, Calculator, GraduationCap, Landmark, MapPin, School, Search, SlidersHorizontal } from "lucide-react";
+import {
+  ArrowUpRight,
+  Building2,
+  GraduationCap,
+  Landmark,
+  LayoutGrid,
+  MapPin,
+  Rows3,
+  Search,
+  SlidersHorizontal,
+} from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import { FscCollegeSpecCard } from "@/components/fsc/FscCollegeSpecCard";
 import { PageHeroShell } from "@/components/ui/PageHeroShell";
 import { cn, formatPkr } from "@/lib/format";
 import {
   KPK_BISE_BOARDS,
-  genderLabel,
-  sectorLabel,
-  trackLabel,
+  formatFscGender,
+  formatFscSector,
   type CollegeSector,
   type FscCollege,
   type FscTrack,
 } from "@/data/kpk-fsc-colleges";
 
 type FilterId = "all" | "1st-year" | "2nd-year-migration" | "pre-medical" | "pre-engineering" | "fcs" | "boys" | "girls";
+type ViewMode = "grid" | "table";
 
 const FILTERS: { id: FilterId; label: string }[] = [
   { id: "all", label: "All KPK FSc" },
@@ -50,18 +60,33 @@ function groupMatchesFilter(track: FscTrack, filter: FilterId): boolean {
   return trackMatches(track, filter);
 }
 
-function meritLabel(merit: string, pct: number | null): string {
-  // ensure no leading "~" and show explicit value
-  const clean = merit.replace(/^~\s*/,"").trim();
-  return clean || (pct ? `${pct.toFixed(2)}%` : "—");
+function meritSpan(groups: FscCollege["groups"]): string {
+  const pcts = groups
+    .map((g) => g.firstYearClosingMeritPercent)
+    .filter((v): v is number => typeof v === "number" && Number.isFinite(v));
+  if (pcts.length === 0) return "See list";
+  const min = Math.min(...pcts);
+  const max = Math.max(...pcts);
+  const fmt = (v: number) => `${v % 1 === 0 ? v.toFixed(0) : v.toFixed(2).replace(/0+$/, "").replace(/\.$/, "")}%`;
+  if (min === max) return `${fmt(min)}%`;
+  return `${fmt(min)}–${fmt(max)}%`;
+}
+
+function feeRange(groups: FscCollege["groups"], key: "firstYearFee" | "secondYearFee"): string {
+  const vals = groups.map((g) => g[key].totalForYear).filter((v) => Number.isFinite(v) && v > 0);
+  if (vals.length === 0) return "—";
+  const min = Math.min(...vals);
+  const max = Math.max(...vals);
+  if (min === max) return formatPkr(min);
+  return `${formatPkr(min)}–${formatPkr(max)}`;
 }
 
 export function FscCollegesClient({ colleges }: { colleges: readonly FscCollege[] }) {
-  const router = useRouter();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FilterId>("all");
   const [board, setBoard] = useState<string>("ALL");
   const [sector, setSector] = useState<CollegeSector | "ALL">("ALL");
+  const [view, setView] = useState<ViewMode>("grid");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -71,11 +96,22 @@ export function FscCollegesClient({ colleges }: { colleges: readonly FscCollege[
       .filter((c) => collegeMatchesFilter(c, filter))
       .map((c) => {
         const groups = c.groups.filter((g) => groupMatchesFilter(g.track, filter));
-        return { ...c, groups: groups.length ? groups : c.groups };
+        return { ...c, groups: groups.length ? groups : c.groups } as FscCollege;
       })
       .filter((c) => {
         if (!q) return true;
-        const hay = [c.name, c.shortName, c.city, c.district, c.biseBoard, c.sector, sectorLabel(c.sector), ...c.groups.map((g) => g.name), ...c.groups.map((g) => trackLabel(g.track))].join(" ").toLowerCase();
+        const hay = [
+          c.name,
+          c.shortName,
+          c.city,
+          c.district,
+          c.biseBoard,
+          c.sector,
+          formatFscSector(c.sector),
+          ...c.groups.map((g) => g.name),
+        ]
+          .join(" ")
+          .toLowerCase();
         return q.split(/\s+/).filter(Boolean).every((tok) => hay.includes(tok));
       });
   }, [colleges, query, filter, board, sector]);
@@ -85,8 +121,7 @@ export function FscCollegesClient({ colleges }: { colleges: readonly FscCollege[
     .filter((c) => c.sector === "PUBLIC_HED")
     .flatMap((c) => c.groups.map((g) => g.twoYearGrandTotal))
     .filter((v): v is number => Number.isFinite(v) && v > 0);
-  const lowestPublicTwoYearFee =
-    publicHedTotals.length > 0 ? Math.min(...publicHedTotals) : null;
+  const lowestPublicTwoYearFee = publicHedTotals.length > 0 ? Math.min(...publicHedTotals) : null;
 
   return (
     <div className="space-y-6">
@@ -103,7 +138,17 @@ export function FscCollegesClient({ colleges }: { colleges: readonly FscCollege[
           <div className="space-y-3">
             <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
               {FILTERS.map((f) => (
-                <button key={f.id} type="button" onClick={() => setFilter(f.id)} className={cn("inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[8px] border px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap transition-all", filter === f.id ? "border-[#DC2626] bg-[#DC2626] text-white shadow-sm dark:border-[#DC2626] dark:bg-[#DC2626] dark:text-white" : "border-[#E2E4E8] bg-[#FFFFFF]/85 text-body hover:border-[#DC2626]/50 hover:text-ink dark:border-[#282C32] dark:bg-[#1F2226] dark:text-[#9CA3AF] dark:hover:border-[#DC2626]/50 dark:hover:text-[#F9FAFB]")}>
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFilter(f.id)}
+                  className={cn(
+                    "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[8px] border px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap transition-all",
+                    filter === f.id
+                      ? "border-[#DC2626] bg-[#DC2626] text-white shadow-sm dark:border-[#DC2626] dark:bg-[#DC2626] dark:text-white"
+                      : "border-[#E2E4E8] bg-[#FFFFFF]/85 text-body hover:border-[#DC2626]/50 hover:text-ink dark:border-[#282C32] dark:bg-[#1F2226] dark:text-[#9CA3AF] dark:hover:border-[#DC2626]/50 dark:hover:text-[#F9FAFB]",
+                  )}
+                >
                   {f.label}
                 </button>
               ))}
@@ -111,8 +156,12 @@ export function FscCollegesClient({ colleges }: { colleges: readonly FscCollege[
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-medium text-body">Program track:</span>
               <div className="inline-flex rounded-[8px] border border-[#E2E4E8] bg-[#FFFFFF]/80 p-1 dark:border-[#282C32] dark:bg-[#111214]/70">
-                <Link href="/hed-bs-colleges" className="rounded-[5px] px-3 py-1.5 text-[11px] font-semibold text-body hover:text-ink dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]">BS (4-Year)</Link>
-                <span className="rounded-[5px] bg-[#DC2626] px-3 py-1.5 text-[11px] font-semibold text-white dark:bg-[#DC2626] dark:text-white">FSc (1st &amp; 2nd Year)</span>
+                <Link href="/hed-bs-colleges" className="rounded-[5px] px-3 py-1.5 text-[11px] font-semibold text-body hover:text-ink dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]">
+                  BS (4-Year)
+                </Link>
+                <span className="rounded-[5px] bg-[#DC2626] px-3 py-1.5 text-[11px] font-semibold text-white dark:bg-[#DC2626] dark:text-white">
+                  FSc (1st &amp; 2nd Year)
+                </span>
               </div>
             </div>
           </div>
@@ -142,16 +191,23 @@ export function FscCollegesClient({ colleges }: { colleges: readonly FscCollege[
         }
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <label className="relative block min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-body" strokeWidth={1.8} />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search FSc college, city, board, group..." className="field-input pl-10" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search FSc college, city, board, group..."
+            className="field-input pl-10"
+          />
         </label>
         <div className="flex items-center gap-2">
           <MapPin className="h-4 w-4 text-body" strokeWidth={1.7} />
           <select value={board} onChange={(e) => setBoard(e.target.value)} className="field-input w-full sm:w-auto sm:min-w-[190px]">
             <option value="ALL">All BISE Boards</option>
-            {KPK_BISE_BOARDS.map((b) => <option key={b} value={b}>{b}</option>)}
+            {KPK_BISE_BOARDS.map((b) => (
+              <option key={b} value={b}>{b}</option>
+            ))}
           </select>
         </div>
         <div className="flex items-center gap-2">
@@ -162,93 +218,140 @@ export function FscCollegesClient({ colleges }: { colleges: readonly FscCollege[
             <option value="PRIVATE">Private Network</option>
           </select>
         </div>
-        <p className="text-[11px] text-body whitespace-nowrap"><span className="font-mono font-semibold text-ink tabular-nums">{filtered.length}</span> colleges</p>
+
+        <div className="flex items-center justify-between gap-3 lg:justify-end">
+          <p className="text-[11px] text-body whitespace-nowrap">
+            <span className="font-mono font-semibold text-ink tabular-nums">{filtered.length}</span> colleges
+          </p>
+          <div className="inline-flex rounded-[8px] border border-[#E2E4E8] bg-white p-1 dark:border-[#282C32] dark:bg-[#17191C]">
+            <button
+              type="button"
+              onClick={() => setView("grid")}
+              aria-pressed={view === "grid"}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1.5 text-[11px] font-semibold transition-colors",
+                view === "grid"
+                  ? "bg-[#0B0D10] text-white dark:bg-[#F4F5F7] dark:text-[#0B0D10]"
+                  : "text-body hover:text-ink",
+              )}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" strokeWidth={1.8} />
+              <span className="hidden sm:inline">Card Grid</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setView("table")}
+              aria-pressed={view === "table"}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1.5 text-[11px] font-semibold transition-colors",
+                view === "table"
+                  ? "bg-[#0B0D10] text-white dark:bg-[#F4F5F7] dark:text-[#0B0D10]"
+                  : "text-body hover:text-ink",
+              )}
+            >
+              <Rows3 className="h-3.5 w-3.5" strokeWidth={1.8} />
+              <span className="hidden sm:inline">Ledger Table</span>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4">
-        {filtered.map((college) => (
-          <article key={college.id} className="bento-card p-5 sm:p-6">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" onClick={() => setSector(college.sector)} className="pill cursor-pointer border border-[#E2E4E8] bg-[#FFFFFF]/85 px-2.5 py-1 text-[10px] font-semibold text-body transition-colors hover:border-[#DC2626]/40 hover:text-ink dark:border-[#282C32] dark:bg-[#1F2226] dark:text-[#9CA3AF] dark:hover:border-[#DC2626]/40 dark:hover:text-[#F9FAFB]">{sectorLabel(college.sector)}</button>
-                  <span className="pill border border-[#E2E4E8] bg-transparent px-2.5 py-1 text-[10px] font-semibold text-body dark:border-[#282C32]">{genderLabel(college.gender)}</span>
-                  <button type="button" onClick={() => setBoard(college.biseBoard)} className="pill cursor-pointer border border-[#E2E4E8] bg-transparent px-2.5 py-1 text-[10px] font-semibold text-body transition-colors hover:border-[#DC2626]/40 hover:text-ink dark:border-[#282C32] dark:hover:border-[#DC2626]/40 dark:hover:text-[#F9FAFB]">{college.biseBoard}</button>
-                </div>
-                <h2 className="mt-3 text-lg font-bold tracking-[-0.02em] text-ink sm:text-xl">
-                  <Link href={`/fsc-colleges/${college.slug}`} className="transition-colors hover:text-[#DC2626] dark:hover:text-[#DC2626]">{college.name}</Link>
-                </h2>
-                <p className="mt-1 text-sm text-body">{college.district} · {college.biseBoard} · {genderLabel(college.gender)}</p>
-                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-body">{college.tagline}</p>
-
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <Link href={`/merit-calculator?mode=fsc&college=${encodeURIComponent(college.slug)}`} className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#DC2626]/25 bg-[#FEF2F2]/70 px-3.5 py-2 text-[12px] font-semibold text-[#DC2626] transition-all hover:bg-[#FEF2F2] dark:border-[#DC2626]/25 dark:bg-[#DC2626]/[0.1] dark:text-[#EF4444]">
-                    <Calculator className="h-3.5 w-3.5" /> Check Matric merit
-                  </Link>
-                  <Link href={`/fsc-colleges/${college.slug}`} className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-white px-3.5 py-2 text-[12px] font-semibold text-ink transition-all hover:border-[#DC2626]/40 hover:text-[#DC2626] dark:border-[#282C32] dark:bg-[#1F2226] dark:hover:border-[#DC2626]/40 dark:hover:text-[#DC2626]">
-                    <School className="h-3.5 w-3.5" /> College profile <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
-                  {college.sector === "PUBLIC_HED" && college.meritListUrl && (
-                    <a href={college.meritListUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E4E8] bg-transparent px-3.5 py-2 text-[12px] font-semibold text-body transition-all hover:border-[#DC2626]/40 hover:text-ink dark:border-[#282C32] dark:hover:border-[#DC2626]/40 dark:hover:text-[#F9FAFB]">
-                      HED Merit List <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              <div className="shrink-0 w-full lg:w-[260px] space-y-3">
-                <div className="rounded-[10px] border border-[#E2E4E8] bg-[#FFFFFF]/70 px-4 py-3 dark:border-[#282C32] dark:bg-[#111214]/70">
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-body">2-Year Total Range</p>
-                  <p className="mt-1 font-mono text-lg font-bold text-ink tabular-nums">
-                    {formatPkr(Math.min(...college.groups.map(g => g.twoYearGrandTotal)))} – {formatPkr(Math.max(...college.groups.map(g => g.twoYearGrandTotal)))}
-                  </p>
-                  <p className="mt-1 text-[11px] text-body">1st Year + 2nd Year total</p>
-                </div>
-                <div className="flex flex-col items-stretch sm:items-start lg:items-stretch">
-                  <a href={college.applyUrl} target="_blank" rel="noopener" className="inline-flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[#DC2626] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:text-white dark:hover:bg-[#B91C1C] sm:w-auto">
-                    Apply on official portal <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                  <p className="mt-1.5 font-mono text-[10px] tracking-[0.01em] text-body/80 dark:text-[#9CA3AF] text-center sm:text-left lg:text-center">{college.applyDomainLabel}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {college.groups.map((group) => (
-                <Link key={group.id} href={`/fsc-colleges/${college.slug}/${group.slug}`} className="group rounded-[10px] border border-[#E2E4E8] bg-white p-4 transition-all hover:border-[#DC2626]/40 hover:bg-white dark:border-[#282C32] dark:bg-[#17191C] dark:hover:border-[#DC2626]/40 dark:hover:bg-[#202325]">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#DC2626] dark:text-[#EF4444]">{trackLabel(group.track)}</p>
-                      <h3 className="mt-1 text-sm font-bold leading-snug text-ink">{group.name}</h3>
+      {filtered.length === 0 ? (
+        <div className="rounded-[10px] border border-[#E2E4E8] bg-white p-10 text-center dark:border-[#282C32] dark:bg-[#17191C]">
+          <p className="text-sm font-semibold text-ink">No colleges match this filter.</p>
+          <p className="mt-1 text-[12px] text-body">Clear a filter or broaden your search.</p>
+        </div>
+      ) : view === "grid" ? (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((college) => (
+            <FscCollegeSpecCard key={college.id} college={college} />
+          ))}
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-[10px] border border-[#E2E4E8] bg-white dark:border-[#282C32] dark:bg-[#17191C]">
+          <table className="w-full min-w-[980px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-[#E2E4E8] bg-[#FAFAFA] text-[10px] font-semibold uppercase tracking-[0.08em] text-body dark:border-[#282C32] dark:bg-[#141619]">
+                <th className="px-4 py-3">College</th>
+                <th className="px-4 py-3">Board / District</th>
+                <th className="px-4 py-3">Sector</th>
+                <th className="px-4 py-3">1st Year Fee</th>
+                <th className="px-4 py-3">2nd Year Fee</th>
+                <th className="px-4 py-3">Matric Merit (/1200)</th>
+                <th className="px-4 py-3">Groups</th>
+                <th className="px-4 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E2E4E8] dark:divide-[#262A30]">
+              {filtered.map((college) => (
+                <tr key={college.id} className="align-top transition-colors hover:bg-[#FAFAFA] dark:hover:bg-[#1B1E22]">
+                  <td className="px-4 py-3">
+                    <Link href={`/fsc-colleges/${college.slug}`} className="font-semibold text-ink hover:text-[#DC2626] dark:hover:text-[#EF4444]">
+                      {college.name}
+                    </Link>
+                    <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.04em] text-body">
+                      {formatFscGender(college.gender)} · {college.hasHostel ? "Hostel" : "Day Scholar"}
+                    </p>
+                  </td>
+                  <td className="px-4 py-3 text-[12px] text-body">
+                    <p className="font-medium text-ink">{college.biseBoard}</p>
+                    <p className="mt-0.5">{college.district}</p>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className="inline-flex rounded-[4px] border border-[#E2E4E8] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.03em] text-body dark:border-[#3A3F47]">
+                      {formatFscSector(college.sector)}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 font-mono text-[12px] font-semibold text-ink tabular-nums">
+                    {feeRange(college.groups, "firstYearFee")}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-[12px] font-semibold text-ink tabular-nums">
+                    {feeRange(college.groups, "secondYearFee")}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-[12px] text-ink tabular-nums">{meritSpan(college.groups)}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap gap-1">
+                      {college.groups.slice(0, 4).map((g) => (
+                        <Link
+                          key={g.id}
+                          href={`/fsc-colleges/${college.slug}/${g.slug}`}
+                          className="inline-flex rounded-[4px] border border-[#E2E4E8] px-1.5 py-0.5 text-[10px] font-medium text-body hover:border-[#DC2626] hover:text-[#DC2626] dark:border-[#3A3F47] dark:hover:border-[#EF4444] dark:hover:text-[#EF4444]"
+                        >
+                          {g.name.replace("FSc ", "").replace(" (Computer Science)", "")}
+                        </Link>
+                      ))}
+                      {college.groups.length > 4 && (
+                        <span className="inline-flex rounded-[4px] border border-[#E2E4E8] px-1.5 py-0.5 text-[10px] font-medium text-body dark:border-[#3A3F47]">
+                          +{college.groups.length - 4}
+                        </span>
+                      )}
                     </div>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 text-body transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#DC2626] dark:group-hover:text-[#DC2626]" strokeWidth={1.8} />
-                  </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
-                    <div className="rounded-[10px] bg-[#FFFFFF]/80 px-2.5 py-2 dark:bg-[#111214]/70">
-                      <p className="font-mono text-[9px] uppercase tracking-[0.08em] text-body">1st Year</p>
-                      <p className="mt-0.5 font-mono font-semibold text-ink tabular-nums">{formatPkr(group.firstYearFee.totalForYear)}</p>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="inline-flex flex-col items-end gap-1.5">
+                      <Link
+                        href={`/fsc-colleges/${college.slug}`}
+                        className="inline-flex items-center gap-1 rounded-[6px] border border-[#D8DBE1] px-2.5 py-1.5 text-[11px] font-semibold text-ink hover:border-[#DC2626]/40 hover:text-[#DC2626] dark:border-[#3A3F47] dark:hover:border-[#EF4444]/40 dark:hover:text-[#EF4444]"
+                      >
+                        View Dossier <ArrowUpRight className="h-3 w-3" />
+                      </Link>
+                      <a
+                        href={college.applyUrl}
+                        target="_blank"
+                        rel="noopener"
+                        title={college.applyDomainLabel}
+                        className="font-mono text-[10px] text-body underline decoration-[#D1D5DB] underline-offset-2 hover:text-[#DC2626] dark:decoration-[#4B5563] dark:hover:text-[#EF4444]"
+                      >
+                        Apply ↗
+                      </a>
                     </div>
-                    <div className="rounded-[10px] bg-[#FFFFFF]/80 px-2.5 py-2 dark:bg-[#111214]/70">
-                      <p className="font-mono text-[9px] uppercase tracking-[0.08em] text-body">2nd Year</p>
-                      <p className="mt-0.5 font-mono font-semibold text-ink tabular-nums">{formatPkr(group.secondYearFee.totalForYear)}</p>
-                    </div>
-                  </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-body">
-                    <span>Merit: <span className="font-mono font-medium text-ink tabular-nums">{meritLabel(group.firstYearClosingMerit, group.firstYearClosingMeritPercent)}</span></span>
-                    {group.acceptsSecondYearMigration ? (
-                      <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); router.push(`/fsc-colleges/${college.slug}/${group.slug}#migration`); }} className="inline-flex cursor-pointer items-center rounded-[5px] border border-[#DC2626]/25 bg-[#FEF2F2]/70 px-2 py-0.5 text-[10px] font-semibold text-[#DC2626] hover:bg-[#FEF2F2] dark:border-[#DC2626]/25 dark:bg-[#DC2626]/[0.1] dark:text-[#EF4444]">
-                        2nd-Year Migration ↗
-                      </button>
-                    ) : (
-                      <span className="inline-flex items-center rounded-[5px] border border-[#E2E4E8] px-2 py-0.5 text-[10px] font-medium text-body dark:border-[#282C32]">Continuation only</span>
-                    )}
-                  </div>
-                </Link>
+                  </td>
+                </tr>
               ))}
-            </div>
-          </article>
-        ))}
-      </div>
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
