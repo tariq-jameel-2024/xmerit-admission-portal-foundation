@@ -12,7 +12,7 @@ import { ProToggle } from "@/components/ui/ProToggle";
 import { useShortlist } from "@/context/ShortlistContext";
 import { openAdvisorDrawer } from "@/lib/advisor/events";
 import { cn, formatPercent, formatPkr } from "@/lib/format";
-import { allKpkFscColleges, KPK_BISE_BOARDS, type FscGroupName } from "@/data/kpk-fsc-colleges";
+import { KPK_BISE_BOARDS, type FscCollege, type FscGroupName } from "@/data/kpk-fsc-colleges";
 import {
   QUOTA_META,
   QUOTA_OPTIONS,
@@ -112,6 +112,7 @@ function toPayload(form: FormState, extraTests: ExtraTestState[]) {
 
 export interface MeritCalculatorClientProps {
   bundles: readonly InstituteBundle[];
+  fscColleges: readonly FscCollege[];
   source: DataSource;
   programCount?: number;
 }
@@ -172,7 +173,7 @@ const HERO_ROUTES: readonly HeroRouteDef[] = [
   },
 ];
 
-export function MeritCalculatorClient({ bundles, source, programCount: programCountProp }: MeritCalculatorClientProps) {
+export function MeritCalculatorClient({ bundles, fscColleges, source, programCount: programCountProp }: MeritCalculatorClientProps) {
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
   const [extraTests, setExtraTests] = useState<ExtraTestState[]>([]);
   const [multiTests, setMultiTests] = useState(false);
@@ -217,10 +218,12 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
     if (p.size === 0) return;
     const mode = p.get("mode");
     if (mode === "fsc") {
+      // One-time hydration from deep-link query parameters.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTrack("FSC_YEAR1");
       const collegeSlug = p.get("college");
       if (collegeSlug) {
-        const college = allKpkFscColleges.find((c) => c.slug === collegeSlug);
+        const college = fscColleges.find((c) => c.slug === collegeSlug);
         if (college) {
           setFsc1Board(college.biseBoard);
           if (college.gender === "GIRLS") setFsc1Gender("FEMALE");
@@ -255,7 +258,7 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
     const q = get("quota");
     if (q && (QUOTA_OPTIONS as readonly string[]).includes(q)) patch.quota = q as QuotaOption;
     if (Object.keys(patch).length > 0) setForm((prev) => ({ ...prev, ...patch }));
-  }, []);
+  }, [fscColleges]);
 
   async function copyShareLink() {
     const p = new URLSearchParams();
@@ -650,6 +653,7 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
 
       {track === "FSC_YEAR1" && (
         <FscYear1Panel
+          fscColleges={fscColleges}
           matricMarks={fsc1MatricMarks}
           matricTotal={fsc1MatricTotal}
           group={fsc1Group}
@@ -665,6 +669,7 @@ export function MeritCalculatorClient({ bundles, source, programCount: programCo
 
       {track === "FSC_YEAR2" && (
         <FscYear2Panel
+          fscColleges={fscColleges}
           marks={fsc2Marks}
           total={fsc2Total}
           group={fsc2Group}
@@ -1089,6 +1094,7 @@ function trackForGroupName(name: FscGroupName): "PRE_MEDICAL"|"PRE_ENGINEERING"|
 
 
 function FscYear1Panel(props: {
+  fscColleges: readonly FscCollege[];
   matricMarks: string; matricTotal: string; group: FscGroupName; gender: "MALE" | "FEMALE"; board: string;
   onMatricMarks: (v: string) => void; onMatricTotal: (v: string) => void; onGroup: (v: FscGroupName) => void; onGender: (v: "MALE"|"FEMALE") => void; onBoard: (v: string) => void;
 }) {
@@ -1097,7 +1103,7 @@ function FscYear1Panel(props: {
   const pct = total > 0 ? (matric / total) * 100 : 0;
   const trackMap: Record<string, string> = { "FSc Pre-Medical":"PRE_MEDICAL", "FSc Pre-Engineering":"PRE_ENGINEERING", "FCS (Computer Science)":"FCS", "FA Humanities":"FA_HUMANITIES" };
   const rows = useMemo(() => {
-    return allKpkFscColleges.flatMap((college) => {
+    return props.fscColleges.flatMap((college) => {
       if (props.board !== "ALL" && college.biseBoard !== props.board) return [];
       if (props.gender === "FEMALE" && college.gender === "BOYS") return [];
       if (props.gender === "MALE" && college.gender === "GIRLS") return [];
@@ -1114,7 +1120,7 @@ function FscYear1Panel(props: {
       const rank: Record<string,number> = {SAFE_MATCH:0,COMPETITIVE:1,LOW_CHANCE:2};
       return (rank[a.status]-rank[b.status]) || (b.diff-a.diff) || (a.group.firstYearFee.totalForYear-b.group.firstYearFee.totalForYear);
     });
-  }, [props.board, props.gender, props.group, pct]);
+  }, [props.fscColleges, props.board, props.gender, props.group, pct]);
 
   return (
     <div className="grid gap-5 lg:grid-cols-12">
@@ -1187,6 +1193,7 @@ function FscYear1Panel(props: {
 }
 
 function FscYear2Panel(props: {
+  fscColleges: readonly FscCollege[];
   marks: string; total: string; group: FscGroupName; gender: "MALE" | "FEMALE"; board: string;
   onMarks: (v: string) => void; onTotal: (v: string) => void; onGroup: (v: FscGroupName) => void; onGender: (v: "MALE"|"FEMALE") => void; onBoard: (v: string) => void;
 }) {
@@ -1195,7 +1202,7 @@ function FscYear2Panel(props: {
   const pct = total > 0 ? (marks / total) * 100 : 0;
   const trackMap: Record<string, string> = { "FSc Pre-Medical":"PRE_MEDICAL", "FSc Pre-Engineering":"PRE_ENGINEERING", "FCS (Computer Science)":"FCS", "FA Humanities":"FA_HUMANITIES" };
   const rows = useMemo(() => {
-    return allKpkFscColleges.flatMap((college) => {
+    return props.fscColleges.flatMap((college) => {
       if (props.board !== "ALL" && college.biseBoard !== props.board) return [];
       if (props.gender === "FEMALE" && college.gender === "BOYS") return [];
       if (props.gender === "MALE" && college.gender === "GIRLS") return [];
@@ -1207,7 +1214,7 @@ function FscYear2Panel(props: {
         return { college, group, best, waiver, netYear2, acceptsMigration: group.acceptsSecondYearMigration };
       });
     }).sort((a,b) => (Number(b.acceptsMigration) - Number(a.acceptsMigration)) || (b.waiver - a.waiver) || (a.netYear2 - b.netYear2));
-  }, [props.board, props.gender, props.group, pct]);
+  }, [props.fscColleges, props.board, props.gender, props.group, pct]);
 
   const bsTargets = [
     { name: "UET Peshawar (Engineering)", min: 70, note: "ETEA + FSc/Part-I weightage applies; strong Part-I helps." },

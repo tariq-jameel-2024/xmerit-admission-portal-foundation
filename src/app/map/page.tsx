@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { CampusMapClient } from "@/components/CampusMapClient";
 import type { CampusMapPoint } from "@/components/CampusMapExplorer";
 import { CAMPUS_COORDINATES } from "@/data/kpk-campus-coordinates";
-import { allKpkFscColleges } from "@/data/kpk-fsc-colleges";
 import { loadLiveLedger } from "@/lib/live-ledger";
 
 export const dynamic = "force-dynamic";
@@ -47,7 +46,7 @@ export default async function CampusMapPage() {
     }];
   });
 
-  const fscPoints: CampusMapPoint[] = allKpkFscColleges.flatMap((c): CampusMapPoint[] => {
+  const fscPoints: CampusMapPoint[] = ledger.fscColleges.flatMap((c): CampusMapPoint[] => {
     const coord = CAMPUS_COORDINATES[c.slug];
     if (!coord) return [];
     const lowest = Math.min(...c.groups.flatMap((g) => [g.firstYearFee.totalForYear, g.secondYearFee.totalForYear]));

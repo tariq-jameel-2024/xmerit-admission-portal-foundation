@@ -6,7 +6,7 @@ import { getPastPapersSummary } from "@/lib/repository";
 import { absoluteUrl } from "@/lib/seo";
 import { PAST_PAPER_BLUEPRINTS } from "@/data/kpk-past-papers";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();

@@ -4,7 +4,7 @@ import { unstable_noStore as noStore } from "next/cache";
 import { buildSnapshotDataset } from "@/data/kpk-dataset";
 import { admissionCycleSeed, entranceTestScheduleSeed } from "@/data/kpk-deadlines";
 import { allKpkFscColleges, type FscCollege } from "@/data/kpk-fsc-colleges";
-import { applyOverridesToCycles, applyOverridesToFsc, applyOverridesToInstitutes, hasAnyOverrides, localOverridesEnabled, readAdminOverrides } from "./admin-overrides";
+import { applyOverridesToCycles, applyOverridesToFsc, applyOverridesToInstitutes, applyOverridesToTests, hasAnyOverrides, localOverridesEnabled, readAdminOverrides } from "./admin-overrides";
 import {
   admissionCycles,
   entranceTestSchedules,
@@ -321,19 +321,24 @@ async function queryFscWithOverrides(db: XMeritDatabase): Promise<readonly FscCo
         groups: college.groups.map((g) => {
           const ov = map.get(`${college.slug}::${g.slug}`);
           if (!ov) return g;
+          const adjustFee = (
+            fee: typeof g.firstYearFee,
+            nextTotal: number,
+          ): typeof g.firstYearFee => {
+            const delta = nextTotal - fee.totalForYear;
+            return {
+              ...fee,
+              totalForYear: nextTotal,
+              annualTuition: Math.max(0, fee.annualTuition + delta),
+            };
+          };
           return {
             ...g,
             firstYearClosingMerit: ov.firstYearClosingMerit,
             firstYearClosingMeritPercent: ov.firstYearClosingMeritPercent,
             acceptsSecondYearMigration: ov.acceptsSecondYearMigration,
-            firstYearFee: {
-              ...g.firstYearFee,
-              totalForYear: ov.firstYearFee,
-            },
-            secondYearFee: {
-              ...g.secondYearFee,
-              totalForYear: ov.secondYearFee,
-            },
+            firstYearFee: adjustFee(g.firstYearFee, ov.firstYearFee),
+            secondYearFee: adjustFee(g.secondYearFee, ov.secondYearFee),
             twoYearGrandTotal: ov.firstYearFee + ov.secondYearFee,
           };
         }),
@@ -370,17 +375,44 @@ export async function loadLiveLedger(options?: { db?: XMeritDatabase | null }): 
     // Safe no-op when invoked outside Next.js request context (e.g. CLI scripts).
   }
 
-  const db = options?.db !== undefined ? options.db : getDatabase();
-  if (!db) {
-    const overrides = localOverridesEnabled() ? await readAdminOverrides() : null;
-    const active = Boolean(overrides && hasAnyOverrides(overrides));
+  const overrides = localOverridesEnabled() ? await readAdminOverrides() : null;
+  const active = Boolean(overrides && hasAnyOverrides(overrides));
+
+  const applyLocal = (data: {
+    institutes: readonly InstituteBundle[];
+    fscColleges: readonly FscCollege[];
+    admissionCycles: readonly AdmissionCycleRecord[];
+    entranceTests: readonly EntranceTestScheduleRecord[];
+  }) => {
+    if (!active || !overrides) return data;
+    const institutes = applyOverridesToInstitutes(data.institutes, overrides);
+    const instituteSlugById = new Map(
+      data.institutes.map((b) => [b.institute.id, b.institute.slug]),
+    );
+    return {
+      institutes,
+      fscColleges: applyOverridesToFsc(data.fscColleges, overrides),
+      admissionCycles: applyOverridesToCycles(data.admissionCycles, overrides, instituteSlugById),
+      entranceTests: applyOverridesToTests(data.entranceTests, overrides),
+    };
+  };
+
+  const snapshotLedger = (): LiveLedgerSnapshot => {
+    const data = applyLocal({
+      institutes: snapshotInstitutes,
+      fscColleges: allKpkFscColleges,
+      admissionCycles: admissionCycleSeed,
+      entranceTests: entranceTestScheduleSeed,
+    });
     return {
       meta: buildMeta("snapshot", new Date(), active),
-      institutes: active && overrides ? applyOverridesToInstitutes(snapshotInstitutes, overrides) : snapshotInstitutes,
-      fscColleges: active && overrides ? applyOverridesToFsc(allKpkFscColleges, overrides) : allKpkFscColleges,
-      admissionCycles: active && overrides ? applyOverridesToCycles(admissionCycleSeed, overrides) : admissionCycleSeed,
-      entranceTests: entranceTestScheduleSeed,
+      ...data,
     };
+  };
+
+  const db = options?.db !== undefined ? options.db : getDatabase();
+  if (!db) {
+    return snapshotLedger();
   }
 
   try {
@@ -396,25 +428,20 @@ export async function loadLiveLedger(options?: { db?: XMeritDatabase | null }): 
         queryTestsFromDb(db),
         queryFscWithOverrides(db),
       ]);
-      return {
-        meta: buildMeta("database"),
+      const data = applyLocal({
         institutes: instBundles,
         fscColleges,
         admissionCycles: cycles,
         entranceTests: tests,
+      });
+      return {
+        meta: buildMeta("database", new Date(), active),
+        ...data,
       };
     }
   } catch {
     // Unreachable database or unpushed schema — fall through cleanly to snapshot.
   }
 
-  const overrides = localOverridesEnabled() ? await readAdminOverrides() : null;
-  const active = Boolean(overrides && hasAnyOverrides(overrides));
-  return {
-    meta: buildMeta("snapshot", new Date(), active),
-    institutes: active && overrides ? applyOverridesToInstitutes(snapshotInstitutes, overrides) : snapshotInstitutes,
-    fscColleges: active && overrides ? applyOverridesToFsc(allKpkFscColleges, overrides) : allKpkFscColleges,
-    admissionCycles: active && overrides ? applyOverridesToCycles(admissionCycleSeed, overrides) : admissionCycleSeed,
-    entranceTests: entranceTestScheduleSeed,
-  };
+  return snapshotLedger();
 }

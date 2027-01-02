@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, FileText } from "lucide-react";
 
 import { MeritCalculatorClient } from "@/components/MeritCalculatorClient";
+import { loadLiveLedger } from "@/lib/live-ledger";
 import { getInstituteDataset } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function MeritCalculatorPage() {
-  const dataset = await getInstituteDataset();
+  const [dataset, ledger] = await Promise.all([getInstituteDataset(), loadLiveLedger()]);
   const programCount = dataset.institutes.reduce((total, bundle) => total + bundle.programs.length, 0);
 
   return (
@@ -35,6 +36,7 @@ export default async function MeritCalculatorPage() {
       </div>
       <MeritCalculatorClient
         bundles={dataset.institutes}
+        fscColleges={ledger.fscColleges}
         source={dataset.source}
         programCount={programCount}
       />

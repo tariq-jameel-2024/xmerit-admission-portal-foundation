@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
@@ -40,6 +41,24 @@ export function getDatabase(): XMeritDatabase | null {
   globalForXMerit.__xmeritPool = pool;
   globalForXMerit.__xmeritDatabase = drizzle(pool, { schema });
   return globalForXMerit.__xmeritDatabase;
+}
+
+/**
+ * Real connectivity probe. `DATABASE_URL` being configured does not guarantee
+ * the server is reachable; admin save flows must not treat a lazy Drizzle
+ * handle as proof of a live database.
+ */
+export async function checkDatabaseConnection(
+  database?: XMeritDatabase | null,
+): Promise<boolean> {
+  const db = database === undefined ? getDatabase() : database;
+  if (!db) return false;
+  try {
+    await db.execute(sql`select 1`);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export { schema };

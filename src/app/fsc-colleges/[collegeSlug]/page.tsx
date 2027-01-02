@@ -6,17 +6,13 @@ import { notFound } from "next/navigation";
 import { FscScholarshipSimulator } from "@/components/FscScholarshipSimulator";
 import { CampusLocationCardClient } from "@/components/CampusLocationCardClient";
 import { getCampusCoordinate } from "@/data/kpk-campus-coordinates";
-import { formatFscGender, formatFscSector, getAllFscColleges, trackLabel } from "@/data/kpk-fsc-colleges";
+import { formatFscGender, formatFscSector, trackLabel } from "@/data/kpk-fsc-colleges";
 import { formatPkr } from "@/lib/format";
 import { loadLiveLedger } from "@/lib/live-ledger";
 import { absoluteUrl, SITE_NAME } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const dynamicParams = true;
-
-export function generateStaticParams() {
-  return getAllFscColleges().map((college) => ({ collegeSlug: college.slug }));
-}
 
 interface PageProps {
   params: Promise<{ collegeSlug: string }>;

@@ -70,7 +70,7 @@ export async function GET() {
     { institutes, programs, fscGroups },
     {
       headers: {
-        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+        "Cache-Control": "no-store",
       },
     },
   );

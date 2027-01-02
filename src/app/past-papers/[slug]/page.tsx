@@ -9,15 +9,10 @@ import { getInstituteDataset } from "@/lib/repository";
 import { absoluteUrl, SITE_NAME } from "@/lib/seo";
 import { cn } from "@/lib/format";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
-}
-
-export function generateStaticParams() {
-  // Prebuild a subset? Keep dynamic-safe; still provide params for known blueprints.
-  return PAST_PAPER_BLUEPRINTS.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

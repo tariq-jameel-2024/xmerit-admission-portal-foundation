@@ -81,6 +81,12 @@ export function FscCollegesClient({ colleges }: { colleges: readonly FscCollege[
   }, [colleges, query, filter, board, sector]);
 
   const totalGroups = filtered.reduce((n, c) => n + c.groups.length, 0);
+  const publicHedTotals = colleges
+    .filter((c) => c.sector === "PUBLIC_HED")
+    .flatMap((c) => c.groups.map((g) => g.twoYearGrandTotal))
+    .filter((v): v is number => Number.isFinite(v) && v > 0);
+  const lowestPublicTwoYearFee =
+    publicHedTotals.length > 0 ? Math.min(...publicHedTotals) : null;
 
   return (
     <div className="space-y-6">
@@ -117,7 +123,7 @@ export function FscCollegesClient({ colleges }: { colleges: readonly FscCollege[
             {[
               { label: "1st & 2nd Year Coverage", value: `${colleges.length} colleges`, hint: `${totalGroups} FSc groups indexed`, icon: Building2 },
               { label: "KPK BISE Boards", value: "8 Boards", hint: "Peshawar to D.I. Khan", icon: Landmark },
-              { label: "HED 2-Yr Total", value: "PKR 9,300", hint: "Sarkari govt college (FSc, 2 years)", icon: GraduationCap },
+              { label: "HED 2-Yr Total", value: formatPkr(lowestPublicTwoYearFee), hint: "Lowest HED govt college (FSc, 2 years)", icon: GraduationCap },
               { label: "Merit Waivers", value: "Up to 100%", hint: "Matric + Part-I scholarship ladders", icon: SlidersHorizontal },
             ].map((s) => {
               const Icon = s.icon;

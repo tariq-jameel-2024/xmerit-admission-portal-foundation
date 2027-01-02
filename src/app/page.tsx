@@ -50,7 +50,10 @@ function deadlineChip(days: number): { label: string; tone: string } {
 }
 
 export default async function HomePage() {
-  const dataset = await getInstituteDataset();
+  const [dataset, liveDeadlines] = await Promise.all([
+    getInstituteDataset(),
+    getAdmissionDeadlines(),
+  ]);
   const stats = computePlatformStats(dataset.institutes);
 
   const cecos =
@@ -69,7 +72,7 @@ export default async function HomePage() {
     .filter((row) => row.count > 0)
     .sort((a, b) => b.count - a.count);
 
-  const deadlines = [...getAdmissionDeadlines()]
+  const deadlines = [...liveDeadlines]
     .sort((a, b) => a.closesOn.localeCompare(b.closesOn))
     .slice(0, 3);
 
